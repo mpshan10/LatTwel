@@ -21,6 +21,7 @@ import {
   connectPreview,
   PREVIEW_VENDOR_ID,
   PREVIEW_WORKER_ID,
+  SEED_LEARNING_MODULES,
   type PreviewDataset,
 } from '@/lib/data/seed-preview'
 import type {
@@ -62,10 +63,10 @@ interface HerContextValue {
     dailyMinutes: number
     skillGoal: string
     experienced: boolean
+    craftInterests?: string[]
     practiceSampleFile?: File | null
   }) => Promise<DailyPlan | null>
   regenerateDailyPlan: () => Promise<DailyPlan | null>
-  completeModule: (moduleId: string, practiceSampleFile?: File | null) => Promise<boolean>
   applyToOpportunity: (opportunityId: string) => Promise<boolean>
   submitApplicationWork: (
     applicationId: string,
@@ -167,7 +168,32 @@ export function HerProvider({ children }: { children: ReactNode }) {
         if (result.error) throw new Error(result.error.message)
       }
 
-      const profiles = (profilesRes.data ?? []) as Profile[]
+      const ownProfiles = (profilesRes.data ?? []) as Profile[]
+      const vendorNames = user ? await supabase.rpc('public_vendor_names') : null
+      if (vendorNames?.error) throw new Error('Could not load Vendor names.')
+      const vendorApplicants = user && ownProfiles.some(profile => profile.id === user.id && profile.role === 'vendor')
+        ? await supabase.rpc('vendor_applicant_profiles')
+        : null
+      if (vendorApplicants?.error) throw new Error('Could not load applicant profiles.')
+      const applicantProfiles = (vendorApplicants?.data ?? []).map((item: {
+        id: string; name: string; skills: string[]; is_work_ready: boolean; experienced: boolean; daily_minutes: number; skill_goal: string; craft_interests: string[]
+      }): Profile => ({
+        ...item, role: 'worker', business_name: null, busy_hours: '',
+        practice_sample_url: null, daily_plan_json: null, created_at: '',
+      }))
+      const publicVendors = (vendorNames?.data ?? []).filter((item: { id: string }) => !ownProfiles.some(profile => profile.id === item.id)).map((item: {
+        id: string; name: string; business_name: string | null
+      }): Profile => ({
+        ...item, role: 'vendor', skills: [], is_work_ready: false, experienced: false,
+        daily_minutes: 30, busy_hours: '', skill_goal: '', practice_sample_url: null,
+        daily_plan_json: null, created_at: '',
+      }))
+      const byId = new Map(ownProfiles.map(profile => [profile.id, profile]))
+      for (const applicant of applicantProfiles) {
+        const existing = byId.get(applicant.id)
+        byId.set(applicant.id, { ...applicant, practice_sample_url: existing?.practice_sample_url ?? null })
+      }
+      const profiles = [...byId.values(), ...publicVendors]
       const currentProfile = user
         ? profiles.find((p) => p.id === user.id) ?? null
         : null
@@ -230,7 +256,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       setLiveImpact(report.data as ImpactReportData)
       setDataset({
         profiles: profiles.map(p => ({ ...p, practice_sample_url: display(p.practice_sample_url) })),
-        modules: (modulesRes.data ?? []) as LearningModule[],
+        modules: ((modulesRes.data ?? []) as LearningModule[]).filter(module => !module.archived_at),
         progress,
         opportunities,
         applications: apps.map(a => ({ ...a, submission_image_url: objectPath(a.submission_image_url) ? display(a.submission_image_url) : null })),
@@ -258,9 +284,17 @@ export function HerProvider({ children }: { children: ReactNode }) {
         const savedUserId = window.sessionStorage.getItem(ROLE_STORAGE_KEY)
         if (saved) {
           const restored = JSON.parse(saved) as PreviewDataset
-          const needsUpgrade = restored.connectedVersion !== 2
-          setDataset(connectPreview(restored))
-          if (needsUpgrade && !persistPreview(restored)) {
+          const catalogChanged = restored.modules.length !== SEED_LEARNING_MODULES.length ||
+            restored.modules.some(module => !SEED_LEARNING_MODULES.some(current => current.id === module.id))
+          const needsUpgrade = restored.connectedVersion !== 2 || catalogChanged
+          restored.modules = SEED_LEARNING_MODULES
+          const next = connectPreview(restored)
+          if (catalogChanged) {
+            next.profiles = next.profiles.map(profile => profile.role === 'worker'
+              ? { ...profile, daily_plan_json: null } : profile)
+          }
+          setDataset(next)
+          if (needsUpgrade && !persistPreview(next)) {
             setError('Preview storage is full. Changes may not survive a refresh.')
           }
         }
@@ -358,11 +392,14 @@ export function HerProvider({ children }: { children: ReactNode }) {
           ? {
               id: worker.id,
               previewBio: worker.previewBio,
+              practice_sample_url: worker.practice_sample_url,
               name: worker.name,
               is_work_ready: worker.is_work_ready,
               skills: worker.skills,
               daily_minutes: worker.daily_minutes,
-              practice_sample_url: worker.practice_sample_url,
+              experienced: worker.experienced,
+              skill_goal: worker.skill_goal,
+              craft_interests: worker.craft_interests,
             }
           : undefined,
       }
@@ -457,7 +494,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
   }, [mode, dataset, persistPreview, loadFromSupabase])
 
   const saveOnboarding: HerContextValue['saveOnboarding'] = useCallback(
-    async ({ name, busyHours, dailyMinutes, skillGoal, experienced, practiceSampleFile }) => {
+    async ({ name, busyHours, dailyMinutes, skillGoal, experienced, craftInterests, practiceSampleFile }) => {
       if (!currentUser || currentUser.role !== 'worker') {
         setError('Switch to the Worker role to save onboarding.')
         return null
@@ -466,11 +503,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
       setBusy(true)
       setError(null)
       try {
-        let sampleUrl = currentUser.practice_sample_url
-        if (practiceSampleFile) {
-          sampleUrl = await uploadImage('practice-samples', practiceSampleFile)
-        }
-
+        const sampleUrl = practiceSampleFile
+          ? await uploadImage('practice-samples', practiceSampleFile)
+          : currentUser.practice_sample_url
         const normalizedGoal = skillGoal.trim().toLowerCase() || 'crochet'
         const completedModuleIds = new Set(
           dataset.progress
@@ -479,9 +514,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         )
 
         const skillModules = dataset.modules.filter((m) => m.skill === normalizedGoal)
-        const remainingModules = experienced
-          ? []
-          : skillModules.filter((m) => !completedModuleIds.has(m.id))
+        const remainingModules = skillModules.filter((m) => !completedModuleIds.has(m.id))
 
         const plan = await requestAiPlan(
           dailyMinutes,
@@ -489,13 +522,6 @@ export function HerProvider({ children }: { children: ReactNode }) {
           normalizedGoal,
           remainingModules
         )
-
-        // Q7: Experienced Worker + Practice Sample grants Work-Ready immediately
-        const becomesWorkReady =
-          currentUser.is_work_ready || Boolean(experienced && sampleUrl)
-        const nextSkills = becomesWorkReady
-          ? Array.from(new Set([...currentUser.skills, normalizedGoal]))
-          : currentUser.skills
 
         if (mode === 'supabase-live') {
           const supabase = createBrowserSupabaseClient()
@@ -510,8 +536,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
               skill_goal: normalizedGoal,
               experienced,
               ...(practiceSampleFile ? { practice_sample_url: sampleUrl } : {}),
-              is_work_ready: becomesWorkReady,
-              skills: nextSkills,
+              ...(craftInterests ? { craft_interests: craftInterests } : {}),
               daily_plan_json: plan,
               updated_at: new Date().toISOString(),
             })
@@ -535,8 +560,11 @@ export function HerProvider({ children }: { children: ReactNode }) {
                     skill_goal: normalizedGoal,
                     experienced,
                     practice_sample_url: sampleUrl,
-                    is_work_ready: becomesWorkReady,
-                    skills: nextSkills,
+                    ...(experienced && sampleUrl ? {
+                      is_work_ready: true,
+                      skills: Array.from(new Set([...p.skills, normalizedGoal])),
+                    } : {}),
+                    ...(craftInterests ? { craft_interests: craftInterests } : {}),
                     daily_plan_json: plan,
                   }
                 : p
@@ -555,9 +583,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
     },
     [
       currentUser,
+      uploadImage,
       dataset.progress,
       dataset.modules,
-      uploadImage,
       requestAiPlan,
       mode,
       loadFromSupabase,
@@ -624,120 +652,6 @@ export function HerProvider({ children }: { children: ReactNode }) {
     loadFromSupabase,
     persistPreview,
   ])
-
-  const completeModule = useCallback(
-    async (moduleId: string, practiceSampleFile?: File | null): Promise<boolean> => {
-      if (!currentUser || currentUser.role !== 'worker') return false
-      const targetModule = dataset.modules.find((m) => m.id === moduleId)
-      if (!targetModule) return false
-
-      if (targetModule.requires_practice_sample && !practiceSampleFile && !currentUser.practice_sample_url) {
-        setError('Please upload a Practice Sample photo to complete the final Learning Module.')
-        return false
-      }
-
-      setBusy(true)
-      setError(null)
-      try {
-        let sampleUrl: string | null = currentUser.practice_sample_url
-        if (practiceSampleFile) {
-          sampleUrl = await uploadImage('practice-samples', practiceSampleFile)
-        }
-
-        const skillModules = dataset.modules.filter((m) => m.skill === targetModule.skill)
-        const existingDone = new Set(
-          dataset.progress
-            .filter((p) => p.worker_id === currentUser.id && p.completed)
-            .map((p) => p.module_id)
-        )
-        existingDone.add(moduleId)
-
-        const allModulesDone = skillModules.every((m) => existingDone.has(m.id))
-        const becomesWorkReady = Boolean(allModulesDone && sampleUrl)
-        const nextSkills = becomesWorkReady
-          ? Array.from(new Set([...currentUser.skills, targetModule.skill]))
-          : currentUser.skills
-
-        if (mode === 'supabase-live') {
-          const supabase = createBrowserSupabaseClient()
-          if (!supabase) throw new Error('Supabase client unavailable.')
-
-          const { error: progErr } = await supabase
-            .from('worker_module_progress')
-            .upsert({
-              worker_id: currentUser.id,
-              module_id: moduleId,
-              completed: true,
-              ...(practiceSampleFile ? { practice_sample_url: sampleUrl } : {}),
-              completed_at: new Date().toISOString(),
-            })
-          if (progErr) throw new Error(progErr.message)
-
-          if (becomesWorkReady || sampleUrl !== currentUser.practice_sample_url) {
-            const { error: profErr } = await supabase
-              .from('profiles')
-              .update({
-                is_work_ready: currentUser.is_work_ready || becomesWorkReady,
-                skills: nextSkills,
-                ...(practiceSampleFile ? { practice_sample_url: sampleUrl } : {}),
-                updated_at: new Date().toISOString(),
-              })
-              .eq('id', currentUser.id)
-            if (profErr) throw new Error(profErr.message)
-          }
-
-          await loadFromSupabase()
-          return true
-        }
-
-        setDataset((prev) => {
-          const filteredProgress = prev.progress.filter(
-            (p) => !(p.worker_id === currentUser.id && p.module_id === moduleId)
-          )
-          const next: PreviewDataset = {
-            ...prev,
-            progress: [
-              ...filteredProgress,
-              {
-                worker_id: currentUser.id,
-                module_id: moduleId,
-                completed: true,
-                practice_sample_url: targetModule.requires_practice_sample ? sampleUrl : null,
-                completed_at: new Date().toISOString(),
-              },
-            ],
-            profiles: prev.profiles.map((p) =>
-              p.id === currentUser.id
-                ? {
-                    ...p,
-                    is_work_ready: p.is_work_ready || becomesWorkReady,
-                    skills: nextSkills,
-                    practice_sample_url: sampleUrl,
-                  }
-                : p
-            ),
-          }
-          persistPreview(next)
-          return next
-        })
-        return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to complete module.')
-        return false
-      } finally {
-        setBusy(false)
-      }
-    },
-    [
-      currentUser,
-      dataset.modules,
-      dataset.progress,
-      uploadImage,
-      mode,
-      loadFromSupabase,
-      persistPreview,
-    ]
-  )
 
   const applyToOpportunity = useCallback(
     async (opportunityId: string): Promise<boolean> => {
@@ -1178,7 +1092,6 @@ export function HerProvider({ children }: { children: ReactNode }) {
     signOut,
     saveOnboarding,
     regenerateDailyPlan,
-    completeModule,
     applyToOpportunity,
     submitApplicationWork,
     createOpportunity,

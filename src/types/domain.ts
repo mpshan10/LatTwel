@@ -39,6 +39,7 @@ export interface Profile {
   daily_minutes: number
   busy_hours: string
   skill_goal: string
+  craft_interests?: string[]
   practice_sample_url: string | null
   daily_plan_json: DailyPlan | null
   created_at: string
@@ -53,6 +54,7 @@ export interface LearningModule {
   order_index: number
   duration_minutes: number
   requires_practice_sample: boolean
+  archived_at?: string | null
 }
 
 export interface WorkerModuleProgress {
@@ -73,6 +75,7 @@ export interface Opportunity {
   quantity: number
   pay_amount_mmk: number
   daily_minutes_needed: number
+  material_availability?: 'provided' | 'available' | 'awaiting' | null
   deadline_date: string
   material_provider?: 'vendor' | 'worker' | null
   material_notes?: string | null
@@ -95,7 +98,8 @@ export interface Application {
   opportunity?: Opportunity
   worker?: Pick<
     Profile,
-    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'practice_sample_url' | 'previewBio'
+    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
+    | 'practice_sample_url' | 'previewBio'
   >
 }
 

@@ -1,4 +1,5 @@
 import { crochetProducts, deadlineIn } from '@/lib/domain/products'
+import { craftModules } from './craft-catalog'
 import type {
   Application,
   CirclePost,
@@ -14,53 +15,7 @@ export const PREVIEW_MAY_ID = '22222222-2222-4222-8222-222222222202'
 export const PREVIEW_VENDOR_ID = '33333333-3333-4333-8333-333333333301'
 export const PREVIEW_VENDOR_2_ID = '33333333-3333-4333-8333-333333333302'
 
-export const SEED_LEARNING_MODULES: LearningModule[] = [
-  {
-    id: '11111111-1111-4111-8111-111111111101',
-    skill: 'crochet',
-    title: 'Foundation Chain & Tension Control',
-    summary:
-      'Create a slip knot and practice 15 evenly sized chain stitches for consistent sizing.',
-    steps: [
-      'Tie a relaxed slip knot on a 4.0mm hook',
-      'Yarn over and pull through 15 foundation chains',
-      'Measure swatch width to verify even loop tension',
-    ],
-    order_index: 1,
-    duration_minutes: 15,
-    requires_practice_sample: false,
-  },
-  {
-    id: '11111111-1111-4111-8111-111111111102',
-    skill: 'crochet',
-    title: 'Single Crochet Rows & Edge Counting',
-    summary:
-      'Work three clean rows of single crochet while counting stitches to keep edges straight.',
-    steps: [
-      'Insert hook into second chain from hook',
-      'Complete 3 rows of 14 single crochet stitches',
-      'Count each row to ensure straight vertical borders',
-    ],
-    order_index: 2,
-    duration_minutes: 20,
-    requires_practice_sample: false,
-  },
-  {
-    id: '11111111-1111-4111-8111-111111111103',
-    skill: 'crochet',
-    title: 'Finished Cotton Coaster Practice Sample',
-    summary:
-      'Crochet a flat 10cm cotton coaster, weave in loose ends, and upload your Practice Sample photo.',
-    steps: [
-      'Work 10 rows of cotton single crochet',
-      'Weave in tail ends neatly on the reverse side',
-      'Photograph your flat coaster in natural daylight and upload below',
-    ],
-    order_index: 3,
-    duration_minutes: 30,
-    requires_practice_sample: true,
-  },
-]
+export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
   connectedVersion?: number

@@ -1,0 +1,985 @@
+[
+  {
+    "key": "crochet",
+    "label": "Crochet",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000001",
+        "title": "Foundation Chain & Tension Control",
+        "summary": "Make a foundation chain with evenly sized stitches.",
+        "durationMinutes": 25,
+        "difficulty": "Beginner",
+        "skills": [
+          "Slip knot",
+          "Foundation chain",
+          "Single crochet",
+          "Tension control"
+        ],
+        "materials": [
+          "Cotton yarn",
+          "4 mm crochet hook",
+          "Scissors",
+          "Tapestry needle"
+        ],
+        "steps": [
+          [
+            "Set up the hook",
+            "Tie a slip knot and adjust it so it slides freely."
+          ],
+          [
+            "Make the chain",
+            "Chain 15 stitches, keeping each loop similar in size."
+          ],
+          [
+            "Inspect the chain",
+            "Lay it flat and count the V-shaped stitches. Photograph the full chain."
+          ]
+        ],
+        "checklist": [
+          "Tie a slip knot",
+          "Count 15 foundation chains",
+          "Check the loops for even tension"
+        ],
+        "outcomes": [
+          "Make and count a foundation chain",
+          "Work even single-crochet rows"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=aAxGTnVNJiE",
+          "title": "How to Crochet for Absolute Beginners: Part 1",
+          "creator": "simplydaisy"
+        },
+        "about": [
+          "simplydaisy demonstrates the slip knot, foundation chain, and the first single crochet stitches. Follow along with the chain, then use the written lesson to count and turn your practice row."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000002",
+        "title": "Single Crochet Rows & Edge Counting",
+        "summary": "Work single crochet rows with consistent stitch counts and straight edges.",
+        "durationMinutes": 45,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Working in the round",
+          "Petal repeats",
+          "Slip stitch",
+          "Decorative motifs"
+        ],
+        "materials": [
+          "Cotton yarn",
+          "4 mm crochet hook",
+          "Stitch markers",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Start the first row",
+            "Chain 15 and single crochet into the second chain from the hook and across."
+          ],
+          [
+            "Turn and repeat",
+            "Chain one, turn and work across. Complete three rows."
+          ],
+          [
+            "Count the edges",
+            "Count 14 stitches per row and check both edges."
+          ]
+        ],
+        "checklist": [
+          "Work three single crochet rows",
+          "Count 14 stitches per row",
+          "Check both edges for missed stitches"
+        ],
+        "outcomes": [
+          "Work flat single crochet rows",
+          "Identify missing or extra stitches by counting"
+        ],
+        "video": {
+          "url": "https://youtu.be/80YEYnyw11w",
+          "title": "How to Crochet for Absolute Beginners · UK Double / US Single",
+          "creator": "Bella Coco"
+        },
+        "about": [
+          "Bella Coco demonstrates the US single crochet stitch, called double crochet in UK terminology. Follow the written instructions to practice turning and counting rows."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000003",
+        "title": "Handmade Crochet Bag – Final Project",
+        "summary": "Join two crochet panels and attach a secure handle to make a handmade bag.",
+        "durationMinutes": 110,
+        "difficulty": "Advanced",
+        "skills": [
+          "Panel construction",
+          "Seaming",
+          "Handle attachment"
+        ],
+        "materials": [
+          "Cotton yarn",
+          "Crochet hook",
+          "Tapestry needle",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Make matching panels",
+            "Crochet two panels to the same dimensions and weave in loose ends."
+          ],
+          [
+            "Join and attach",
+            "Join the sides and base, then attach both ends of the handle securely."
+          ],
+          [
+            "Inspect the bag",
+            "Check the seams and handle with a light load. Photograph the full bag."
+          ]
+        ],
+        "checklist": [
+          "Measure both panels",
+          "Check the side and base seams",
+          "Test the handle with a light load"
+        ],
+        "outcomes": [
+          "Join matching crochet panels",
+          "Finish a secure, usable bag"
+        ],
+        "about": [
+          "The video demonstrates square crochet technique. Use the written steps below to make and join the bag panels.",
+          "Make two matching crochet panels and join their sides and base. Add a secure handle and inspect the finished bag."
+        ],
+        "video": {
+          "url": "https://www.youtube.com/embed/CzfDFltvkCU",
+          "title": "Square crochet technique · Danyprinn digitalcrochet",
+          "creator": "Danyprinn digitalcrochet"
+        }
+      }
+    ]
+  },
+  {
+    "key": "tatting",
+    "label": "Tatting",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000004",
+        "title": "Tatting Tools & Basic Knots",
+        "summary": "Wind a shuttle and learn to flip the double stitch onto the working thread.",
+        "durationMinutes": 25,
+        "difficulty": "Beginner",
+        "skills": [
+          "Shuttle winding",
+          "Double stitch",
+          "Thread tension"
+        ],
+        "materials": [
+          "Tatting shuttle",
+          "Smooth size 10 cotton thread",
+          "Small crochet hook",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Wind the shuttle",
+            "Wind thread below the shuttle edges so it moves freely."
+          ],
+          [
+            "Practice both half stitches",
+            "Make the first and second half stitches around your hand loop, relaxing the loop to transfer each knot to the shuttle thread."
+          ],
+          [
+            "Test the slide",
+            "Make six double stitches and gently pull the shuttle thread to check that the stitches slide."
+          ]
+        ],
+        "checklist": [
+          "Wind a shuttle evenly",
+          "Flip both half stitches",
+          "Slide a row of six double stitches"
+        ],
+        "outcomes": [
+          "Form and identify a double stitch",
+          "Adjust tension so a ring can close"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=NJ554708Nec",
+          "title": "Tatting 101: Right- and Left-Handed Shuttle Tatting for Beginners [Full Video]",
+          "creator": "Long Thread Media",
+          "startSeconds": 598
+        },
+        "about": [
+          "Katrina King introduces shuttle selection and the double stitch, including the flip that transfers each knot onto the core thread. Focus on that transition before trying to close a ring."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000005",
+        "title": "Rings, Chains & Lace Patterns",
+        "summary": "Connect a tatted ring and chain using picots and consistent stitch counts.",
+        "durationMinutes": 50,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Closing rings",
+          "Picots",
+          "Chain tension",
+          "Lace joins"
+        ],
+        "materials": [
+          "Tatting shuttle",
+          "Smooth size 10 cotton thread",
+          "Small crochet hook",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Tat a ring",
+            "Work double stitches with a small picot between groups, then pull the core thread to close the ring."
+          ],
+          [
+            "Add a chain",
+            "Reverse the work and use thread from the ball to form a short chain."
+          ],
+          [
+            "Join at a picot",
+            "Use a small hook to draw a loop through a picot before working the next ring, then check the join lies flat."
+          ]
+        ],
+        "checklist": [
+          "Close a ring without forcing it",
+          "Make a chain with even tension",
+          "Join to a picot"
+        ],
+        "outcomes": [
+          "Join rings and chains into a lace sample",
+          "Use picots as joining points"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=NJ554708Nec",
+          "title": "Tatting 101: Right- and Left-Handed Shuttle Tatting for Beginners [Full Video]",
+          "creator": "Long Thread Media",
+          "startSeconds": 1115
+        },
+        "about": [
+          "The chain section introduces how to alternate rings and chains and connect the lace through picots. Use the video to see how the work is held as you change from a ring to a chain."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000006",
+        "title": "Handmade Tatting Lace Accessory – Final Project",
+        "summary": "Make a short lace bookmark or decorative charm with repeatable rings and chains.",
+        "durationMinutes": 90,
+        "difficulty": "Advanced",
+        "skills": [
+          "Lace repeats",
+          "Picot joins",
+          "Blocking",
+          "Finishing"
+        ],
+        "materials": [
+          "Tatting shuttle",
+          "Smooth size 10 cotton thread",
+          "Small crochet hook",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Choose a repeat",
+            "Sketch a repeat with the same stitch count for each ring and chain."
+          ],
+          [
+            "Tat the accessory",
+            "Make at least three connected repeats, joining at corresponding picots."
+          ],
+          [
+            "Finish and block",
+            "Secure and hide both ends, then gently shape the lace on a flat surface."
+          ]
+        ],
+        "checklist": [
+          "Make three joined repeats",
+          "Hide the loose ends",
+          "Lay out the accessory flat"
+        ],
+        "outcomes": [
+          "Produce a small repeatable lace accessory",
+          "Inspect joins and spacing"
+        ],
+        "sample": {
+          "description": "Make a short lace bookmark or decorative charm with repeatable rings and chains. Photograph the finished piece in good light.",
+          "quality": [
+            "At least three connected repeats",
+            "Consistent picots and tidy ends",
+            "Photo of the full accessory lying flat"
+          ]
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=QT_4yb54fck",
+          "title": "Ep  1 (SUB) The simplest lace | One shuttle tatting for beginners (ENG/THAI)",
+          "creator": "Pim Crafts"
+        },
+        "about": [
+          "Pim Crafts demonstrates a simple one-shuttle lace pattern. Use it as a reference for keeping repeated sections consistent, then finish your own three-repeat accessory using the criteria below."
+        ]
+      }
+    ]
+  },
+  {
+    "key": "needle felting",
+    "label": "Needle Felting",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000007",
+        "title": "Introduction to Wool & Needle Felting",
+        "summary": "Compact loose wool into a small ball while practicing safe needle handling.",
+        "durationMinutes": 25,
+        "difficulty": "Beginner",
+        "skills": [
+          "Wool preparation",
+          "Needle control",
+          "Basic shaping"
+        ],
+        "materials": [
+          "Wool roving",
+          "Barbed felting needle",
+          "Dense foam felting pad",
+          "Finger guards"
+        ],
+        "steps": [
+          [
+            "Set up safely",
+            "Work on the felting pad and keep fingers clear of the needle path."
+          ],
+          [
+            "Start a core",
+            "Roll a small tuft of wool tightly and tack the loose edge by needling straight into the pad."
+          ],
+          [
+            "Build an even ball",
+            "Rotate between short passes and compact soft areas until the ball holds its shape."
+          ]
+        ],
+        "checklist": [
+          "Set up a protected work surface",
+          "Roll and tack a wool core",
+          "Make a firm round shape"
+        ],
+        "outcomes": [
+          "Compact wool into a stable form",
+          "Use the felting needle without bending it"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=zF3gOjjgKYc",
+          "title": "Episode 2: How to Make a Felted Ball – Your First Needle Felting Project",
+          "creator": "EweTube"
+        },
+        "about": [
+          "Teresa from Bear Creek Felting builds a small felted ball. Watch how the wool holds together as the needle compacts it, then repeat the exercise with your own tuft of roving."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000008",
+        "title": "Creating Shapes, Details & Textures",
+        "summary": "Make an oval and add a contrasting surface detail using thin wool layers.",
+        "durationMinutes": 50,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Layering wool",
+          "Shaping ovals",
+          "Surface texture"
+        ],
+        "materials": [
+          "Wool roving",
+          "Barbed felting needle",
+          "Dense foam felting pad",
+          "Finger guards"
+        ],
+        "steps": [
+          [
+            "Build the base",
+            "Roll wool into an oval and felt opposite sides in turn to keep it symmetrical."
+          ],
+          [
+            "Add raised detail",
+            "Place a small tuft where you want volume and tack it along its edges."
+          ],
+          [
+            "Add surface color",
+            "Lay a thin veil of contrast wool over the surface and use shallow straight strokes to attach it."
+          ]
+        ],
+        "checklist": [
+          "Make a stable oval",
+          "Attach a raised detail",
+          "Anchor a contrasting color layer"
+        ],
+        "outcomes": [
+          "Control shape and surface firmness",
+          "Attach and blend wool details"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=WPQnkA03tg8",
+          "title": "5 Tips on Needle Felting Shapes Accurately",
+          "creator": "Julie's Felted Friends"
+        },
+        "about": [
+          "Julie discusses how to estimate the wool needed and approach shape and proportion in needle felted pieces. Apply the shape guidance to your oval before adding the surface details in the written exercise."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000009",
+        "title": "Handmade Felted Animal – Final Project",
+        "summary": "Build a small felted animal with secure features and a balanced freestanding shape.",
+        "durationMinutes": 90,
+        "difficulty": "Advanced",
+        "skills": [
+          "Sculpting",
+          "Secure joins",
+          "Feature placement",
+          "Surface finishing"
+        ],
+        "materials": [
+          "Wool roving",
+          "Barbed felting needle",
+          "Dense foam felting pad",
+          "Finger guards"
+        ],
+        "steps": [
+          [
+            "Shape the body and head",
+            "Make two firm cores with loose attachment fibers where they meet."
+          ],
+          [
+            "Attach the features",
+            "Needle the attachment fibers into the body. Add matching ears and use small wool tufts for facial details."
+          ],
+          [
+            "Finish the surface",
+            "Check the animal from several angles and secure loose fibers without flattening the features."
+          ]
+        ],
+        "checklist": [
+          "Join the body and head firmly",
+          "Check matching features",
+          "Tidy the surface"
+        ],
+        "outcomes": [
+          "Make a recognizable felted animal",
+          "Inspect weak joins and symmetry"
+        ],
+        "sample": {
+          "description": "Build a small felted animal with secure features and a balanced freestanding shape. Photograph the finished piece in good light.",
+          "quality": [
+            "Secure head and features",
+            "Balanced shape with no loose tufts",
+            "Photos showing front and side"
+          ]
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=29HMe2Aya3Y",
+          "title": "Needle Felting an Adorable Fox For Beginners",
+          "creator": "More Fun With Felt"
+        },
+        "about": [
+          "More Fun With Felt demonstrates a needle felted fox from start to finish using contrasting wool for details. Watch the construction and use the written assignment to plan the animal you want to submit."
+        ]
+      }
+    ]
+  },
+  {
+    "key": "pipe cleaner crafts",
+    "label": "Pipe Cleaner Crafts",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000010",
+        "title": "Tools, Materials & Basic Folding Techniques",
+        "summary": "Learn loop folds and secure twists with chenille stems.",
+        "durationMinutes": 20,
+        "difficulty": "Beginner",
+        "skills": [
+          "Loop folding",
+          "Twisting",
+          "Forming symmetrical shapes"
+        ],
+        "materials": [
+          "Chenille stems",
+          "Ruler",
+          "Floral tape",
+          "Craft scissors",
+          "Paper wrap"
+        ],
+        "steps": [
+          [
+            "Compare the materials",
+            "Choose two chenille stems of similar length and thickness."
+          ],
+          [
+            "Fold matching loops",
+            "Use a ruler to mark equal sections, then bend each stem into matching loops."
+          ],
+          [
+            "Lock the base",
+            "Twist the ends together two or three times and tuck exposed wire tips inward."
+          ]
+        ],
+        "checklist": [
+          "Make evenly sized loops",
+          "Secure a twist at the base",
+          "Tuck sharp ends in"
+        ],
+        "outcomes": [
+          "Form even loops",
+          "Keep shaped stems from unwinding"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=4hOSjq1Gkeg",
+          "title": "3 IDEAS Easy Pipe Cleaner Flowers 🌸 DIY Chenille Stems Decoration Crafts",
+          "creator": "DIY Pipe Cleaner Crafts"
+        },
+        "about": [
+          "This video shows three pipe cleaner flower designs. Start by observing how chenille stems hold their shape after bending and twisting, then practice a pair of matching loops before making a whole flower."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000011",
+        "title": "Creating Pipe Cleaner Flowers",
+        "summary": "Use repeated folds to build petals, a flower center, and a stable stem.",
+        "durationMinutes": 40,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Petal shaping",
+          "Stem attachment",
+          "Flower assembly"
+        ],
+        "materials": [
+          "Chenille stems",
+          "Ruler",
+          "Floral tape",
+          "Craft scissors",
+          "Paper wrap"
+        ],
+        "steps": [
+          [
+            "Make the petals",
+            "Fold and twist five loops of similar size around a central point."
+          ],
+          [
+            "Set the center",
+            "Roll a contrast stem into a small spiral and twist its tail into the petal base."
+          ],
+          [
+            "Attach the stem",
+            "Wrap a green chenille stem around the join and tuck in wire ends."
+          ]
+        ],
+        "checklist": [
+          "Shape five petals",
+          "Attach a secure center",
+          "Finish the stem without exposed tips"
+        ],
+        "outcomes": [
+          "Assemble a complete chenille flower",
+          "Repeat the same petal proportions"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=4hOSjq1Gkeg",
+          "title": "3 IDEAS Easy Pipe Cleaner Flowers 🌸 DIY Chenille Stems Decoration Crafts",
+          "creator": "DIY Pipe Cleaner Crafts"
+        },
+        "about": [
+          "DIY Pipe Cleaner Crafts makes three decorative flowers from chenille stems. Observe the petal shapes you can repeat, then make the five-petal flower described in the practice steps."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000012",
+        "title": "Handmade Flower Bouquet – Final Project",
+        "summary": "Make and wrap a bouquet of five pipe cleaner flowers with balanced color and height.",
+        "durationMinutes": 75,
+        "difficulty": "Advanced",
+        "skills": [
+          "Bouquet composition",
+          "Color grouping",
+          "Wire finishing",
+          "Wrapping"
+        ],
+        "materials": [
+          "Chenille stems",
+          "Ruler",
+          "Floral tape",
+          "Craft scissors",
+          "Paper wrap"
+        ],
+        "steps": [
+          [
+            "Make five flowers",
+            "Use at least two coordinated colors and produce stems of slightly different lengths."
+          ],
+          [
+            "Arrange and bind",
+            "Turn the bunch as you add flowers, then bind stems at the point where they cross."
+          ],
+          [
+            "Wrap the bouquet",
+            "Cover the tie with folded paper or ribbon and inspect the wire ends."
+          ]
+        ],
+        "checklist": [
+          "Make at least five flowers",
+          "Bind the bouquet firmly",
+          "Inspect the wrap and wire tips"
+        ],
+        "outcomes": [
+          "Compose a balanced craft bouquet",
+          "Finish a stable, presentable bundle"
+        ],
+        "sample": {
+          "description": "Make and wrap a bouquet of five pipe cleaner flowers with balanced color and height. Photograph the finished piece in good light.",
+          "quality": [
+            "Five secure flowers with tucked wire ends",
+            "Balanced shape and clean wrapping",
+            "Photo showing flowers and stem binding"
+          ]
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=53To6Vu_Z78",
+          "title": "[TUTORIAL] Flowers Bouquet made from pipe cleaners | Steps by steps tutorial",
+          "creator": "JJ CRAFT & STYLE"
+        },
+        "about": [
+          "JJ CRAFT & STYLE demonstrates assembling a pipe cleaner flower bouquet and using wrapping paper to present it. Use the video to see how separate stems become a bundle, then make the five-flower project below."
+        ]
+      }
+    ]
+  },
+  {
+    "key": "embroidery",
+    "label": "Embroidery",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000013",
+        "title": "Embroidery Tools & Basic Stitches",
+        "summary": "Hoop fabric evenly and practice running stitch and backstitch.",
+        "durationMinutes": 25,
+        "difficulty": "Beginner",
+        "skills": [
+          "Hoop tension",
+          "Running stitch",
+          "Backstitch",
+          "Thread handling"
+        ],
+        "materials": [
+          "Cotton fabric",
+          "Embroidery hoop",
+          "Embroidery needle",
+          "Embroidery floss",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Prepare the hoop",
+            "Center the fabric and tighten the hoop until the surface is taut without distorting the weave."
+          ],
+          [
+            "Practice running stitch",
+            "Follow a drawn line using equal stitches and gaps."
+          ],
+          [
+            "Practice backstitch",
+            "Bring the needle up ahead of the last stitch and return it to the previous endpoint."
+          ]
+        ],
+        "checklist": [
+          "Hoop fabric without wrinkles",
+          "Make a running-stitch line",
+          "Make a continuous backstitch line"
+        ],
+        "outcomes": [
+          "Set fabric tension correctly",
+          "Use two outline stitches"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=uJ2SyeFA_B4",
+          "title": "50 Hand Embroidery Stitches: Beginners Tutorials by HandiWorks",
+          "creator": "HandiWorks"
+        },
+        "about": [
+          "HandiWorks demonstrates many stitches. Start with running stitch near the beginning and backstitch shortly after it, then compare how the two stitches look on a straight practice line."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000014",
+        "title": "Floral Embroidery & Stitch Patterns",
+        "summary": "Combine outlines and petal stitches into a small floral motif.",
+        "durationMinutes": 45,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Stem outlines",
+          "Lazy daisy stitch",
+          "French knots",
+          "Pattern placement"
+        ],
+        "materials": [
+          "Cotton fabric",
+          "Embroidery hoop",
+          "Embroidery needle",
+          "Embroidery floss",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Transfer a floral outline",
+            "Use a removable fabric marker to mark a stem, petals, and center."
+          ],
+          [
+            "Stitch stems and petals",
+            "Backstitch along the stem. Form each petal with a detached chain secured by a small stitch."
+          ],
+          [
+            "Finish the flower center",
+            "Add French knots with steady thread tension and secure the ends on the back."
+          ]
+        ],
+        "checklist": [
+          "Transfer a simple pattern",
+          "Stitch a stem and petals",
+          "Add and secure the flower center"
+        ],
+        "outcomes": [
+          "Combine stitches in one motif",
+          "Place petals evenly around a center"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=IrHD76kP0XE",
+          "title": "Easy Floral Embroidery Tutorial | Lazydaisy, Woven Rose, Satin & French Knot Stitches",
+          "creator": "Stitchly"
+        },
+        "about": [
+          "Stitchly uses stitches including lazy daisy, stem stitch and French knots in a floral hoop. Watch how the petal and center stitches form each flower, then stitch a smaller motif using the written steps."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000015",
+        "title": "Handmade Floral Embroidery Hoop – Final Project",
+        "summary": "Stitch and finish a botanical motif in a hoop ready for display.",
+        "durationMinutes": 95,
+        "difficulty": "Advanced",
+        "skills": [
+          "Floral composition",
+          "Color coordination",
+          "Hoop finishing"
+        ],
+        "materials": [
+          "Cotton fabric",
+          "Embroidery hoop",
+          "Embroidery needle",
+          "Embroidery floss",
+          "Scissors"
+        ],
+        "steps": [
+          [
+            "Plan the composition",
+            "Center a design with a small cluster of flowers and leave breathing room around the border."
+          ],
+          [
+            "Work the motif",
+            "Combine outline, petal and center stitches. Check the fabric tension as you work."
+          ],
+          [
+            "Finish the hoop",
+            "Secure loose threads, trim excess fabric with enough allowance to tuck, and gather the back neatly."
+          ]
+        ],
+        "checklist": [
+          "Complete the floral motif",
+          "Secure all thread ends",
+          "Tidy the hoop backing"
+        ],
+        "outcomes": [
+          "Finish an embroidered hoop for display",
+          "Check the front and backing for loose threads"
+        ],
+        "sample": {
+          "description": "Stitch and finish a botanical motif in a hoop ready for display. Photograph the finished piece in good light.",
+          "quality": [
+            "Recognizable floral motif using multiple stitches",
+            "Taut fabric and tidy back",
+            "Photos showing front and back"
+          ]
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=IrHD76kP0XE",
+          "title": "Easy Floral Embroidery Tutorial | Lazydaisy, Woven Rose, Satin & French Knot Stitches",
+          "creator": "Stitchly"
+        },
+        "about": [
+          "Stitchly demonstrates building a floral composition with several embroidery stitches in one hoop. Use it to plan your own motif. Follow the written instructions for the specific backing and finish required by HER."
+        ]
+      }
+    ]
+  },
+  {
+    "key": "flower boutique",
+    "label": "Flower Boutique",
+    "modules": [
+      {
+        "id": "72a00000-0000-4000-8000-000000000016",
+        "title": "Introduction to Flower Arranging & Materials",
+        "summary": "Identify focal, filler, and foliage stems, then condition them for arranging.",
+        "durationMinutes": 25,
+        "difficulty": "Beginner",
+        "skills": [
+          "Stem conditioning",
+          "Flower selection",
+          "Foliage preparation"
+        ],
+        "materials": [
+          "Fresh stems and greenery",
+          "Clean vase",
+          "Water",
+          "Floral snips",
+          "Paper wrap",
+          "Twine"
+        ],
+        "steps": [
+          [
+            "Choose stem roles",
+            "Lay out a focal bloom, smaller filler stems, and foliage."
+          ],
+          [
+            "Prepare for water",
+            "Remove foliage that would sit below the waterline and trim stems with clean floral snips."
+          ],
+          [
+            "Hydrate and inspect",
+            "Place stems in a clean vase with water and remove visibly damaged material."
+          ]
+        ],
+        "checklist": [
+          "Identify the three stem roles",
+          "Remove leaves below the waterline",
+          "Hydrate prepared stems"
+        ],
+        "outcomes": [
+          "Prepare clean stems for a bouquet",
+          "Recognize focal, filler and foliage roles"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=0mf-phVHQ5w",
+          "title": "How a Pro Florist Preps Roses: Cut, Condition & Extend Vase Life",
+          "creator": "Katherine Bergman Floral Designs"
+        },
+        "about": [
+          "Katherine Bergman Floral Designs demonstrates preparing roses by trimming and conditioning stems. Try the preparation habits on your own assortment, then identify which stems will serve as focal blooms, fillers and foliage."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000017",
+        "title": "Flower Arrangement, Color Matching & Wrapping",
+        "summary": "Build a hand-tied arrangement using a restrained palette and spiral stem placement.",
+        "durationMinutes": 55,
+        "difficulty": "Intermediate",
+        "skills": [
+          "Color matching",
+          "Spiral placement",
+          "Stem binding",
+          "Wrapping"
+        ],
+        "materials": [
+          "Fresh stems and greenery",
+          "Clean vase",
+          "Water",
+          "Floral snips",
+          "Paper wrap",
+          "Twine"
+        ],
+        "steps": [
+          [
+            "Plan the palette",
+            "Select a focal color, a supporting color and a neutral foliage."
+          ],
+          [
+            "Build a spiral",
+            "Hold the first stem at the binding point. Add each new stem diagonally in the same direction as you turn the bunch."
+          ],
+          [
+            "Tie and wrap",
+            "Tie the bunch at the crossing point, trim stems evenly and fold paper around the outside."
+          ]
+        ],
+        "checklist": [
+          "Choose a cohesive palette",
+          "Build stems in one spiral direction",
+          "Tie and wrap without crushing blooms"
+        ],
+        "outcomes": [
+          "Build a stable hand-tied bouquet",
+          "Wrap a bouquet while protecting blooms"
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=3ZAUTf3El8E",
+          "title": "How to Create a Simple Spiral Hand-Tied Bouquet (Step-by-Step Tutorial)",
+          "creator": "Sharon Dower - Floral Innovation"
+        },
+        "about": [
+          "Sharon Dower demonstrates making a simple spiral hand-tied bouquet. Watch how each stem is placed at an angle around the binding point. Use the written steps to select your colors and finish the wrap."
+        ]
+      },
+      {
+        "id": "72a00000-0000-4000-8000-000000000018",
+        "title": "Premium Handmade Bouquet – Final Project",
+        "summary": "Create a fresh bouquet with a clear focal group, secure binding and clean presentation.",
+        "durationMinutes": 90,
+        "difficulty": "Advanced",
+        "skills": [
+          "Floral composition",
+          "Hand-tied bouquet",
+          "Finishing",
+          "Quality control"
+        ],
+        "materials": [
+          "Fresh stems and greenery",
+          "Clean vase",
+          "Water",
+          "Floral snips",
+          "Paper wrap",
+          "Twine"
+        ],
+        "steps": [
+          [
+            "Condition your stems",
+            "Prepare a mix of focal flowers, fillers and foliage and check each stem for damage."
+          ],
+          [
+            "Compose the bouquet",
+            "Work in a consistent spiral and place blooms at varied heights without burying the focal group."
+          ],
+          [
+            "Finish for presentation",
+            "Bind securely, trim evenly, wrap the bouquet and photograph it from two angles."
+          ]
+        ],
+        "checklist": [
+          "Prepare and hydrate the stems",
+          "Check the focal group and balance",
+          "Tie, wrap and photograph the bouquet"
+        ],
+        "outcomes": [
+          "Produce a bouquet suitable for presentation",
+          "Inspect stem binding, bloom condition and wrap"
+        ],
+        "sample": {
+          "description": "Create a fresh bouquet with a clear focal group, secure binding and clean presentation. Photograph the finished piece in good light.",
+          "quality": [
+            "Fresh blooms with a visible focal group",
+            "Secure stem binding and clean wrapping",
+            "Photos showing the arrangement and stem finish"
+          ]
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=3ZAUTf3El8E",
+          "title": "How to Create a Simple Spiral Hand-Tied Bouquet (Step-by-Step Tutorial)",
+          "creator": "Sharon Dower - Floral Innovation"
+        },
+        "about": [
+          "Sharon Dower walks through a spiral hand-tied bouquet with attention to flower choice and structure. Use the demonstration as a structural reference, then check your finished bouquet against HER’s photo and presentation criteria."
+        ]
+      }
+    ]
+  }
+]
