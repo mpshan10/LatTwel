@@ -19,6 +19,7 @@ import {
   computeImpactReport,
   createInitialPreviewDataset,
   connectPreview,
+  upgradePreviewProfileExamples,
   PREVIEW_VENDOR_ID,
   PREVIEW_WORKER_ID,
   SEED_LEARNING_MODULES,
@@ -314,7 +315,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
           if (!restored.householdItems) {
             restored.householdItems = createInitialPreviewDataset().householdItems
           }
-          const next = connectPreview(restored)
+          const next = upgradePreviewProfileExamples(connectPreview(restored))
           if (catalogChanged) {
             next.profiles = next.profiles.map(profile => profile.role === 'worker'
               ? { ...profile, daily_plan_json: null } : profile)

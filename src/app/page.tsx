@@ -19,18 +19,20 @@ import { formatMmk } from '@/lib/utils'
 
 export default function LandingPage() {
   const router = useRouter()
-  const { switchDemoRole, busy, impact, opportunities } = useHer()
+  const { mode, switchDemoRole, busy, impact, opportunities } = useHer()
 
   const openOpportunitiesCount = opportunities.filter(
     (o) => o.status === 'open'
   ).length
 
   const enterAsWorker = async () => {
+    if (mode === 'supabase-live') { router.push('/sign-in?role=worker'); return }
     const ok = await switchDemoRole('worker')
     if (ok) router.push('/onboarding')
   }
 
   const enterAsVendor = async () => {
+    if (mode === 'supabase-live') { router.push('/sign-in?role=vendor'); return }
     const ok = await switchDemoRole('vendor')
     if (ok) router.push('/vendor')
   }

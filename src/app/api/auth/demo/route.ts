@@ -27,6 +27,10 @@ export async function POST(request: Request) {
       })
     }
 
+    if (process.env.ENABLE_DEMO_LOGIN !== 'true') {
+      return NextResponse.json({ error: 'Live demo login is disabled.' }, { status: 403 })
+    }
+
     const email =
       parsed.data.role === 'worker'
         ? process.env.DEMO_WORKER_EMAIL || 'worker.demo@lattwel.local'
