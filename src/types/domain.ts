@@ -92,7 +92,7 @@ export interface Application {
   opportunity?: Opportunity
   worker?: Pick<
     Profile,
-    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
+    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests' | 'practice_sample_url'
   >
 }
 

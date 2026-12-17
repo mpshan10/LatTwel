@@ -20,10 +20,10 @@ function PhotoPreview({ file, remove, replace, progress, busy }: {
   return <figure className={styles.photoPreview}>
     {url && <img src={url} alt={'Preview of ' + file.name} />}
     <figcaption>
-      <span className={styles.photoState} role="status">{busy ? 'Sending submission · ' + progress + '%' : <><CheckCircle2 size={15} /> Ready to submit</>}</span>
+      <span className={styles.photoState} role="status">{busy ? 'ပေးပို့နေပါသည် · ' + progress + '%' : <><CheckCircle2 size={15} /> တင်ပြရန် အသင့်ဖြစ်သည်</>}</span>
       <div className={styles.photoActions}>
-        <button type="button" disabled={busy} onClick={replace} aria-label={'Replace ' + file.name}><RefreshCw size={15} /> Replace</button>
-        <button type="button" disabled={busy} onClick={remove} aria-label={'Remove ' + file.name}><X size={15} /> Remove</button>
+        <button type="button" disabled={busy} onClick={replace} aria-label={'အစားထိုးရန် ' + file.name}><RefreshCw size={15} /> ပြောင်းလဲရန်</button>
+        <button type="button" disabled={busy} onClick={remove} aria-label={'ဖယ်ရှားရန် ' + file.name}><X size={15} /> ဖယ်ရှားရန်</button>
       </div>
     </figcaption>
   </figure>
@@ -112,32 +112,32 @@ export default function ProofOfLearning({ moduleId, craft, sample, attempts, can
     request.send(data)
   }
 
-  const statusMessage = latest?.status === 'pending' ? 'Your submission is awaiting review.'
-    : latest?.status === 'approved' ? 'Your work has been approved.'
-    : latest?.status === 'revision' ? 'Please review the feedback and submit your work again.' : ''
+  const statusMessage = latest?.status === 'pending' ? 'သင့်တင်ပြချက်ကို စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်။'
+    : latest?.status === 'approved' ? 'သင့်လက်ရာကို အတည်ပြုပြီးပါပြီ။'
+    : latest?.status === 'revision' ? 'စစ်ဆေးသူ၏ မှတ်ချက်ကို ဖတ်ရှုပြီး ပြန်လည်တင်ပြပေးပါ။' : ''
   return <section id="practice-sample" className={styles.lessonSection}>
-    <h2>Proof of Learning</h2>
+    <h2>သင်ယူမှု အထောက်အထား (Proof of Learning)</h2>
     <p>{sample.description}</p>
     <div className={styles.assessmentInfo}>
       <div>
-        <h3>Assessment criteria</h3>
-        <p>These are the points your reviewer will assess.</p>
+        <h3>အကဲဖြတ် စံနှုန်းများ</h3>
+        <p>စစ်ဆေးသူမှ အောက်ပါအချက်များကို အခြေခံ၍ အကဲဖြတ်ပါမည်။</p>
         <ul className={styles.criteriaList}>{sample.quality.map(item => <li key={item}><CheckCircle2 size={17} aria-hidden="true" /> <span>{item}</span></li>)}</ul>
       </div>
-      {craftImage(craft) && <figure><img alt="" className={styles.craftReference} src={craftImage(craft)} /><figcaption>Craft category reference</figcaption></figure>}
+      {craftImage(craft) && <figure><img alt="" className={styles.craftReference} src={craftImage(craft)} /><figcaption>လက်မှုအမျိုးအစား နမူနာပုံ</figcaption></figure>}
     </div>
     {latest && <div className={styles.notice} role="status">
       <span className={styles.status + ' ' + assessmentColors[latest.status]}>{assessmentLabels[latest.status]}</span>
       <p>{statusMessage}</p>
-      <p>Submitted {new Date(latest.submitted_at).toLocaleDateString()}</p>
-      {latest.feedback && <p className="whitespace-pre-wrap">Reviewer feedback · {latest.feedback}</p>}
-      {(savedPhotos[latest.id] ?? []).length > 0 && <div className={styles.photoGrid}>{savedPhotos[latest.id].map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer" className={styles.photoPreview}><img src={url} alt={'Open submitted photograph ' + (index + 1)} /></a>)}</div>}
+      <p>တင်ပြသည့်ရက် - {new Date(latest.submitted_at).toLocaleDateString()}</p>
+      {latest.feedback && <p className="whitespace-pre-wrap">စစ်ဆေးသူ၏ မှတ်ချက် · {latest.feedback}</p>}
+      {(savedPhotos[latest.id] ?? []).length > 0 && <div className={styles.photoGrid}>{savedPhotos[latest.id].map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer" className={styles.photoPreview}><img src={url} alt={'တင်ပြထားသော ဓာတ်ပုံ ' + (index + 1)} /></a>)}</div>}
     </div>}
-    {attempts.length > 1 && <details className={styles.notice}><summary>Previous submissions ({attempts.length - 1})</summary><ul className="mt-2 space-y-2">
-      {attempts.slice(1).map(item => <li key={item.id}><p>{new Date(item.submitted_at).toLocaleDateString()} · {assessmentLabels[item.status]}</p>{item.feedback && <p>{item.feedback}</p>}<div className={styles.photoGrid}>{(savedPhotos[item.id] ?? []).map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer" className={styles.photoPreview}><img src={url} alt={'Open previous photograph ' + (index + 1)} /></a>)}</div></li>)}
+    {attempts.length > 1 && <details className={styles.notice}><summary>ယခင် တင်ပြချက်များ ({attempts.length - 1})</summary><ul className="mt-2 space-y-2">
+      {attempts.slice(1).map(item => <li key={item.id}><p>{new Date(item.submitted_at).toLocaleDateString()} · {assessmentLabels[item.status]}</p>{item.feedback && <p>{item.feedback}</p>}<div className={styles.photoGrid}>{(savedPhotos[item.id] ?? []).map((url,index) => <a key={url} href={url} target="_blank" rel="noreferrer" className={styles.photoPreview}><img src={url} alt={'ယခင်ဓာတ်ပုံ ' + (index + 1)} /></a>)}</div></li>)}
     </ul></details>}
-    {!live && <p className={styles.notice}>Photo previews are available here. Sign in to your learning account to submit work for review.</p>}
-    {sent && <p role="status" className={styles.notice}>Your submission is awaiting review.</p>}
+    {!live && <p className={styles.notice}>ဤနေရာတွင် ဓာတ်ပုံအစမ်းကြည့်ရှုနိုင်ပါသည်။ စစ်ဆေးမှုခံယူရန် သင်ယူမှုအကောင့်ဖြင့် ဝင်ရောက်ပါ။</p>}
+    {sent && <p role="status" className={styles.notice}>သင့်တင်ပြချက်ကို စစ်ဆေးရန် စောင့်ဆိုင်းနေပါသည်။</p>}
     {!sent && latest?.status !== 'pending' && latest?.status !== 'approved' &&
       <form onSubmit={submit} className={styles.proofForm}>
         <div className={styles.dropzone + (dragging ? ' ' + styles.dragging : '')}
@@ -145,23 +145,23 @@ export default function ProofOfLearning({ moduleId, craft, sample, attempts, can
           onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false) }}
           onDrop={event => { event.preventDefault(); setDragging(false); if (!busy) add(Array.from(event.dataTransfer.files)) }}>
           <span className={styles.uploadIcon}><Upload size={23} aria-hidden="true" /></span>
-          <h3>Upload your completed work</h3>
-          <p>Drop photos here or choose them from your device.</p>
+          <h3>ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ တင်ပါ</h3>
+          <p>ဓာတ်ပုံများကို ဤနေရာသို့ ဆွဲထည့်ပါ သို့မဟုတ် စက်ထဲမှ ရွေးချယ်ပါ။</p>
           <div className={styles.uploadActions}>
-            <button type="button" className={styles.outlineLink} disabled={busy} onClick={() => { replacing.current = null; picker.current?.click() }}><ImagePlus size={17} /> Choose Photos</button>
-            <button type="button" className={styles.outlineLink} disabled={busy} onClick={() => { replacing.current = null; camera.current?.click() }}><Camera size={17} /> Take Photo</button>
+            <button type="button" className={styles.outlineLink} disabled={busy} onClick={() => { replacing.current = null; picker.current?.click() }}><ImagePlus size={17} /> ဓာတ်ပုံရွေးရန်</button>
+            <button type="button" className={styles.outlineLink} disabled={busy} onClick={() => { replacing.current = null; camera.current?.click() }}><Camera size={17} /> ဓာတ်ပုံရိုက်ရန်</button>
           </div>
-          <small>JPG, PNG or WebP · {sample.requiredPhotos ?? 1}–3 photos · up to 5 MB each</small>
+          <small>JPG, PNG သို့မဟုတ် WebP · ဓာတ်ပုံ {sample.requiredPhotos ?? 1}–၃ ပုံ · တစ်ပုံလျှင် အများဆုံး 5 MB</small>
           <input ref={picker} type="file" hidden multiple accept={evidenceTypes.join(',')} onChange={event => { add(Array.from(event.target.files ?? []),replacing.current); event.target.value = ''; replacing.current = null }} />
           <input ref={camera} type="file" hidden accept="image/*" capture="environment" onChange={event => { add(Array.from(event.target.files ?? [])); event.target.value = '' }} />
         </div>
         {!!files.length && <div className={styles.photoGrid}>{files.map((file,index) => <PhotoPreview key={file.name + ':' + index} file={file} busy={busy} progress={progress} remove={() => setFiles(files.filter((_,i) => i !== index))} replace={() => { replacing.current = index; if (picker.current) { picker.current.multiple = false; picker.current.click(); picker.current.multiple = true } }} />)}</div>}
-        <label className={styles.notesLabel}>Submission notes <span>(optional)</span>
-          <textarea className={styles.notes} rows={3} maxLength={2000} placeholder="Add any details your reviewer should know." value={notes} disabled={busy} onChange={event => setNotes(event.target.value)} />
+        <label className={styles.notesLabel}>တင်ပြမှု မှတ်ချက် <span>(မထည့်လည်းရသည်)</span>
+          <textarea className={styles.notes} rows={3} maxLength={2000} placeholder="စစ်ဆေးသူ သိသင့်သည့် အသေးစိတ်အချက်အလက်များ ထည့်သွင်းနိုင်ပါသည်။" value={notes} disabled={busy} onChange={event => setNotes(event.target.value)} />
         </label>
-        <p>An administrator will review your photos. Your module is completed after approval.</p>
-        {!canSubmit && <p>Complete every practice activity before submitting.</p>}
-        <Button variant="accent" className={styles.submitProof} disabled={busy || !live || !canSubmit || files.length < (sample.requiredPhotos ?? 1)}>{busy ? 'Submitting…' : latest?.status === 'revision' ? 'Resubmit for Review' : 'Submit for Review'}</Button>
+        <p>စီမံခန့်ခွဲသူမှ သင့်ဓာတ်ပုံများကို စစ်ဆေးပေးပါမည်။ အတည်ပြုပြီးပါက သင်ခန်းစာ ပြီးမြောက်ပါမည်။</p>
+        {!canSubmit && <p>မတင်ပြမီ လေ့ကျင့်မှု စစ်ဆေးရန်စာရင်းအားလုံးကို အမှန်ခြစ်ပေးပါ။</p>}
+        <Button variant="accent" className={styles.submitProof} disabled={busy || !live || !canSubmit || files.length < (sample.requiredPhotos ?? 1)}>{busy ? 'ပေးပို့နေပါသည်...' : latest?.status === 'revision' ? 'စစ်ဆေးရန် ပြန်လည်တင်ပြရန်' : 'စစ်ဆေးရန် တင်ပြရန်'}</Button>
         {message && <p role="alert" className={styles.uploadError}>{message}</p>}
       </form>}
   </section>

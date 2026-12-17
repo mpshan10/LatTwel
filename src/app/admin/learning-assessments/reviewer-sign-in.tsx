@@ -29,9 +29,9 @@ export default function ReviewerSignIn() {
       setBusy(false)
     }
   }}>
-    <label className="block space-y-1 text-sm">Email<Input name="email" type="email" autoComplete="username" required /></label>
-    <label className="block space-y-1 text-sm">Password<Input name="password" type="password" autoComplete="current-password" required /></label>
-    <Button variant="accent" disabled={busy}>{busy ? 'Signing in…' : 'Sign in as administrator'}</Button>
+    <label className="block space-y-2 text-sm">အီးမေးလ်<Input name="email" type="email" autoComplete="username" required /></label>
+    <label className="block space-y-2 text-sm">စကားဝှက်<Input name="password" type="password" autoComplete="current-password" required /></label>
+    <Button variant="accent" disabled={busy}>{busy ? 'ဝင်ရောက်နေပါသည်...' : 'စီမံခန့်ခွဲသူအဖြစ် ဝင်ရောက်ရန်'}</Button>
     {error && <p role="alert">{error}</p>}
   </form>
 }

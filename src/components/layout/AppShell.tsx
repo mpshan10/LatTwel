@@ -29,22 +29,22 @@ interface NavItem {
 }
 
 const WORKER_NAV: NavItem[] = [
-  { href: '/onboarding', label: 'Onboarding', icon: SlidersHorizontal },
-  { href: '/learn', label: 'Learn & Plan', icon: BookOpen },
-  { href: '/opportunities', label: 'Opportunities', icon: Briefcase },
-  { href: '/assignments', label: 'My Work', icon: CheckCircle2 },
-  { href: '/circle', label: 'Circle', icon: HeartHandshake },
-  { href: '/impact', label: 'Impact', icon: BarChart3 },
+  { href: '/onboarding', label: 'စတင်သတ်မှတ်ရန်', icon: SlidersHorizontal },
+  { href: '/learn', label: 'သင်ယူမှုနှင့် အစီအစဉ်', icon: BookOpen },
+  { href: '/opportunities', label: 'အလုပ်အခွင့်အလမ်းများ', icon: Briefcase },
+  { href: '/assignments', label: 'ကျွန်မ၏ အလုပ်များ', icon: CheckCircle2 },
+  { href: '/circle', label: 'LatTwel အသိုင်းအဝိုင်း', icon: HeartHandshake },
+  { href: '/impact', label: 'အကျိုးသက်ရောက်မှု', icon: BarChart3 },
 ]
 
 const VENDOR_NAV: NavItem[] = [
-  { href: '/vendor', label: 'Vendor Portal', icon: Store },
-  { href: '/impact', label: 'Impact Report', icon: BarChart3 },
+  { href: '/vendor', label: 'လုပ်ငန်းရှင် စာမျက်နှာ', icon: Store },
+  { href: '/impact', label: 'အကျိုးသက်ရောက်မှု အစီရင်ခံစာ', icon: BarChart3 },
 ]
 
 const PUBLIC_NAV: NavItem[] = [
-  { href: '/', label: 'Overview', icon: Compass },
-  { href: '/impact', label: 'Impact', icon: BarChart3 },
+  { href: '/', label: 'ခြုံငုံကြည့်ရန်', icon: Compass },
+  { href: '/impact', label: 'အကျိုးသက်ရောက်မှု', icon: BarChart3 },
 ]
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href="/"
               className="flex items-baseline gap-1 text-2xl font-black tracking-tighter text-[#141218] hover:opacity-80 transition-opacity"
             >
-              her<span className="text-[#5b34b4]">.</span>
+              LatTwel<span className="text-[#5b34b4]">.</span>
             </Link>
 
             <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   mode === 'supabase-live' ? 'bg-emerald-500' : 'bg-amber-500'
                 )}
               />
-              {mode === 'supabase-live' ? 'Live DB' : 'Local Preview'}
+              {mode === 'supabase-live' ? 'တိုက်ရိုက်ဒေတာဘေ့စ်' : 'အစမ်းကြည့်ရှုမှု'}
             </Badge>
 
             <div className="flex items-center rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-1">
@@ -127,26 +127,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 disabled={busy}
                 onClick={() => handleQuickSwitch('worker')}
                 className={cn(
-                  'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+                  'rounded-xl px-3 py-1.5 text-xs font-semibold leading-normal transition-all cursor-pointer',
                   currentUser?.role === 'worker'
                     ? 'bg-[#141218] text-white shadow-xs'
                     : 'text-[#625b6e] hover:text-[#141218]'
                 )}
               >
-                Worker
+                လုပ်သား
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handleQuickSwitch('vendor')}
                 className={cn(
-                  'rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer',
+                  'rounded-xl px-3 py-1.5 text-xs font-semibold leading-normal transition-all cursor-pointer',
                   currentUser?.role === 'vendor'
                     ? 'bg-[#141218] text-white shadow-xs'
                     : 'text-[#625b6e] hover:text-[#141218]'
                 )}
               >
-                Vendor
+                လုပ်ငန်းရှင်
               </button>
             </div>
 
@@ -158,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   await signOut()
                   router.push('/')
                 }}
-                title="Sign out"
+                title="အကောင့်မှ ထွက်ရန်"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{currentUser.name}</span>
@@ -205,7 +205,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={clearError}
               className="text-xs font-semibold underline cursor-pointer"
             >
-              Dismiss
+              ပိတ်ရန်
             </button>
           </div>
         </div>
@@ -216,11 +216,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="border-t border-[#e7e2ee] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-[#625b6e] md:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs leading-relaxed text-[#625b6e] md:px-8">
           <div className="flex items-center gap-2">
             <UserCheck className="h-3.5 w-3.5 text-[#5b34b4]" />
             <span>
-              HER — From Potential to Opportunity · Demand-driven flexible work (MMK)
+              LatTwel — အလားအလာမှ အခွင့်အလမ်းဆီသို့ · အချိန်ညှိနိုင်သော လက်မှုအလုပ်အကိုင် ပလက်ဖောင်း (MMK)
             </span>
           </div>
           {mode === 'local-preview' && (
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="inline-flex items-center gap-1.5 font-semibold text-[#5b34b4] hover:underline cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset preview data
+              အစမ်းဒေတာ ပြန်လည်သတ်မှတ်ရန်
             </button>
           )}
         </div>

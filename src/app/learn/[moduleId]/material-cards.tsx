@@ -31,7 +31,7 @@ export function MaterialCards({ materials }: { materials: string[] }) {
   }
   return <section className={styles.lessonSection}>
     <div className={styles.sectionHeading}>
-      <h2>Materials and Tools Required</h2>
+      <h2>လိုအပ်သော ပစ္စည်းများနှင့် ကိရိယာများ</h2>
       <div className={styles.scrollControls}>
         <button type="button" disabled={!edges.left} aria-label="Scroll materials left" onClick={() => scroll(-1)}><ChevronLeft size={17} /></button>
         <button type="button" disabled={!edges.right} aria-label="Scroll materials right" onClick={() => scroll(1)}><ChevronRight size={17} /></button>

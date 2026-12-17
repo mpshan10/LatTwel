@@ -16,17 +16,17 @@ export const GeminiScheduleOutputSchema = z.object({
 })
 
 const CANDIDATE_WINDOWS = [
-  '10:00 AM – 10:30 AM (quiet morning window)',
-  '2:00 PM – 2:30 PM (afternoon rest window)',
-  '8:30 PM – 9:00 PM (evening wind-down)',
+  'မနက် ၁၀:၀၀ – ၁၀:၃၀ (တိတ်ဆိတ်သော မနက်ပိုင်း)',
+  'နေ့လယ် ၂:၀၀ – ၂:၃၀ (နေ့လယ် အနားယူချိန်)',
+  'ည ၈:၃၀ – ၉:၀၀ (ညပိုင်း အားလပ်ချိန်)',
 ]
 
 function pickTimeWindow(busyHours: string, dayIndex: number): string {
   const lower = busyHours.toLowerCase()
   const filtered = CANDIDATE_WINDOWS.filter((slot) => {
-    if (lower.includes('morning') && slot.includes('AM')) return false
-    if (lower.includes('afternoon') && slot.includes('2:00 PM')) return false
-    if (lower.includes('evening') && slot.includes('8:30 PM')) return false
+    if ((lower.includes('morning') || lower.includes('မနက်')) && slot.includes('မနက်')) return false
+    if ((lower.includes('afternoon') || lower.includes('နေ့လယ်')) && slot.includes('နေ့လယ်')) return false
+    if ((lower.includes('evening') || lower.includes('ည')) && slot.includes('ည ၈:၃၀')) return false
     return true
   })
   const pool = filtered.length > 0 ? filtered : CANDIDATE_WINDOWS
@@ -59,10 +59,10 @@ export function buildFallbackDailyPlan(params: {
         day,
         timeWindow: pickTimeWindow(params.busyHours, day - 1),
         moduleId: mod.id,
-        title: totalParts > 1 ? `${mod.title} (Part ${part}/${totalParts})` : mod.title,
+        title: totalParts > 1 ? `${mod.title} (အပိုင်း ${part}/${totalParts})` : mod.title,
         durationMinutes: duration,
         focus: mod.requires_practice_sample
-          ? `${mod.summary} Finish with a clear daylight Practice Sample photo.`
+          ? `${mod.summary} ပြီးဆုံးပါက အလင်းရောင်ကောင်းသောနေရာတွင် လေ့ကျင့်နမူနာ ဓာတ်ပုံရိုက်တင်ပါ။`
           : mod.summary,
       })
       remaining -= duration
@@ -76,8 +76,8 @@ export function buildFallbackDailyPlan(params: {
     generatedAt: new Date().toISOString(),
     summary:
       sessions.length > 0
-        ? `${sessions.length}-day ${params.skillGoal} plan paced at up to ${safeMinutes} min/day around "${params.busyHours || 'household responsibilities'}".`
-        : `All ${params.skillGoal} Learning Modules are complete — you are ready to match with Opportunities.`,
+        ? `"${params.busyHours || 'မိသားစုတာဝန်များ'}" ကို ရှောင်၍ တစ်နေ့ ${safeMinutes} မိနစ်နှုန်းဖြင့် စီစဉ်ထားသော ${sessions.length} ရက်တာ ${params.skillGoal} သင်ယူမှုအစီအစဉ်။`
+        : `${params.skillGoal} သင်ခန်းစာများအားလုံး ပြီးမြောက်ပြီးပါပြီ — အလုပ်အခွင့်အလမ်းများနှင့် ချိတ်ဆက်ရန် အသင့်ဖြစ်ပါပြီ။`,
     sessions,
   }
 }

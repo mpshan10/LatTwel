@@ -1,4 +1,4 @@
--- HER Initial Schema (ADR-0001 & ADR-0002)
+-- LatTwel Initial Schema (ADR-0001 & ADR-0002)
 -- Canonical domain vocabulary: Worker, Vendor, Opportunity, Application,
 -- Learning Path/Module, Practice Sample, Work Submission, Daily Plan, Circle Post.
 
@@ -197,7 +197,7 @@ declare
   v_likes integer;
 begin
   if public.current_user_role() <> 'worker' then
-    raise exception 'HER Circle is only available to Workers';
+    raise exception 'LatTwel Circle is only available to Workers';
   end if;
 
   update public.circle_posts
@@ -270,10 +270,10 @@ insert into storage.buckets (id, name, public)
 values ('her-uploads', 'her-uploads', true)
 on conflict (id) do nothing;
 
-create policy "Public read access for HER uploads"
+create policy "Public read access for LatTwel uploads"
   on storage.objects for select
   using (bucket_id = 'her-uploads');
 
-create policy "Authenticated users can upload to HER bucket"
+create policy "Authenticated users can upload to LatTwel bucket"
   on storage.objects for insert
   with check (bucket_id = 'her-uploads' and auth.role() = 'authenticated');

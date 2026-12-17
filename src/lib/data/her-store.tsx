@@ -32,8 +32,8 @@ import type {
   WorkerModuleProgress,
 } from '@/types/domain'
 
-const STORAGE_KEY = 'her_preview_dataset_v1'
-const ROLE_STORAGE_KEY = 'her_preview_role_v1'
+const STORAGE_KEY = 'lattwel_preview_dataset_v1'
+const ROLE_STORAGE_KEY = 'lattwel_preview_role_v1'
 
 interface HerContextValue {
   mode: 'supabase-live' | 'local-preview'
@@ -58,7 +58,8 @@ interface HerContextValue {
     dailyMinutes: number
     skillGoal: string
     experienced: boolean
-      craftInterests?: string[]
+    craftInterests?: string[]
+    practiceSampleFile?: File | null
   }) => Promise<DailyPlan | null>
   regenerateDailyPlan: () => Promise<DailyPlan | null>
   applyToOpportunity: (opportunityId: string) => Promise<boolean>
@@ -319,6 +320,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
               experienced: worker.experienced,
               skill_goal: worker.skill_goal,
               craft_interests: worker.craft_interests,
+              practice_sample_url: worker.practice_sample_url,
             }
           : undefined,
       }
@@ -854,7 +856,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
   const createCirclePost: HerContextValue['createCirclePost'] = useCallback(
     async ({ tag, content, imageFile }) => {
       if (!currentUser || currentUser.role !== 'worker') {
-        setError('HER Circle is a Worker-only community.')
+        setError('LatTwel Circle is a Worker-only community.')
         return false
       }
       if (!content.trim()) return false

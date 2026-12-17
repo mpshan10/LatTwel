@@ -12,9 +12,9 @@ export type Assessment = {
 }
 
 export const assessmentLabels = {
-  pending: 'Pending Review',
-  approved: 'Completed',
-  revision: 'Revision Required',
+  pending: 'စစ်ဆေးရန် စောင့်ဆိုင်းနေသည်',
+  approved: 'ပြီးမြောက်ပြီး',
+  revision: 'ပြန်လည်ပြင်ဆင်ရန် လိုအပ်သည်',
 } as const
 
 export const assessmentColors = {
