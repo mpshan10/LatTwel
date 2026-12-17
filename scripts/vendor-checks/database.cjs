@@ -19,22 +19,20 @@ alter table storage.objects enable row level security;
 grant usage on schema auth,storage to authenticated,anon;
 grant select on storage.objects to authenticated,anon;`)
   await sql(
-    read('0001_initial_schema').replace(
+    read('0001_core_schema_and_skills').replace(
       'create extension if not exists "pgcrypto";',
       ''
     )
   )
-  await sql(
-    'grant select,insert,update on all tables in schema public to authenticated; grant select on all tables in schema public to anon'
-  )
-  await sql(read('0002_vendor_workflow'))
-  await sql(read('0003_opportunity_terms'))
-  await sql(read('0004_work_submissions'))
+  await sql(read('0002_learning_assessments'))
+  await sql(read('0003_rpcs_and_triggers'))
+  await sql(read('0004_rls_and_grants'))
+  await sql(read('0005_seed_catalog'))
   await sql('grant insert on storage.objects to authenticated')
   await sql(`insert into auth.users values ('${v}'),('${v2}'),('${w}'),('${w2}');
-insert into profiles(id,name,role) values ('${v}','V','vendor'),('${v2}','V2','vendor'),('${w}','W','worker'),('${w2}','W2','worker');
+insert into profiles(id,name,role,skills,is_work_ready,daily_minutes) values ('${v}','V','vendor','{}',false,30),('${v2}','V2','vendor','{}',false,30),('${w}','W','worker',array['crochet'],true,60),('${w2}','W2','worker',array['crochet'],true,60);
 insert into opportunities(id,vendor_id,title,quantity,pay_amount_mmk,daily_minutes_needed,deadline_date)
-values ('${o}','${v}','A',1,3000,30,current_date),('${o2}','${v}','B',1,3000,30,current_date);
+values ('${o}','${v}','Handmade Crochet Coasters',1,3000,30,current_date),('${o2}','${v}','Crochet Flowers',1,3000,30,current_date);
 `)
   await as(w)
   await sql(

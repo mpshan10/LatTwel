@@ -11,8 +11,10 @@ import {
 import type { Route } from 'next'
 import Link from 'next/link'
 import { CraftArt } from './CraftArt'
-import { ArrowRight, Briefcase, Clock } from 'lucide-react'
+import { ArrowRight, Briefcase, Clock, Sparkles } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { useAssistant } from '@/components/assistant/assistant-store'
+import { evaluateOpportunityMatch } from '@/lib/domain/matching'
 import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -30,6 +32,7 @@ export default function OpportunitiesPage() {
     busy,
     switchDemoRole,
   } = useHer()
+  const { openAssistant } = useAssistant()
 
   if (!currentUser || currentUser.role !== 'worker') {
     return (
@@ -66,6 +69,10 @@ export default function OpportunitiesPage() {
       .filter((a) => a.worker_id === currentUser.id)
       .map((a) => [a.opportunity_id, a])
   )
+
+  const lockedCount = openOpportunities.filter(
+    ({ opp }) => !evaluateOpportunityMatch(currentUser, opp).eligible
+  ).length
 
   return (
     <div lang={language} className="space-y-9 animate-fade-up">
@@ -107,6 +114,32 @@ export default function OpportunitiesPage() {
           </Button>
         </Link>
       </div>
+
+      {lockedCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[32px] border border-[#e7e2ee] bg-white px-6 py-4">
+          <p className="text-sm font-semibold text-[#141218] flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#5b34b4]" />
+            {t(
+              `လော့ခ်ကျနေသော အလုပ် ${lockedCount} ခုကို ဖွင့်နိုင်ရန် လိုအပ်သည့် သင်ခန်းစာများကို နေ့စဉ်အစီအစဉ်ထဲ ထည့်နိုင်ပါသည်။`,
+              `Add required Learning Modules to your Daily Plan to unlock ${lockedCount} locked Opportunities.`
+            )}
+          </p>
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={() =>
+              openAssistant({
+                page: 'opportunities',
+                focusTopic: 'matching',
+                presetPrompt:
+                  'ကျွန်မနဲ့ ကိုက်ညီတဲ့ အလုပ်တွေနဲ့ လော့ခ်ဖွင့်ဖို့ လိုအပ်တဲ့ သင်ခန်းစာတွေကို စစ်ဆေးပေးပါ။',
+              })
+            }
+          >
+            {t('အဆင်သင့်ဖြစ်မှု စစ်မည်', 'Check Readiness')}
+          </Button>
+        </div>
+      )}
 
       <label className="block w-full max-w-md space-y-2 text-sm leading-loose font-semibold">
         {t('လက်မှုပညာအမျိုးအစား', 'Product Category')}

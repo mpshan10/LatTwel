@@ -1,5 +1,22 @@
 export type Role = 'worker' | 'vendor'
 
+export type WorkMode = 'remote' | 'pickup' | 'hybrid'
+
+export type HouseholdCategory = 'chore' | 'meal' | 'grocery' | 'family'
+
+export interface HouseholdItem {
+  id: string
+  worker_id: string
+  title: string
+  category: HouseholdCategory
+  time_window: string
+  estimated_minutes: number
+  done: boolean
+  notes: string
+  created_at: string
+  updated_at: string
+}
+
 export type OpportunityStatus = 'open' | 'assigned' | 'completed'
 
 export type ApplicationStatus =
@@ -28,6 +45,7 @@ export interface DailyPlan {
 }
 
 export interface Profile {
+  bio?: string
   previewBio?: string
   id: string
   name: string
@@ -40,6 +58,8 @@ export interface Profile {
   busy_hours: string
   skill_goal: string
   craft_interests?: string[]
+  location?: string | null
+  work_mode?: WorkMode
   practice_sample_url: string | null
   daily_plan_json: DailyPlan | null
   created_at: string
@@ -76,6 +96,8 @@ export interface Opportunity {
   pay_amount_mmk: number
   daily_minutes_needed: number
   material_availability?: 'provided' | 'available' | 'awaiting' | null
+  location?: string | null
+  work_mode?: WorkMode
   deadline_date: string
   material_provider?: 'vendor' | 'worker' | null
   material_notes?: string | null
@@ -95,14 +117,29 @@ export interface Application {
   submission_image_url: string | null
   submission_notes: string | null
   submitted_at?: string | null
+  paid_at?: string | null
   created_at: string
   updated_at: string
   opportunity?: Opportunity
   worker?: Pick<
     Profile,
-    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
+    'id' | 'name' | 'bio' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
     | 'practice_sample_url' | 'previewBio'
   >
+}
+
+export interface PayoutTransaction {
+  id: string
+  application_id: string
+  opportunity_id: string
+  vendor_id: string
+  worker_id: string
+  amount_mmk: number
+  currency: string
+  status: 'recorded' | 'disbursed' | 'failed'
+  payment_method: string
+  reference_note: string
+  recorded_at: string
 }
 
 export interface CirclePost {

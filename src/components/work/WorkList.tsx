@@ -327,8 +327,8 @@ export function WorkList({
                   {review ? 'Review Submission' : 'View Details'}
                 </summary>
                 <div className="mt-4 space-y-3">
-                  {!worker && a.worker?.previewBio && (
-                    <p>{a.worker.previewBio}</p>
+                  {!worker && (a.worker?.bio || a.worker?.previewBio) && (
+                    <p>{a.worker.bio || a.worker.previewBio}</p>
                   )}
                   {!hiring && !worker && a.worker && (
                     <p>

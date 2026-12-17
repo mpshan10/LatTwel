@@ -90,13 +90,13 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
               <img src={worker.practice_sample_url} alt="Practice Sample" className="mt-2 h-32 rounded-xl"/>
             </details>}
           </section>
-          {mode === 'local-preview' && <label className="block space-y-2">
+          <label className="block space-y-2">
             <span className="font-semibold">Message to Vendor (optional)</span>
             <Textarea rows={3} maxLength={500} value={message} disabled={busy}
               placeholder="Tell the Vendor about your experience or how you plan to finish the pieces."
               onChange={event => setMessage(event.target.value)}/>
             <span className="block text-right text-xs text-[#625b6e]">{message.length}/500</span>
-          </label>}
+          </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" required checked={confirmed} disabled={busy}
               className="mt-0.5 size-4 shrink-0 accent-[#5b34b4]" onChange={event => setConfirmed(event.target.checked)}/>

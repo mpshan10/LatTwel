@@ -12,9 +12,21 @@ _Avoid_: Woman, mother, learner, student, profile
 
 ### Scheduling & Readiness
 
+**LatTwel Intelligence**:
+A unified, Worker-only personal assistant combining Household Routine coordination, adaptive Daily Plan scheduling, Verified Guidance, and Opportunity Readiness Bridges.
+_Avoid_: Jarvis, chatbot, HER AI, AI agent
+
+**Household Routine**:
+A Worker's persisted daily household items—chores, meals, grocery lists, and family commitments—used by LatTwel Intelligence to coordinate home life and identify available time for learning and production.
+_Avoid_: To-do list, calendar, household tasks
+
 **Daily Plan**:
-A personalized schedule of time-blocked learning sessions generated around a Worker's household busy hours and available daily minutes.
+A personalized schedule of time-blocked learning sessions maintained by LatTwel Intelligence around a Worker's Household Routine, busy hours, and available daily minutes.
 _Avoid_: AI schedule, timetable, calendar, itinerary
+
+**Verified Guidance**:
+Source-backed information on employment rights, personal safety, digital scam awareness, and financial literacy retrieved from curated documents with explicit citations.
+_Avoid_: Legal advice, AI tips, general chat
 
 **Learning Path**:
 A structured sequence of practical units that takes a Worker from beginner to production-ready in a single marketable skill (such as Crochet).

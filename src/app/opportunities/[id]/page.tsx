@@ -2,12 +2,14 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, MapPin, Lightbulb } from 'lucide-react'
+import { ArrowLeft, MapPin, Lightbulb, ShieldCheck, Sparkles } from 'lucide-react'
 import { itemRate, previewDetails } from '../summary'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
 import { categoryFor, productLabel } from '@/lib/domain/products'
 import { useHer } from '@/lib/data/her-store'
-import { evaluateOpportunityMatch } from '@/lib/domain/matching'
+import { useAssistant } from '@/components/assistant/assistant-store'
+import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/matching'
+import { Button } from '@/components/ui/button'
 import { ApplicationDialog } from './ApplicationDialog'
 import { formatDate, formatMmk } from '@/lib/utils'
 import { CraftArt } from '../CraftArt'
@@ -15,7 +17,8 @@ import { CraftArt } from '../CraftArt'
 export default function OpportunityDetails() {
   const {language,t,switchLanguage}=useOpportunityLanguage()
   const { id } = useParams<{ id: string }>()
-  const { mode, opportunities, currentUser, applications, loading } = useHer()
+  const { mode, opportunities, currentUser, applications, modules, progress, loading } = useHer()
+  const { openAssistant } = useAssistant()
   const opp = opportunities.find(item => item.id === id)
   const back = (
     <Link href="/opportunities" className="inline-flex items-center gap-2 font-semibold text-[#5b34b4]">
@@ -33,6 +36,7 @@ export default function OpportunityDetails() {
   const skill = categoryFor(opp.skill_required)?.[language] ?? opp.skill_required
   const applied = applications.some(a => a.worker_id === currentUser.id && a.opportunity_id === id)
   const match = evaluateOpportunityMatch(currentUser, opp)
+  const bridge = buildReadinessBridge(currentUser, opp, modules, progress)
   const vendor = opp.vendor_name || 'Vendor'
   const example = mode === 'local-preview' ? previewDetails[id] : undefined
 
@@ -91,6 +95,58 @@ export default function OpportunityDetails() {
             <h2 className="text-base font-bold">How payout works</h2>
             <p>If selected, finish all {opp.quantity} pieces and send a photo and completion notes through My Work. The Vendor approves your Work Submission for a single {formatMmk(opp.pay_amount_mmk)} payout.</p>
           </section>
+          <div className="rounded-[32px] border border-[#e7e2ee] bg-white p-5 space-y-3">
+            {!match.eligible ? (
+              <>
+                <h2 className="text-sm font-black text-[#141218] flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4 text-[#5b34b4]" />
+                  အလုပ်အသင့်ဖြစ်မှု လမ်းကြောင်း (Readiness Bridge)
+                </h2>
+                <p className="text-xs leading-relaxed text-[#625b6e]">
+                  {bridge.summaryMy}
+                </p>
+                <Button
+                  size="sm"
+                  variant="accent"
+                  onClick={() =>
+                    openAssistant({
+                      page: 'opportunity-detail',
+                      opportunityId: opp.id,
+                      focusTopic: 'schedule',
+                      presetPrompt: `"${opp.title}" ကို လျှောက်နိုင်ဖို့ လိုအပ်တဲ့ သင်ခန်းစာတွေကို နေ့စဉ်အစီအစဉ်ထဲ ထည့်ပေးပါ။`,
+                    })
+                  }
+                >
+                  နေ့စဉ်အစီအစဉ်ထဲ ထည့်မည်
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2 className="text-sm font-black text-[#141218] flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                  မလျှောက်မီ ဘေးကင်းရေးနှင့် အချိန်ဇယား စစ်ဆေးချက်
+                </h2>
+                <p className="text-xs leading-relaxed text-[#625b6e]">
+                  LatTwel ပလက်ဖောင်းအတွင်း၌သာ လက်ရာတင်ပြပြီး ငွေပေးချေမှု ရယူပါ။ ကြိုတင်စပေါ်ငွေနှင့် OTP များ မပေးပါနှင့်။
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    openAssistant({
+                      page: 'opportunity-detail',
+                      opportunityId: opp.id,
+                      focusTopic: 'rights',
+                      presetPrompt: `"${opp.title}" အလုပ်အတွက် ကျွန်မအိမ်မှုအချိန်ဇယားနဲ့ ကိုက်ညီမှုရှိမရှိနဲ့ ဘေးကင်းရေးအခွင့်အရေးတွေကို စစ်ဆေးပေးပါ။`,
+                    })
+                  }
+                >
+                  ဘေးကင်းမှု စစ်မည်
+                </Button>
+              </>
+            )}
+          </div>
+
           <div className="space-y-3 rounded-2xl bg-[#f2ecfc] p-4">
             <h2 className="font-bold">Application · One Worker</h2>
             {!applied && !match.skillReady && <p>Work-Ready status in {skill} is required to apply.</p>}

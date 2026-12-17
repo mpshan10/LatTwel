@@ -4,12 +4,13 @@ import {
   buildFallbackDailyPlan,
   GeminiScheduleOutputSchema,
 } from '@/lib/domain/schedule'
-import type { DailyPlan, LearningModule } from '@/types/domain'
+import type { DailyPlan, HouseholdItem, LearningModule } from '@/types/domain'
 
 const ScheduleRequestSchema = z.object({
   dailyMinutes: z.number().int().min(10).max(480),
   busyHours: z.string().max(300).default(''),
   skillGoal: z.string().min(1).max(60).default('crochet'),
+  householdItems: z.array(z.custom<HouseholdItem>()).max(60).default([]),
   remainingModules: z.array(
     z.object({
       id: z.string(),
@@ -28,6 +29,7 @@ async function generateWithGemini(input: {
   dailyMinutes: number
   busyHours: string
   skillGoal: string
+  householdItems: HouseholdItem[]
   remainingModules: LearningModule[]
 }): Promise<DailyPlan | null> {
   const apiKey = process.env.GEMINI_API_KEY
@@ -40,6 +42,12 @@ async function generateWithGemini(input: {
     `Create a concise multi-day Daily Plan for the skill "${input.skillGoal}".`,
     `Constraints:`,
     `- Worker's busy household hours to AVOID: "${input.busyHours || 'None specified'}"`,
+    `- Active Household Routine blocks to AVOID: ${JSON.stringify(
+      input.householdItems
+        .filter((i) => !i.done)
+        .slice(0, 12)
+        .map((i) => ({ title: i.title, timeWindow: i.time_window, minutes: i.estimated_minutes }))
+    )}`,
     `- Maximum duration per daily session: ${input.dailyMinutes} minutes`,
     `- Remaining incomplete Learning Modules (cover ONLY these, split across days if a module exceeds ${input.dailyMinutes} minutes):`,
     JSON.stringify(
@@ -109,13 +117,14 @@ export async function POST(request: Request) {
       )
     }
 
-    const { dailyMinutes, busyHours, skillGoal, remainingModules } = parsed.data
+    const { dailyMinutes, busyHours, skillGoal, householdItems, remainingModules } = parsed.data
 
     if (remainingModules.length === 0) {
       const plan = buildFallbackDailyPlan({
         dailyMinutes,
         busyHours,
         skillGoal,
+        householdItems,
         remainingModules: [],
       })
       return NextResponse.json({ plan })
@@ -125,6 +134,7 @@ export async function POST(request: Request) {
       dailyMinutes,
       busyHours,
       skillGoal,
+      householdItems,
       remainingModules,
     })
 
@@ -134,6 +144,7 @@ export async function POST(request: Request) {
         dailyMinutes,
         busyHours,
         skillGoal,
+        householdItems,
         remainingModules,
       })
 

@@ -13,5 +13,7 @@ export function GET() {
     mode: supabaseConfigured ? 'supabase-live' : 'local-preview',
     supabaseConfigured,
     geminiConfigured,
+    voiceTtsConfigured: geminiConfigured,
+    liveVoiceConfigured: geminiConfigured,
   })
 }

@@ -19,6 +19,8 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { AssistantProvider } from '@/components/assistant/assistant-store'
+import { AssistantLauncher } from '@/components/assistant/AssistantLauncher'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -83,6 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
+    <AssistantProvider>
     <div className="min-h-screen bg-[#faf9fb] text-[#141218] flex flex-col">
       <header className="sticky top-0 z-30 border-b border-[#e7e2ee]/90 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3.5 md:px-8">
@@ -261,5 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </div>
+    <AssistantLauncher />
+    </AssistantProvider>
   )
 }
