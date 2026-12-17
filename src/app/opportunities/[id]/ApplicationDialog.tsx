@@ -13,7 +13,7 @@ import { itemRate, skillName, formatDate } from '../summary'
 type Props = { opp: Opportunity; worker: Profile; applied: boolean; eligible: boolean }
 
 export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
-  const { mode, submitReviewedApplication, busy, error } = useHer()
+  const { submitReviewedApplication, busy, error } = useHer()
   const dialog = useRef<HTMLDialogElement>(null)
   const [message, setMessage] = useState('')
   const [confirmed, setConfirmed] = useState(false)
@@ -86,13 +86,13 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
             <h3 className="font-bold">{vendor} ထံ ပေးပို့မည့် အချက်အလက်များ</h3>
             <p>{worker.name} · အလုပ်လုပ်ရန် အသင့်ဖြစ်သည် · {worker.skills.map(skillName).join('၊ ')} · တစ်ရက် မိနစ် {worker.daily_minutes}</p>
           </section>
-          {mode === 'local-preview' && <label className="block space-y-2">
+          <label className="block space-y-2">
             <span className="font-semibold">လုပ်ငန်းရှင်ထံ ပေးပို့မည့်စာ (မဖြည့်လည်းရပါသည်)</span>
             <Textarea rows={3} maxLength={500} value={message} disabled={busy}
               placeholder="သင့်အတွေ့အကြုံ သို့မဟုတ် အလုပ်ကို အချိန်မီ ပြီးစီးအောင် လုပ်ဆောင်မည့်ပုံကို ရေးပါ။"
               onChange={event => setMessage(event.target.value)}/>
             <span className="block text-right text-xs text-[#625b6e]">{message.length}/500</span>
-          </label>}
+          </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" required checked={confirmed} disabled={busy}
               className="mt-0.5 size-4 shrink-0 accent-[#5b34b4]" onChange={event => setConfirmed(event.target.checked)}/>

@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, CalendarClock, Sparkles } from 'lucide-react'
+import { ArrowRight, CalendarClock, Sparkles, Upload } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Select } from '@/components/ui/input'
+import type { WorkMode } from '@/types/domain'
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -22,9 +23,12 @@ export default function OnboardingPage() {
     currentUser?.daily_minutes || 30
   )
   const [skillGoal, setSkillGoal] = useState(currentUser?.skill_goal || 'crochet')
+  const [location, setLocation] = useState(currentUser?.location || 'Yangon')
+  const [workMode, setWorkMode] = useState<WorkMode>(currentUser?.work_mode || 'remote')
   const [experienced, setExperienced] = useState(
     Boolean(currentUser?.experienced)
   )
+  const [sampleFile, setSampleFile] = useState<File | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
   if (!currentUser || currentUser.role !== 'worker') {
@@ -59,6 +63,9 @@ export default function OnboardingPage() {
       dailyMinutes,
       skillGoal,
       experienced,
+      location,
+      workMode,
+      practiceSampleFile: sampleFile,
     })
 
     if (plan) {
@@ -165,7 +172,55 @@ export default function OnboardingPage() {
             </label>
           </div>
 
-          <p className="rounded-2xl bg-[#f6f2fd] p-4 text-sm leading-relaxed text-[#4a2898]">အလုပ်လုပ်ရန် အသင့်ဖြစ်ကြောင်း အတည်ပြုချက်ရရှိရန် သင်ခန်းစာများကို ပြီးမြောက်အောင် လေ့လာပြီး သင့်လက်ရာများကို စစ်ဆေးရန် တင်ပြပါ။</p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <label className="space-y-2.5 block">
+              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+                မြို့နယ် / တည်နေရာ
+              </span>
+              <Select
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              >
+                <option value="Yangon">ရန်ကုန် (Yangon)</option>
+                <option value="Mandalay">မန္တလေး (Mandalay)</option>
+                <option value="Bago">ပဲခူး (Bago)</option>
+                <option value="Naypyitaw">နေပြည်တော် (Naypyitaw)</option>
+                <option value="Other">အခြားမြို့နယ်</option>
+              </Select>
+            </label>
+
+            <label className="space-y-2.5 block">
+              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+                အလုပ်လုပ်ကိုင်လိုသည့် ပုံစံ
+              </span>
+              <Select
+                value={workMode}
+                onChange={(e) => setWorkMode(e.target.value as WorkMode)}
+              >
+                <option value="remote">အိမ်မှသာ လုပ်ကိုင်မည် (Remote)</option>
+                <option value="hybrid">အိမ်မှလုပ် + ပစ္စည်းပို့ (Hybrid)</option>
+                <option value="pickup">ပစ္စည်းလာယူ/ပို့ (Pickup)</option>
+              </Select>
+            </label>
+          </div>
+
+          {experienced && (
+            <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-3.5">
+              <div className="flex items-center gap-2 text-sm font-semibold leading-relaxed text-[#141218]">
+                <Upload className="h-4 w-4 text-[#5b34b4]" />
+                အလုပ်အသင့်ဖြစ်ရန် အမြန်လမ်းကြောင်း - လေ့ကျင့်နမူနာ ဓာတ်ပုံ ၁ ပုံ တင်ပါ
+              </div>
+              <p className="text-xs leading-[1.8] text-[#625b6e]">
+                အတွေ့အကြုံရှိသော လုပ်သားများအနေဖြင့် လေ့ကျင့်နမူနာ ဓာတ်ပုံတင်ပြီးပါက
+                အလုပ်အသင့်ဖြစ်ကြောင်း ချက်ချင်းအတည်ပြုနိုင်ပြီး လုပ်ငန်းရှင်များထံ ပြသနိုင်ပါသည်။
+              </p>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setSampleFile(e.target.files?.[0] ?? null)}
+              />
+            </div>
+          )}
 
           {statusMessage && (
             <p role="status" className="text-sm font-medium leading-relaxed text-emerald-700">
