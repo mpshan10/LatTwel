@@ -1,0 +1,129 @@
+export type Role = 'worker' | 'vendor'
+
+export type OpportunityStatus = 'open' | 'assigned' | 'completed'
+
+export type ApplicationStatus =
+  | 'applied'
+  | 'assigned'
+  | 'submitted'
+  | 'paid'
+  | 'not_selected'
+
+export type CircleTag = 'Tips' | 'Wins' | 'Support'
+
+export interface DailyPlanSession {
+  day: number
+  timeWindow: string
+  moduleId: string | null
+  title: string
+  durationMinutes: number
+  focus: string
+}
+
+export interface DailyPlan {
+  source: 'gemini' | 'fallback'
+  generatedAt: string
+  summary: string
+  sessions: DailyPlanSession[]
+}
+
+export interface Profile {
+  id: string
+  name: string
+  role: Role
+  business_name: string | null
+  skills: string[]
+  is_work_ready: boolean
+  experienced: boolean
+  daily_minutes: number
+  busy_hours: string
+  skill_goal: string
+  practice_sample_url: string | null
+  daily_plan_json: DailyPlan | null
+  created_at: string
+}
+
+export interface LearningModule {
+  id: string
+  skill: string
+  title: string
+  summary: string
+  steps: string[]
+  order_index: number
+  duration_minutes: number
+  requires_practice_sample: boolean
+}
+
+export interface WorkerModuleProgress {
+  worker_id: string
+  module_id: string
+  completed: boolean
+  practice_sample_url: string | null
+  completed_at: string | null
+}
+
+export interface Opportunity {
+  id: string
+  vendor_id: string
+  vendor_name?: string
+  title: string
+  description: string
+  skill_required: string
+  quantity: number
+  pay_amount_mmk: number
+  daily_minutes_needed: number
+  deadline_date: string
+  status: OpportunityStatus
+  created_at: string
+}
+
+export interface Application {
+  id: string
+  opportunity_id: string
+  worker_id: string
+  status: ApplicationStatus
+  submission_image_url: string | null
+  submission_notes: string | null
+  created_at: string
+  updated_at: string
+  opportunity?: Opportunity
+  worker?: Pick<
+    Profile,
+    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'practice_sample_url'
+  >
+}
+
+export interface CirclePost {
+  id: string
+  author_id: string
+  author_name?: string
+  tag: CircleTag
+  content: string
+  image_url: string | null
+  likes_count: number
+  created_at: string
+}
+
+export interface VendorImpactRow {
+  vendor_id: string
+  vendor_name: string
+  completed_opportunities: number
+  workers_supported: number
+  total_paid_mmk: number
+}
+
+export interface MonthlyImpactPoint {
+  month: string
+  compensation_mmk: number
+  completed_opportunities: number
+}
+
+export interface ImpactReportData {
+  work_ready_workers: number
+  completed_opportunities: number
+  total_compensation_mmk: number
+  active_vendors: number
+  vendor_breakdown: VendorImpactRow[]
+  monthly_series: MonthlyImpactPoint[]
+  skill_breakdown: { skill: string; ready_count: number }[]
+}

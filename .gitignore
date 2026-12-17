@@ -2,4 +2,6 @@ node_modules/
 .next/
 .npm-cache/
 .env*
-
+!.env.example
+next-env.d.ts
+tsconfig.tsbuildinfo
