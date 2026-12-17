@@ -361,20 +361,11 @@ export default function VendorPortalPage() {
                             )}
                           </div>
                         )}
-                        {app.worker?.practice_sample_url &&
-                          app.status === 'applied' && (
-                            <div className="space-y-2">
-                              <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-                                လေ့ကျင့်နမူနာ လက်ရာအထောက်အထား
-                              </p>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={app.worker.practice_sample_url}
-                                alt="လုပ်သား၏ လေ့ကျင့်နမူနာ"
-                                className="h-32 w-48 rounded-xl object-cover border border-[#e7e2ee]"
-                              />
-                            </div>
-                          )}
+                        {app.worker && app.worker.skills.length > 0 && (
+                          <p className="text-sm leading-relaxed text-[#625b6e]">
+                            ကျွမ်းကျင်မှုများ · <span className="font-semibold capitalize">{app.worker.skills.join(", ")}</span>
+                          </p>
+                        )}
 
                         {(app.submission_notes || app.submission_image_url) && (
                           <div className="rounded-xl bg-white border border-[#e7e2ee] p-4 space-y-3">

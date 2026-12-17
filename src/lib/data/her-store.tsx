@@ -243,6 +243,13 @@ export function HerProvider({ children }: { children: ReactNode }) {
         const savedUserId = window.sessionStorage.getItem(ROLE_STORAGE_KEY)
         if (saved) {
           const previous = JSON.parse(saved) as PreviewDataset
+          // Refresh only the built-in examples, retaining saved deadlines and progress.
+          const examples = new Map(createInitialPreviewDataset().opportunities.map(opp => [opp.id, opp]))
+          previous.opportunities = previous.opportunities.map(opp => {
+            const sample = examples.get(opp.id)
+            if (!sample || sample.vendor_id !== opp.vendor_id || !/^[0-9]+ [A-Z]/.test(opp.title)) return opp
+            return { ...opp, title: sample.title, description: sample.description }
+          })
           const catalogChanged = previous.modules.some(module => !SEED_LEARNING_MODULES.some(current => current.id === module.id))
           setDataset({
             ...previous, modules: SEED_LEARNING_MODULES,
@@ -585,7 +592,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         }
 
         if (dataset.applications.some(a => a.opportunity_id === opportunityId && a.worker_id === currentUser.id)) {
-          throw new Error('You already applied for this Opportunity.')
+          throw new Error('ဤအလုပ်ကို လျှောက်ထားပြီးပါပြီ။')
         }
         const now = new Date().toISOString()
         const application: Application = {
@@ -605,7 +612,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         setDataset(next)
         return true
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to apply.')
+        setError(err instanceof Error ? err.message : 'လျှောက်လွှာ ပေးပို့၍ မရပါ။')
         return false
       } finally {
         setBusy(false)
@@ -622,7 +629,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
     ): Promise<boolean> => {
       if (!currentUser || currentUser.role !== 'worker') return false
       if (!notes.trim()) {
-        setError('Please include short completion notes with your Work Submission.')
+        setError('ပြီးစီးသည့်အလုပ်အကြောင်း မှတ်ချက်အတို ရေးပေးပါ။')
         return false
       }
 
@@ -630,10 +637,10 @@ export function HerProvider({ children }: { children: ReactNode }) {
       setError(null)
       try {
         if (!imageFile?.type.startsWith('image/') || !imageFile.size) {
-          throw new Error('Choose a photo of the finished pieces.')
+          throw new Error('ပြီးစီးသည့် လက်ရာများ၏ ဓာတ်ပုံကို ရွေးပါ။')
         }
         if (!dataset.applications.some(a => a.id === applicationId && a.worker_id === currentUser.id && a.status === 'assigned')) {
-          throw new Error('This Application is no longer awaiting a Work Submission.')
+          throw new Error('ဤအလုပ်အတွက် လက်ရာ ထပ်မံတင်ပြ၍ မရတော့ပါ။')
         }
         const imageUrl = await uploadImage('work-submissions', imageFile)
 
@@ -677,12 +684,12 @@ export function HerProvider({ children }: { children: ReactNode }) {
         try {
           window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
         } catch {
-          throw new Error('Unable to save this photo in Local Preview. Try a smaller image.')
+          throw new Error('ဓာတ်ပုံကို အစမ်းကြည့်ရှုမှုတွင် သိမ်း၍မရပါ။ ဖိုင်အရွယ်အစား ပိုသေးသောပုံကို သုံးပါ။')
         }
         setDataset(next)
         return true
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to submit work.')
+        setError(err instanceof Error ? err.message : 'လက်ရာ တင်ပြ၍ မရပါ။')
         return false
       } finally {
         setBusy(false)

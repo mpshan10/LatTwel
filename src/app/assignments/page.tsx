@@ -14,9 +14,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Textarea } from '@/components/ui/input'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { formatMmk } from '@/lib/utils'
 import type { ApplicationStatus } from '@/types/domain'
-import { itemRate } from '../opportunities/summary'
+import { itemRate, formatDate } from '../opportunities/summary'
 
 const sections = ['In progress', 'Awaiting review', 'Applications', 'History'] as const
 type Section = typeof sections[number]
@@ -208,7 +208,7 @@ export default function AssignmentsPage() {
                     {opp && (
                       <p className="text-xl font-black text-[#141218]">
                         {itemRate(opp)}
-                        <span className="block text-sm font-medium text-[#625b6e]">{formatMmk(opp.pay_amount_mmk)} payout</span>
+                        <span className="block text-sm font-medium text-[#625b6e]">စုစုပေါင်းလုပ်ခ · {formatMmk(opp.pay_amount_mmk)}</span>
                       </p>
                     )}
                   </div>

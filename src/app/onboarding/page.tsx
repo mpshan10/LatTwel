@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, CalendarClock, Sparkles, Upload } from 'lucide-react'
+import { ArrowRight, CalendarClock, Sparkles } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,6 @@ export default function OnboardingPage() {
   const [experienced, setExperienced] = useState(
     Boolean(currentUser?.experienced)
   )
-  const [sampleFile, setSampleFile] = useState<File | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
   if (!currentUser || currentUser.role !== 'worker') {
@@ -60,7 +59,6 @@ export default function OnboardingPage() {
       dailyMinutes,
       skillGoal,
       experienced,
-      practiceSampleFile: sampleFile,
     })
 
     if (plan) {
@@ -167,23 +165,7 @@ export default function OnboardingPage() {
             </label>
           </div>
 
-          {experienced && (
-            <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-3.5">
-              <div className="flex items-center gap-2 text-sm font-semibold leading-relaxed text-[#141218]">
-                <Upload className="h-4 w-4 text-[#5b34b4]" />
-                အလုပ်အသင့်ဖြစ်ရန် အမြန်လမ်းကြောင်း - လေ့ကျင့်နမူနာ ဓာတ်ပုံ ၁ ပုံ တင်ပါ
-              </div>
-              <p className="text-xs leading-[1.8] text-[#625b6e]">
-                အတွေ့အကြုံရှိသော လုပ်သားများအနေဖြင့် လေ့ကျင့်နမူနာ ဓာတ်ပုံတင်ပြီးပါက
-                အလုပ်အသင့်ဖြစ်ကြောင်း ချက်ချင်းအတည်ပြုနိုင်ပြီး လုပ်ငန်းရှင်များထံ ပြသနိုင်ပါသည်။
-              </p>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setSampleFile(e.target.files?.[0] ?? null)}
-              />
-            </div>
-          )}
+          <p className="rounded-2xl bg-[#f6f2fd] p-4 text-sm leading-relaxed text-[#4a2898]">အလုပ်လုပ်ရန် အသင့်ဖြစ်ကြောင်း အတည်ပြုချက်ရရှိရန် သင်ခန်းစာများကို ပြီးမြောက်အောင် လေ့လာပြီး သင့်လက်ရာများကို စစ်ဆေးရန် တင်ပြပါ။</p>
 
           {statusMessage && (
             <p role="status" className="text-sm font-medium leading-relaxed text-emerald-700">
