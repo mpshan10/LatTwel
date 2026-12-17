@@ -19,6 +19,7 @@ export const PREVIEW_VENDOR_2_ID = '33333333-3333-4333-8333-333333333302'
 export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
+  demoProfileVersion?: number
   connectedVersion?: number
   selectedWorker?: string
   selectedVendor?: string
@@ -930,5 +931,22 @@ export function computeImpactReport(
         ready_count,
       })
     ),
+  }
+}
+
+// Add the example profile history to an older preview session without replacing edits.
+export function upgradePreviewProfileExamples(previous: PreviewDataset): PreviewDataset {
+  if (previous.demoProfileVersion === 1) return previous
+  const seed = createInitialPreviewDataset()
+  const jobIds = new Set(['44444444-4444-4444-8444-444444444405','44444444-4444-4444-8444-444444444406'])
+  const worker = previous.profiles.find(p => p.id === PREVIEW_WORKER_ID)
+  const addSkills = worker && !worker.skills.length && !previous.progress.some(p => p.worker_id === PREVIEW_WORKER_ID)
+  return {
+    ...previous, demoProfileVersion: 1,
+    profiles: previous.profiles.map(p => p.id === PREVIEW_WORKER_ID && addSkills
+      ? { ...p, skills: ['crochet','embroidery'], is_work_ready: true } : p),
+    progress: addSkills ? [...previous.progress, ...seed.progress] : previous.progress,
+    opportunities: [...previous.opportunities, ...seed.opportunities.filter(o => jobIds.has(o.id) && !previous.opportunities.some(p => p.id === o.id))],
+    applications: [...previous.applications, ...seed.applications.filter(a => jobIds.has(a.opportunity_id) && !previous.applications.some(p => p.id === a.id))],
   }
 }

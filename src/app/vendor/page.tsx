@@ -11,6 +11,9 @@ import {
   Store,
 } from 'lucide-react'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
+import { VendorJobReview } from '@/components/worker-job-reviews'
+import { CertificateList } from '@/components/worker-certificates'
+import { craftLabel } from '@/lib/data/craft-catalog'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -626,88 +629,23 @@ export default function VendorPortalPage() {
                             )}
                           </div>
                         )}
-                        <details className="rounded-lg border border-[#e7e2ee] bg-white p-3 text-sm">
-                          <summary className="cursor-pointer py-2 font-semibold text-[#5433b9]">
-                            Review Worker profile
-                          </summary>
-                          <div className="mt-2 grid gap-2 text-[#453f50] sm:grid-cols-2">
-                            <p>
-                              <strong>Name</strong>
-                              <br />
-                              {app.worker?.name || 'Worker'}
-                            </p>
-                            <p>
-                              <strong>
-                                {mode === 'supabase-live'
-                                  ? 'Approved craft skills'
-                                  : 'Demo craft skills'}
-                              </strong>
-                              <br />
-                              {app.worker?.skills?.length
-                                ? app.worker.skills.join(', ')
-                                : 'None yet'}
-                            </p>
-                            <p>
-                              <strong>Craft interests · self-reported</strong>
-                              <br />
-                              {app.worker?.craft_interests?.length
-                                ? app.worker.craft_interests.join(', ')
-                                : app.worker?.skill_goal || 'Not provided'}
-                            </p>
-                            <p>
-                              <strong>Availability · self-reported</strong>
-                              <br />
-                              {app.worker?.daily_minutes ?? 30} min/day
-                            </p>
-                            <p>
-                              <strong>Experience · self-reported</strong>
-                              <br />
-                              {app.worker?.experienced
-                                ? 'Prior experience reported'
-                                : 'No prior experience reported'}
-                            </p>
-                            <p>
-                              <strong>Completed assignments with you</strong>
-                              <br />
-                              {
-                                applications.filter(
-                                  (previous) =>
-                                    previous.worker_id === app.worker_id &&
-                                    previous.status === 'paid' &&
-                                    myOpportunities.some(
-                                      (item) =>
-                                        item.id === previous.opportunity_id
-                                    )
-                                ).length
-                              }
-                            </p>
+                        <details className="rounded-xl border border-[#e7e2ee] bg-white p-4">
+                          <summary className="cursor-pointer font-semibold text-[#5433b9]">လုပ်သား၏ ကိုယ်ရေးအချက်အလက်</summary>
+                          <div className="mt-4 space-y-4 text-sm">
+                            <div><h3 className="font-semibold">လက်မှုပညာကျွမ်းကျင်မှု</h3><p className="text-[#625b6e]">{mode === 'local-preview' ? 'Demo skills' : 'Administrator approved'} · {app.worker?.skills?.map(craftLabel).join(', ') || 'None yet'}</p></div>
+                            <div><h3 className="mb-2 font-semibold">လက်မှုပညာလက်မှတ်များ</h3><CertificateList workerId={app.worker_id} live={mode === 'supabase-live'} demoSkills={app.worker?.skills ?? []} /></div>
+                            <div><h3 className="font-semibold">ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ</h3><p>Experience · {app.worker?.experienced ? 'Prior experience' : 'Learning the basics'}</p><p>Availability · {app.worker?.daily_minutes ?? 0} min/day</p><p>Interests · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map(craftLabel).join(', ')}</p></div>
+                            <div><h3 className="font-semibold">သင်နှင့် ပြီးစီးခဲ့သော အလုပ်များ</h3>
+                            {applications.filter(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)).map(a => <p key={a.id} className="text-[#625b6e]">{myOpportunities.find(o => o.id === a.opportunity_id)?.title}</p>)}
+                            {!applications.some(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)) && <p className="text-[#625b6e]">No completed jobs with your business.</p>}</div>
                           </div>
-                          <p className="mt-3 text-xs text-[#625b6e]">
-                            {mode === 'supabase-live'
-                              ? 'Approved craft skills require administrator review.'
-                              : 'This profile uses preview data.'}{' '}
-                            Private schedules, contact details, and private
-                            learning photographs are not shown.
-                          </p>
                         </details>
-                        {app.worker?.practice_sample_url &&
-                          app.status === 'applied' && (
-                            <div className="space-y-2">
-                              <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-                                {t(
-                                  'လေ့ကျင့်နမူနာ လက်ရာအထောက်အထား',
-                                  'Practice sample'
-                                )}
-                              </p>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={app.worker.practice_sample_url}
-                                alt="လုပ်သား၏ လေ့ကျင့်နမူနာ"
-                                className="h-32 w-48 rounded-xl object-cover border border-[#e7e2ee]"
-                              />
-                            </div>
-                          )}
 
+                        {app.status === 'paid' && currentUser && <VendorJobReview
+                          workerId={app.worker_id} vendorId={currentUser.id}
+                          vendorName={currentUser.business_name || currentUser.name}
+                          applicationId={app.id} jobTitle={opp.title} live={mode === 'supabase-live'}
+                        />}
                         {(app.submission_notes || app.submission_image_url) && (
                           <div className="rounded-xl bg-white border border-[#e7e2ee] p-4 space-y-3">
                             <p className="text-xs font-bold leading-relaxed text-[#5b34b4]">
