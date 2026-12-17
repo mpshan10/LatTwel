@@ -1,0 +1,234 @@
+[
+  {
+    "id": "vg-employment-fair-pay",
+    "category": "employment_rights",
+    "sourceTitleMy": "မြန်မာနိုင်ငံ မျှတသောလုပ်ခနှင့် အိမ်တွင်းလက်မှုအလုပ်သမား အခွင့်အရေး လမ်းညွှန်",
+    "sourceTitleEn": "Myanmar Fair Pay & Home-Based Production Worker Rights Guide",
+    "publisher": "LatTwel Verified Labor & Fair-Work Brief",
+    "summaryMy": "အလုပ်သမားတိုင်းသည် အလုပ်မစတင်မီ လုပ်ခနှုန်းထား၊ အရေအတွက်၊ အရည်အသွေးသတ်မှတ်ချက်နှင့် နောက်ဆုံးပေးပို့ရမည့်ရက်ကို ရှင်းလင်းစွာ သိရှိပိုင်ခွင့်ရှိပါသည်။",
+    "summaryEn": "Every Worker has the right to clear piece-rate pay, quantity, quality standards, and deadline terms before starting production.",
+    "keyPointsMy": [
+      "အလုပ်လက်ခံပြီးနောက် လုပ်ငန်းရှင်မှ သဘောတူထားသော MMK လုပ်ခကို တစ်ဖက်သတ် လျှော့ချခွင့်မရှိပါ။",
+      "ပြီးစီးကြောင်း ဓာတ်ပုံတင်ပြပြီးပါက သတ်မှတ်ထားသော အချိန်အတွင်း စစ်ဆေးအတည်ပြုပေးရန် တောင်းဆိုနိုင်ပါသည်။",
+      "မိသားစုနှင့် ကလေးစောင့်ရှောက်မှုကြောင့် အရေးပေါ်အခြေအနေရှိပါက နောက်ဆုံးရက်မတိုင်မီ ကြိုတင်အကြောင်းကြားညှိနှိုင်းနိုင်ပါသည်။"
+    ],
+    "keyPointsEn": [
+      "Once an Opportunity is assigned, the agreed MMK compensation cannot be unilaterally reduced.",
+      "After uploading a Work Submission photo, Workers may expect timely review and payout approval.",
+      "If caregiving emergencies arise, communicate early before the deadline to negotiate fair adjustments."
+    ],
+    "keywords": [
+      "အခွင့်အရေး",
+      "လုပ်ခ",
+      "လစာ",
+      "အလုပ်သမား",
+      "မျှတ",
+      "ပေးချေ",
+      "နောက်ဆုံးရက်",
+      "rights",
+      "fair pay",
+      "wages",
+      "employment",
+      "labor",
+      "contract",
+      "deadline",
+      "payment"
+    ]
+  },
+  {
+    "id": "vg-employment-working-hours",
+    "category": "employment_rights",
+    "sourceTitleMy": "သင့်တင့်သော အလုပ်ချိန်နှင့် မိသားစုစောင့်ရှောက်မှု ဟန်ချက်ညီမှု",
+    "sourceTitleEn": "Reasonable Daily Workload & Caregiving Balance Standard",
+    "publisher": "LatTwel Verified Labor & Fair-Work Brief",
+    "summaryMy": "အချိန်ညှိနိုင်သော အိမ်တွင်းလက်မှုအလုပ်များသည် နေ့စဉ်အားလပ်ချိန်အတွင်းသာ လုပ်ဆောင်နိုင်ရမည်ဖြစ်ပြီး အလွန်အကျွံ အချိန်ပိုဖိအားမပေးရပါ။",
+    "summaryEn": "Flexible home-based production should fit within your declared daily available minutes without coercive overtime.",
+    "keyPointsMy": [
+      "တစ်နေ့လိုအပ်ချိန် (မိနစ်) သည် သင့်ပရိုဖိုင်ရှိ အားလပ်ချိန်ထက် မကျော်လွန်စေရန် စစ်ဆေးပါ။",
+      "ကျန်းမာရေးထိခိုက်စေနိုင်သော ညဉ့်နက်အထိ မဖြစ်မနေလုပ်ခိုင်းမှုများကို ငြင်းပယ်ခွင့်ရှိပါသည်။"
+    ],
+    "keyPointsEn": [
+      "Verify that daily_minutes_needed fits comfortably within your available caregiving schedule.",
+      "You have the right to decline unsafe overnight quotas or coercive rush demands."
+    ],
+    "keywords": [
+      "အလုပ်ချိန်",
+      "အချိန်ပို",
+      "ဝန်ထုပ်ဝန်ပိုး",
+      "မိသားစု",
+      "working hours",
+      "overtime",
+      "workload",
+      "caregiving",
+      "rest"
+    ]
+  },
+  {
+    "id": "vg-platform-payout-protection",
+    "category": "platform_safety",
+    "sourceTitleMy": "LatTwel ပလက်ဖောင်း ငွေပေးချေမှု ကာကွယ်ရေးနှင့် လုပ်ငန်းရှင် စည်းကမ်းချက်",
+    "sourceTitleEn": "LatTwel Platform Payout Protection & Vendor Conduct Rules",
+    "publisher": "LatTwel Trust & Safety Policy",
+    "summaryMy": "LatTwel ပေါ်ရှိ အလုပ်အားလုံးကို ပလက်ဖောင်းမှတ်တမ်းအတွင်း၌သာ လျှောက်ထားခြင်း၊ လက်ရာတင်ပြခြင်းနှင့် ငွေပေးချေမှု အတည်ပြုခြင်း ပြုလုပ်ရပါမည်။",
+    "summaryEn": "All Applications, Work Submissions, and payout approvals must remain tracked inside LatTwel so your compensation record is protected.",
+    "keyPointsMy": [
+      "လုပ်ငန်းရှင်က အလုပ်အတွက် ကြိုတင်စပေါ်ငွေ သို့မဟုတ် မှတ်ပုံတင်ကြေး လုံးဝတောင်းခံခွင့်မရှိပါ။",
+      "ပြီးစီးကြောင်း ဓာတ်ပုံကို LatTwel ၏ 'ကျွန်မ၏ အလုပ်များ' စာမျက်နှာတွင်သာ တင်ပြပါ။",
+      "လုပ်ငန်းရှင်ဘက်မှ မလျော်မကန် ပြောဆိုခြင်း သို့မဟုတ် အတည်ပြုပြီးသား လုပ်ခမပေးခြင်းရှိပါက ချက်ချင်းတိုင်ကြားနိုင်ပါသည်။"
+    ],
+    "keyPointsEn": [
+      "Vendors are strictly prohibited from asking Workers for deposits, registration fees, or sample fees.",
+      "Always upload your Work Submission inside 'My Work' so completion timestamps are recorded.",
+      "Report any abusive Vendor behavior or withheld payout after approval immediately."
+    ],
+    "keywords": [
+      "ပလက်ဖောင်း",
+      "လုပ်ငန်းရှင်",
+      "စည်းကမ်း",
+      "ငွေပေးချေမှု",
+      "အတည်ပြု",
+      "တိုင်ကြား",
+      "platform",
+      "vendor",
+      "payout",
+      "protection",
+      "rules",
+      "dispute"
+    ]
+  },
+  {
+    "id": "vg-personal-safety-harassment",
+    "category": "personal_safety",
+    "sourceTitleMy": "ကိုယ်ရေးဘေးကင်းလုံခြုံမှု၊ နှောင့်ယှက်မှု ကာကွယ်ရေးနှင့် အရေးပေါ် အကူအညီလိုင်းများ",
+    "sourceTitleEn": "Personal Safety, Anti-Harassment & Emergency Support Helplines",
+    "publisher": "LatTwel Safety & Community Protection Guide",
+    "summaryMy": "အိမ်တွင်းအကြမ်းဖက်မှု၊ နှောင့်ယှက်ခြိမ်းခြောက်မှု သို့မဟုတ် အန္တရာယ်တစ်စုံတစ်ရာ ကြုံတွေ့နေရပါက သင့်ဘေးကင်းမှုသည် ပထမဦးစားပေး ဖြစ်ပါသည်။",
+    "summaryEn": "If you are experiencing domestic violence, harassment, or immediate danger, your physical safety always comes first.",
+    "keyPointsMy": [
+      "ချက်ချင်းအန္တရာယ်ရှိပါက ဘေးကင်းသောနေရာသို့ ရွှေ့ပြောင်းပြီး မြန်မာနိုင်ငံ အရေးပေါ် ၁၉၉ (199) သို့မဟုတ် ယုံကြည်ရသော မိသားစု/အိမ်နီးချင်းထံ ဆက်သွယ်ပါ။",
+      "လူမှုဝန်ထမ်း၊ ကယ်ဆယ်ရေးနှင့် ပြန်လည်နေရာချထားရေး ဝန်ကြီးဌာန အမျိုးသမီးအကူအညီလိုင်း (Helpline) နှင့် ဒေသခံ အမျိုးသမီးကူညီရေးအဖွဲ့များထံ လျှို့ဝှက်စွာ အကူအညီတောင်းခံနိုင်ပါသည်။",
+      "LatTwel ၏ 'ကိုယ်ရေးလုံခြုံမှု (Private Safety Mode)' ကို ဖွင့်ထားပါက ဤစကားဝိုင်းကို ဖုန်းထဲတွင် လုံးဝသိမ်းဆည်းမည်မဟုတ်ပါ။"
+    ],
+    "keyPointsEn": [
+      "If you are in immediate danger, move to a safe location and call Myanmar Emergency 199 or reach a trusted neighbor/relative.",
+      "You can seek confidential support from the Ministry of Social Welfare women's support helpline or local women's protection organizations.",
+      "Turn on Private Safety Mode in LatTwel so sensitive messages leave zero trace on a shared device."
+    ],
+    "keywords": [
+      "အကြမ်းဖက်",
+      "နှောင့်ယှက်",
+      "ခြိမ်းခြောက်",
+      "အန္တရာယ်",
+      "ရိုက်နှက်",
+      "အကူအညီ",
+      "ဘေးကင်း",
+      "harassment",
+      "abuse",
+      "violence",
+      "danger",
+      "threat",
+      "unsafe",
+      "helpline",
+      "emergency"
+    ]
+  },
+  {
+    "id": "vg-digital-safety-scams",
+    "category": "digital_safety",
+    "sourceTitleMy": "ဒစ်ဂျစ်တယ် ဘေးကင်းရေး — OTP၊ KBZPay/WavePay နှင့် အွန်လိုင်းအလုပ်လိမ်လည်မှု ကာကွယ်နည်း",
+    "sourceTitleEn": "Digital Safety: Protecting Against OTP, KBZPay/WavePay & Fake Job Scams",
+    "publisher": "LatTwel Digital Safety Advisory",
+    "summaryMy": "မည်သည့်တရားဝင်အလုပ် သို့မဟုတ် ငွေပေးချေမှုစနစ်ကမျှ သင့် OTP ကုဒ်၊ PIN နံပါတ် သို့မဟုတ် ကြိုတင်စပေါ်ငွေကို တောင်းခံမည်မဟုတ်ပါ။",
+    "summaryEn": "No legitimate Vendor or payment service will ever ask for your OTP code, mobile wallet PIN, or an upfront deposit to receive work.",
+    "keyPointsMy": [
+      "OTP ကုဒ်၊ KBZPay / WavePay PIN နံပါတ်များကို မည်သူ့ကိုမျှ ဖုန်းဖြင့်ဖြစ်စေ၊ စာဖြင့်ဖြစ်စေ လုံးဝမပေးပါနှင့်။",
+      "အလုပ်ရရန် ကြိုတင်ငွေ (စပေါ်ငွေ / စာရင်းသွင်းခ / သင်တန်းကြေး) လွှဲခိုင်းပါက ၁၀၀% လိမ်လည်မှု (Scam) ဖြစ်ပါသည်။",
+      "မသေချာသော Telegram/Messenger လင့်ခ်များကို မနှိပ်ပါနှင့်။ LatTwel အတွင်း၌သာ ဆက်သွယ်ပါ။"
+    ],
+    "keyPointsEn": [
+      "Never share OTP codes or KBZPay/WavePay PINs with anyone over phone or chat.",
+      "Any request for an upfront deposit, registration fee, or verification transfer to unlock a job is a scam.",
+      "Avoid clicking unknown external links or moving conversations to unverified accounts."
+    ],
+    "keywords": [
+      "scam",
+      "otp",
+      "pin",
+      "kbzpay",
+      "wavepay",
+      "deposit",
+      "fee",
+      "upfront",
+      "phishing",
+      "လိမ်လည်",
+      "ကြိုတင်ငွေ",
+      "စပေါ်ငွေ",
+      "လျှို့ဝှက်နံပါတ်",
+      "ကုဒ်",
+      "လင့်ခ်",
+      "အွန်လိုင်း"
+    ]
+  },
+  {
+    "id": "vg-financial-pricing-literacy",
+    "category": "financial_literacy",
+    "sourceTitleMy": "လက်မှုအလုပ် လုပ်ခတွက်ချက်ခြင်းနှင့် မိသားစုငွေကြေးစီမံခန့်ခွဲမှု",
+    "sourceTitleEn": "Piece-Rate Pricing, Material Costs & Household Income Planning",
+    "publisher": "LatTwel Financial Literacy Guide",
+    "summaryMy": "အလုပ်တစ်ခု မလျှောက်မီ တစ်ခုချင်းစီအတွက် ရရှိမည့် MMK နှုန်းထား၊ ကြာမြင့်မည့် စုစုပေါင်းအချိန်နှင့် ကုန်ကြမ်းကုန်ကျစရိတ်ကို တွက်ချက်ပါ။",
+    "summaryEn": "Before applying, check the per-item MMK rate, total estimated hours across days, and whether yarn/materials are provided.",
+    "keyPointsMy": [
+      "တစ်နာရီလုပ်ခ = စုစုပေါင်း MMK ÷ (တစ်နေ့လိုအပ်ချိန် × ခန့်မှန်းရက်ပေါင်း) ဖြင့် တန်ဖိုးကို နှိုင်းယှဉ်ပါ။",
+      "ရရှိသော MMK ဝင်ငွေ၏ အနည်းဆုံး ၁၀–၂၀% ကို မိသားစုအရေးပေါ် စုဆောင်းငွေအဖြစ် ခွဲထားပါ။",
+      "ကုန်ကြမ်းကိုယ်တိုင်ဝယ်ရမည့်အလုပ်ဆိုပါက ချည်/ပစ္စည်းဖိုးကို နှုတ်ပြီး အသားတင်အမြတ်ကို စစ်ဆေးပါ။"
+    ],
+    "keyPointsEn": [
+      "Compare Opportunities by estimating hourly return: Total MMK divided by total required hours.",
+      "Set aside 10–20% of each payout as a household emergency buffer.",
+      "If materials are not provided, subtract yarn/supply costs before accepting."
+    ],
+    "keywords": [
+      "ငွေကြေး",
+      "တွက်ချက်",
+      "အမြတ်",
+      "စုဆောင်း",
+      "ကုန်ကြမ်း",
+      "ဈေးနှုန်း",
+      "mmk",
+      "financial",
+      "budget",
+      "savings",
+      "pricing",
+      "income",
+      "profit",
+      "material"
+    ]
+  },
+  {
+    "id": "vg-pickup-hybrid-safety",
+    "category": "personal_safety",
+    "sourceTitleMy": "ပစ္စည်းပေးပို့ခြင်းနှင့် လူကိုယ်တိုင်တွေ့ဆုံရသည့် အလုပ်များအတွက် ဘေးကင်းရေး",
+    "sourceTitleEn": "Safety Checklist for Pickup & Hybrid Craft Deliveries",
+    "publisher": "LatTwel Safety & Community Protection Guide",
+    "summaryMy": "အိမ်မှလုပ်ကိုင်ခြင်း (Remote) မဟုတ်ဘဲ ပစ္စည်းလာယူ/ပို့ရသည့် Pickup သို့မဟုတ် Hybrid အလုပ်များတွင် လူစည်ကားသော နေ့ခင်းအချိန်ကိုသာ ရွေးချယ်ပါ။",
+    "summaryEn": "For Pickup or Hybrid handoffs, always choose well-lit public daytime locations and inform a trusted family member.",
+    "keyPointsMy": [
+      "ပစ္စည်းပေးပို့ရာတွင် နေ့ခင်းအချိန်နှင့် လူမြင်ကွင်းနေရာများတွင်သာ ချိန်းဆိုပါ။",
+      "သွားရမည့်နေရာနှင့် ပြန်လာမည့်အချိန်ကို မိသားစုဝင်တစ်ဦးထံ ကြိုတင်အသိပေးထားပါ။"
+    ],
+    "keyPointsEn": [
+      "Meet only in daytime public places for sample or finished-goods handoffs.",
+      "Share your pickup location and expected return time with a trusted family member."
+    ],
+    "keywords": [
+      "pickup",
+      "hybrid",
+      "delivery",
+      "meet",
+      "ပစ္စည်းပို့",
+      "လူကိုယ်တိုင်",
+      "ချိန်းဆို",
+      "သွားလာ"
+    ]
+  }
+]

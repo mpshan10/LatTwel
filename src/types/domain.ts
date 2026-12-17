@@ -1,5 +1,22 @@
 export type Role = 'worker' | 'vendor'
 
+export type WorkMode = 'remote' | 'pickup' | 'hybrid'
+
+export type HouseholdCategory = 'chore' | 'meal' | 'grocery' | 'family'
+
+export interface HouseholdItem {
+  id: string
+  worker_id: string
+  title: string
+  category: HouseholdCategory
+  time_window: string
+  estimated_minutes: number
+  done: boolean
+  notes: string
+  created_at: string
+  updated_at: string
+}
+
 export type OpportunityStatus = 'open' | 'assigned' | 'completed'
 
 export type ApplicationStatus =
@@ -39,6 +56,8 @@ export interface Profile {
   busy_hours: string
   skill_goal: string
   craft_interests?: string[]
+  location?: string | null
+  work_mode?: WorkMode
   practice_sample_url: string | null
   daily_plan_json: DailyPlan | null
   created_at: string
@@ -75,6 +94,8 @@ export interface Opportunity {
   pay_amount_mmk: number
   daily_minutes_needed: number
   material_availability?: 'provided' | 'available' | 'awaiting' | null
+  location?: string | null
+  work_mode?: WorkMode
   deadline_date: string
   status: OpportunityStatus
   created_at: string

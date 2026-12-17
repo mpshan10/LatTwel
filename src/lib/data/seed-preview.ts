@@ -2,6 +2,7 @@ import { craftModules } from './craft-catalog'
 import type {
   Application,
   CirclePost,
+  HouseholdItem,
   ImpactReportData,
   LearningModule,
   Opportunity,
@@ -23,6 +24,7 @@ export interface PreviewDataset {
   opportunities: Opportunity[]
   applications: Application[]
   posts: CirclePost[]
+  householdItems: HouseholdItem[]
 }
 
 export function createInitialPreviewDataset(): PreviewDataset {
@@ -44,6 +46,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
       daily_minutes: 30,
       busy_hours: 'မနက် ၇:၀၀–၉:၀၀ ကျောင်းပို့ချိန်၊ ညနေ ၅:၃၀–၇:၃၀ မိသားစုညစာချက်ချိန်',
       skill_goal: 'crochet',
+      location: 'Yangon',
+      work_mode: 'remote',
       practice_sample_url: null,
       daily_plan_json: null,
       created_at: isoDaysAgo(2),
@@ -59,6 +63,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
       daily_minutes: 45,
       busy_hours: 'မနက် ၈:၀၀–၁၀:၀၀ အိမ်မှုကိစ္စချိန်',
       skill_goal: 'crochet',
+      location: 'Mandalay',
+      work_mode: 'remote',
       practice_sample_url: null,
       daily_plan_json: null,
       created_at: isoDaysAgo(40),
@@ -278,6 +284,45 @@ export function createInitialPreviewDataset(): PreviewDataset {
     },
   ]
 
+  const householdItems: HouseholdItem[] = [
+    {
+      id: '77777777-7777-4777-8777-777777777701',
+      worker_id: PREVIEW_WORKER_ID,
+      title: 'မနက်စာပြင်ဆင်ခြင်းနှင့် ကလေးကျောင်းပို့ခြင်း',
+      category: 'family',
+      time_window: 'မနက် ၇:၀၀–၉:၀၀',
+      estimated_minutes: 60,
+      done: true,
+      notes: 'မနက်ပိုင်း ပုံမှန်တာဝန်',
+      created_at: isoDaysAgo(1),
+      updated_at: isoDaysAgo(1),
+    },
+    {
+      id: '77777777-7777-4777-8777-777777777702',
+      worker_id: PREVIEW_WORKER_ID,
+      title: 'ညနေစာ ကြက်သားဟင်းနှင့် ဟင်းရွက်ကြော် ချက်ပြုတ်ရန်',
+      category: 'meal',
+      time_window: 'ညနေ ၅:၃၀–၆:၃၀',
+      estimated_minutes: 45,
+      done: false,
+      notes: '',
+      created_at: isoDaysAgo(1),
+      updated_at: isoDaysAgo(1),
+    },
+    {
+      id: '77777777-7777-4777-8777-777777777703',
+      worker_id: PREVIEW_WORKER_ID,
+      title: 'ဈေးဝယ်စာရင်း — ကြက်သွန်နီ၊ ခရမ်းချဉ်သီး၊ ဆန်',
+      category: 'grocery',
+      time_window: 'မနက် ၉:၁၅–၉:၄၅',
+      estimated_minutes: 25,
+      done: false,
+      notes: '',
+      created_at: isoDaysAgo(1),
+      updated_at: isoDaysAgo(1),
+    },
+  ]
+
   return {
     profiles,
     modules: SEED_LEARNING_MODULES,
@@ -285,6 +330,7 @@ export function createInitialPreviewDataset(): PreviewDataset {
     opportunities,
     applications,
     posts,
+    householdItems,
   }
 }
 

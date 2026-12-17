@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Select } from '@/components/ui/input'
+import type { WorkMode } from '@/types/domain'
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -22,6 +23,8 @@ export default function OnboardingPage() {
     currentUser?.daily_minutes || 30
   )
   const [skillGoal, setSkillGoal] = useState(currentUser?.skill_goal || 'crochet')
+  const [location, setLocation] = useState(currentUser?.location || 'Yangon')
+  const [workMode, setWorkMode] = useState<WorkMode>(currentUser?.work_mode || 'remote')
   const [experienced, setExperienced] = useState(
     Boolean(currentUser?.experienced)
   )
@@ -60,6 +63,8 @@ export default function OnboardingPage() {
       dailyMinutes,
       skillGoal,
       experienced,
+      location,
+      workMode,
       practiceSampleFile: sampleFile,
     })
 
@@ -163,6 +168,38 @@ export default function OnboardingPage() {
                 <option value="yes">
                   အခြေခံလက်မှုကို ကိုယ်တိုင်ပြုလုပ်နိုင်ပြီးသားဖြစ်သည်
                 </option>
+              </Select>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <label className="space-y-2.5 block">
+              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+                မြို့နယ် / တည်နေရာ
+              </span>
+              <Select
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              >
+                <option value="Yangon">ရန်ကုန် (Yangon)</option>
+                <option value="Mandalay">မန္တလေး (Mandalay)</option>
+                <option value="Bago">ပဲခူး (Bago)</option>
+                <option value="Naypyitaw">နေပြည်တော် (Naypyitaw)</option>
+                <option value="Other">အခြားမြို့နယ်</option>
+              </Select>
+            </label>
+
+            <label className="space-y-2.5 block">
+              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+                အလုပ်လုပ်ကိုင်လိုသည့် ပုံစံ
+              </span>
+              <Select
+                value={workMode}
+                onChange={(e) => setWorkMode(e.target.value as WorkMode)}
+              >
+                <option value="remote">အိမ်မှသာ လုပ်ကိုင်မည် (Remote)</option>
+                <option value="hybrid">အိမ်မှလုပ် + ပစ္စည်းပို့ (Hybrid)</option>
+                <option value="pickup">ပစ္စည်းလာယူ/ပို့ (Pickup)</option>
               </Select>
             </label>
           </div>

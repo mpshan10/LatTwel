@@ -46,9 +46,27 @@ _Avoid_: Homework, portfolio upload, test piece
 The readiness status indicating a Worker has demonstrated practical capability in a skill (via a completed Learning Path or prior experience plus a Practice Sample) and can qualify for matching Opportunities.
 _Avoid_: Certified, graduated, qualified
 
+### LatTwel Intelligence
+
+**LatTwel Intelligence**:
+A unified, Worker-only personal assistant combining household coordination, adaptive learning scheduling, source-backed rights and safety guidance, and Opportunity matching in one continuous experience.
+_Avoid_: Jarvis, chatbot, HER AI, AI agent, separate AI tools
+
+**Household Routine**:
+A Worker's persisted daily household items—chores, meals, grocery lists, and family commitments—used by LatTwel Intelligence to coordinate home life and identify available time for learning and production.
+_Avoid_: To-do list, calendar, household tasks
+
 **Daily Plan**:
-A personalized schedule of time-blocked learning sessions generated around a Worker's household busy hours and available daily minutes.
+A personalized schedule of time-blocked learning sessions maintained by LatTwel Intelligence around a Worker's Household Routine, busy hours, and available daily minutes.
 _Avoid_: AI schedule, timetable, calendar
+
+**Verified Guidance**:
+Source-backed information on employment rights, personal safety, digital scam awareness, and financial literacy retrieved from curated documents with explicit citations.
+_Avoid_: Legal advice, AI tips, general chat
+
+**Readiness Bridge**:
+A personalized recommendation linking a locked Opportunity to the specific missing Learning Modules or daily time adjustments needed to become eligible.
+_Avoid_: Gap report, upsell, career roadmap
 
 ### Community & Impact
 

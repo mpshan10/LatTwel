@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Clock, RefreshCw, Search } from 'lucide-react'
+import { ArrowRight, Clock, RefreshCw, Search, Sparkles } from 'lucide-react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import { craftCategories, craftImage, craftLabel } from '@/lib/data/craft-catalog'
 import { useHer } from '@/lib/data/her-store'
+import { useAssistant } from '@/components/assistant/assistant-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -18,8 +19,10 @@ import styles from './learn.module.css'
 type Activity = Assessment['status'] | 'practice'
 
 export default function LearnPage() {
-  const { currentUser, modules, progress, mode, busy, switchDemoRole, regenerateDailyPlan } = useHer()
+  const { currentUser, householdItems, modules, progress, mode, busy, switchDemoRole, regenerateDailyPlan } = useHer()
+  const { openAssistant } = useAssistant()
   const worker = currentUser?.role === 'worker' ? currentUser : null
+  const [briefingOpen, setBriefingOpen] = useState(true)
   const workerId = worker?.id
   const [filters,setFilters] = useState(defaultFilters)
   const [activity,setActivity] = useState<{ workerId: string; byId: Record<string,Activity> } | null>(null)
@@ -76,6 +79,50 @@ export default function LearnPage() {
           <a className={styles.outlineLink} href="#daily-plan">နေ့စဉ်အစီအစဉ် ကြည့်ရန် <ArrowRight size={15} /></a>
         </div> : <Button variant="accent" disabled={busy} onClick={() => switchDemoRole('worker')}>လုပ်သားအဖြစ် ဝင်ရောက်ရန်</Button>}
       </header>
+
+      {worker && (
+        <Card className="rounded-[32px] border border-[#e7e2ee] bg-white p-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setBriefingOpen((prev) => !prev)}
+              className="text-left space-y-1 cursor-pointer"
+            >
+              <p className="text-xs font-bold text-[#5b34b4] flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" />
+                ယနေ့ LatTwel နေ့စဉ်အကျဉ်းချုပ်
+              </p>
+              <h2 className="text-lg font-black tracking-normal text-[#141218]">
+                {plan?.sessions[0]
+                  ? `နောက်တစ်ပိုင်း — ${plan.sessions[0].title}`
+                  : 'သင့်အိမ်မှုအချိန်ဇယားနှင့် ကိုက်ညီသော သင်ယူမှုအပိုင်း စီစဉ်ပါ'}
+              </h2>
+            </button>
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={() =>
+                openAssistant({
+                  page: 'learn',
+                  focusTopic: 'schedule',
+                  presetPrompt:
+                    'ယနေ့ အိမ်မှုကိစ္စတွေနဲ့ မထပ်အောင် ကျွန်မရဲ့ နေ့စဉ်သင်ယူမှုအစီအစဉ်ကို ညှိပေးပါ။',
+                })
+              }
+            >
+              အစီအစဉ် ညှိမည်
+            </Button>
+          </div>
+          {briefingOpen && (
+            <p className="text-xs leading-relaxed text-[#625b6e]">
+              အိမ်မှုလုပ်ငန်းစဉ် {householdItems.filter((i) => !i.done).length} ခု ကျန်ရှိ ·{' '}
+              {plan?.sessions[0]
+                ? `${plan.sessions[0].timeWindow} (${plan.sessions[0].durationMinutes} မိနစ်)`
+                : `တစ်နေ့ ${worker.daily_minutes} မိနစ် အားလပ်ချိန်`}
+            </p>
+          )}
+        </Card>
+      )}
 
       <section className="space-y-5" aria-label="သင်ယူမှု သင်ခန်းစာများ">
         <div className={styles.catalogControls}>

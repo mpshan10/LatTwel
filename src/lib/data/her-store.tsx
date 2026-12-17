@@ -24,13 +24,16 @@ import type {
   CirclePost,
   CircleTag,
   DailyPlan,
+  HouseholdItem,
   ImpactReportData,
   LearningModule,
   Opportunity,
   Profile,
   Role,
+  WorkMode,
   WorkerModuleProgress,
 } from '@/types/domain'
+import type { PersonalSnapshot } from '@/types/assistant'
 
 const STORAGE_KEY = 'lattwel_preview_dataset_v1'
 const ROLE_STORAGE_KEY = 'lattwel_preview_role_v1'
@@ -47,9 +50,11 @@ interface HerContextValue {
   opportunities: Opportunity[]
   applications: Application[]
   posts: CirclePost[]
+  householdItems: HouseholdItem[]
   impact: ImpactReportData
   clearError: () => void
   refresh: () => Promise<void>
+  commitPersonalSnapshot: (snapshot: PersonalSnapshot) => Promise<boolean>
   submitReviewedApplication: (opportunityId: string, message: string, confirmed: boolean) => Promise<boolean>
   switchDemoRole: (role: Role, previewVendorId?: string) => Promise<boolean>
   signOut: () => Promise<void>
@@ -60,6 +65,8 @@ interface HerContextValue {
     skillGoal: string
     experienced: boolean
     craftInterests?: string[]
+    location?: string | null
+    workMode?: WorkMode
     practiceSampleFile?: File | null
   }) => Promise<DailyPlan | null>
   regenerateDailyPlan: () => Promise<DailyPlan | null>
@@ -193,12 +200,23 @@ export function HerProvider({ children }: { children: ReactNode }) {
       }
 
       let posts: CirclePost[] = []
+      let householdItems: HouseholdItem[] = []
       if (currentProfile?.role === 'worker') {
-        const postsRes = await supabase
-          .from('circle_posts')
-          .select('*')
-          .order('created_at', { ascending: false })
+        const [postsRes, householdRes] = await Promise.all([
+          supabase
+            .from('circle_posts')
+            .select('*')
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('household_items')
+            .select('*')
+            .eq('worker_id', currentProfile.id)
+            .order('created_at', { ascending: false }),
+        ])
         posts = (postsRes.data ?? []) as CirclePost[]
+        if (!householdRes.error) {
+          householdItems = (householdRes.data ?? []) as HouseholdItem[]
+        }
       }
 
       const profileMap = new Map(profiles.map((p) => [p.id, p]))
@@ -222,6 +240,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         opportunities,
         applications: (appsRes.data ?? []) as Application[],
         posts: enrichedPosts,
+        householdItems,
       })
       setActiveUserId(user?.id ?? null)
     } catch (err) {
@@ -245,7 +264,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
           const previous = JSON.parse(saved) as PreviewDataset
           const catalogChanged = previous.modules.some(module => !SEED_LEARNING_MODULES.some(current => current.id === module.id))
           setDataset({
-            ...previous, modules: SEED_LEARNING_MODULES,
+            ...previous,
+            modules: SEED_LEARNING_MODULES,
+            householdItems: previous.householdItems ?? createInitialPreviewDataset().householdItems,
             profiles: catalogChanged ? previous.profiles.map(profile => {
               if (profile.role !== 'worker') return profile
               return { ...profile, daily_plan_json: null }
@@ -343,7 +364,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
       dailyMinutes: number,
       busyHours: string,
       skillGoal: string,
-      remainingModules: LearningModule[]
+      remainingModules: LearningModule[],
+      householdItems: HouseholdItem[] = []
     ): Promise<DailyPlan> => {
       const res = await fetch('/api/ai/schedule', {
         method: 'POST',
@@ -352,6 +374,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
           dailyMinutes,
           busyHours,
           skillGoal,
+          householdItems,
           remainingModules,
         }),
       })
@@ -414,7 +437,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
   }, [mode, dataset, persistPreview])
 
   const saveOnboarding: HerContextValue['saveOnboarding'] = useCallback(
-    async ({ name, busyHours, dailyMinutes, skillGoal, experienced, craftInterests }) => {
+    async ({ name, busyHours, dailyMinutes, skillGoal, experienced, craftInterests, location, workMode }) => {
       if (!currentUser || currentUser.role !== 'worker') {
         setError('Switch to the Worker role to save onboarding.')
         return null
@@ -432,12 +455,16 @@ export function HerProvider({ children }: { children: ReactNode }) {
 
         const skillModules = dataset.modules.filter((m) => m.skill === normalizedGoal)
         const remainingModules = skillModules.filter((m) => !completedModuleIds.has(m.id))
+        const workerHousehold = dataset.householdItems.filter(
+          (i) => i.worker_id === currentUser.id
+        )
 
         const plan = await requestAiPlan(
           dailyMinutes,
           busyHours,
           normalizedGoal,
-          remainingModules
+          remainingModules,
+          workerHousehold
         )
 
         if (mode === 'supabase-live') {
@@ -453,6 +480,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
               skill_goal: normalizedGoal,
               experienced,
               ...(craftInterests ? { craft_interests: craftInterests } : {}),
+              ...(location !== undefined ? { location } : {}),
+              ...(workMode !== undefined ? { work_mode: workMode } : {}),
               daily_plan_json: plan,
               updated_at: new Date().toISOString(),
             })
@@ -476,6 +505,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
                     skill_goal: normalizedGoal,
                     experienced,
                     ...(craftInterests ? { craft_interests: craftInterests } : {}),
+                    ...(location !== undefined ? { location } : {}),
+                    ...(workMode !== undefined ? { work_mode: workMode } : {}),
                     daily_plan_json: plan,
                   }
                 : p
@@ -496,6 +527,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       currentUser,
       dataset.progress,
       dataset.modules,
+      dataset.householdItems,
       requestAiPlan,
       mode,
       loadFromSupabase,
@@ -516,11 +548,15 @@ export function HerProvider({ children }: { children: ReactNode }) {
       const remaining = dataset.modules.filter(
         (m) => m.skill === currentUser.skill_goal && !completedIds.has(m.id)
       )
+      const workerHousehold = dataset.householdItems.filter(
+        (i) => i.worker_id === currentUser.id
+      )
       const plan = await requestAiPlan(
         currentUser.daily_minutes,
         currentUser.busy_hours,
         currentUser.skill_goal,
-        remaining
+        remaining,
+        workerHousehold
       )
 
       if (mode === 'supabase-live') {
@@ -557,11 +593,116 @@ export function HerProvider({ children }: { children: ReactNode }) {
     currentUser,
     dataset.progress,
     dataset.modules,
+    dataset.householdItems,
     requestAiPlan,
     mode,
     loadFromSupabase,
     persistPreview,
   ])
+
+  const commitPersonalSnapshot = useCallback(
+    async (snapshot: PersonalSnapshot): Promise<boolean> => {
+      if (!currentUser || currentUser.role !== 'worker') return false
+      const workerId = currentUser.id
+      const previousDataset = dataset
+
+      const applyLocally = (prev: PreviewDataset): PreviewDataset => {
+        const otherItems = prev.householdItems.filter((i) => i.worker_id !== workerId)
+        const nextItems = snapshot.householdItems.map((i) => ({
+          ...i,
+          worker_id: workerId,
+        }))
+        return {
+          ...prev,
+          profiles: prev.profiles.map((p) =>
+            p.id === workerId
+              ? {
+                  ...p,
+                  busy_hours: snapshot.profile.busy_hours,
+                  daily_minutes: snapshot.profile.daily_minutes,
+                  daily_plan_json: snapshot.profile.daily_plan_json,
+                  location: snapshot.profile.location ?? null,
+                  work_mode: snapshot.profile.work_mode ?? 'remote',
+                }
+              : p
+          ),
+          householdItems: [...nextItems, ...otherItems],
+        }
+      }
+
+      if (mode === 'local-preview') {
+        const next = applyLocally(dataset)
+        setDataset(next)
+        persistPreview(next)
+        return true
+      }
+
+      // Optimistic update in supabase-live, rolling back cleanly on error
+      setDataset((prev) => applyLocally(prev))
+
+      try {
+        const supabase = createBrowserSupabaseClient()
+        if (!supabase) throw new Error('Supabase client unavailable.')
+
+        const { error: profileErr } = await supabase
+          .from('profiles')
+          .update({
+            busy_hours: snapshot.profile.busy_hours,
+            daily_minutes: snapshot.profile.daily_minutes,
+            daily_plan_json: snapshot.profile.daily_plan_json,
+            location: snapshot.profile.location ?? null,
+            work_mode: snapshot.profile.work_mode ?? 'remote',
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', workerId)
+        if (profileErr) throw new Error(profileErr.message)
+
+        const prevWorkerItems = previousDataset.householdItems.filter(
+          (i) => i.worker_id === workerId
+        )
+        const nextIds = new Set(snapshot.householdItems.map((i) => i.id))
+        const deletedIds = prevWorkerItems
+          .filter((i) => !nextIds.has(i.id))
+          .map((i) => i.id)
+
+        if (deletedIds.length > 0) {
+          const { error: delErr } = await supabase
+            .from('household_items')
+            .delete()
+            .in('id', deletedIds)
+            .eq('worker_id', workerId)
+          if (delErr) throw new Error(delErr.message)
+        }
+
+        if (snapshot.householdItems.length > 0) {
+          const rows = snapshot.householdItems.map((i) => ({
+            id: i.id,
+            worker_id: workerId,
+            title: i.title,
+            category: i.category,
+            time_window: i.time_window,
+            estimated_minutes: i.estimated_minutes,
+            done: i.done,
+            notes: i.notes,
+            updated_at: new Date().toISOString(),
+          }))
+          const { error: upsertErr } = await supabase
+            .from('household_items')
+            .upsert(rows, { onConflict: 'id' })
+          if (upsertErr) throw new Error(upsertErr.message)
+        }
+
+        return true
+      } catch (err) {
+        setDataset(previousDataset)
+        setError(
+          err instanceof Error ? err.message : 'Unable to save assistant changes.'
+        )
+        return false
+      }
+    },
+    [currentUser, dataset, mode, persistPreview]
+  )
 
   const applyToOpportunity = useCallback(
     async (opportunityId: string, message = '', confirmed = false): Promise<boolean> => {
@@ -954,35 +1095,79 @@ export function HerProvider({ children }: { children: ReactNode }) {
     persistPreview(fresh, null)
   }, [persistPreview])
 
-  const value: HerContextValue = {
-    mode,
-    loading,
-    busy,
-    error,
-    currentUser,
-    profiles: dataset.profiles,
-    modules: dataset.modules,
-    progress: dataset.progress,
-    opportunities: enrichedOpportunities,
-    applications: enrichedApplications,
-    posts: dataset.posts,
-    impact,
-    clearError: () => setError(null),
-    refresh: loadFromSupabase,
-    switchDemoRole,
-    signOut,
-    saveOnboarding,
-    regenerateDailyPlan,
-    applyToOpportunity,
-    submitApplicationWork,
-    submitReviewedApplication: applyToOpportunity,
-    createOpportunity,
-    assignApplication,
-    approveApplicationPayout,
-    createCirclePost,
-    likeCirclePost,
-    resetPreviewData,
-  }
+  const clearError = useCallback(() => setError(null), [])
+
+  const workerHouseholdItems = useMemo(
+    () =>
+      currentUser?.role === 'worker'
+        ? dataset.householdItems.filter((i) => i.worker_id === currentUser.id)
+        : [],
+    [currentUser, dataset.householdItems]
+  )
+
+  const value: HerContextValue = useMemo(
+    () => ({
+      mode,
+      loading,
+      busy,
+      error,
+      currentUser,
+      profiles: dataset.profiles,
+      modules: dataset.modules,
+      progress: dataset.progress,
+      opportunities: enrichedOpportunities,
+      applications: enrichedApplications,
+      posts: dataset.posts,
+      householdItems: workerHouseholdItems,
+      impact,
+      clearError,
+      refresh: loadFromSupabase,
+      commitPersonalSnapshot,
+      switchDemoRole,
+      signOut,
+      saveOnboarding,
+      regenerateDailyPlan,
+      applyToOpportunity,
+      submitApplicationWork,
+      submitReviewedApplication: applyToOpportunity,
+      createOpportunity,
+      assignApplication,
+      approveApplicationPayout,
+      createCirclePost,
+      likeCirclePost,
+      resetPreviewData,
+    }),
+    [
+      mode,
+      loading,
+      busy,
+      error,
+      currentUser,
+      dataset.profiles,
+      dataset.modules,
+      dataset.progress,
+      enrichedOpportunities,
+      enrichedApplications,
+      dataset.posts,
+      workerHouseholdItems,
+      impact,
+      clearError,
+      loadFromSupabase,
+      commitPersonalSnapshot,
+      switchDemoRole,
+      signOut,
+      saveOnboarding,
+      regenerateDailyPlan,
+      applyToOpportunity,
+      submitApplicationWork,
+      createOpportunity,
+      assignApplication,
+      approveApplicationPayout,
+      createCirclePost,
+      likeCirclePost,
+      resetPreviewData,
+    ]
+  )
 
   return <HerContext.Provider value={value}>{children}</HerContext.Provider>
 }

@@ -21,8 +21,16 @@ The readiness status indicating a Worker has demonstrated practical capability i
 _Avoid_: Certified, graduated, qualified
 
 **Opportunity**:
-A single-assignee production request published by a Vendor specifying the required skill, quantity, total compensation in MMK, deadline, and daily time required.
+A single-assignee production request published by a Vendor specifying the required skill, quantity, total compensation in MMK, deadline, daily time required, and work mode.
 _Avoid_: Order, job, listing, production request
+
+**Readiness Bridge**:
+A personalized recommendation from LatTwel Intelligence linking a locked Opportunity to the specific missing Learning Modules or daily time adjustments needed to become eligible.
+_Avoid_: Gap report, upsell, career roadmap
+
+**Verified Guidance**:
+Source-backed information on employment rights, fair pay, personal safety, and digital scam awareness surfaced before applying or during fulfillment.
+_Avoid_: Legal advice, AI tips, general chat
 
 ### Applications & Fulfillment
 

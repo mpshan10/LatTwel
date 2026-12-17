@@ -6,10 +6,12 @@ import {
   ArrowRight,
   CheckCircle2,
   HeartHandshake,
+  Sparkles,
   Upload,
   Wallet,
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { useAssistant } from '@/components/assistant/assistant-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -67,6 +69,7 @@ export default function AssignmentsPage() {
     switchDemoRole,
     submitApplicationWork,
   } = useHer()
+  const { openAssistant } = useAssistant()
 
   const [notesByApp, setNotesByApp] = useState<Record<string, string>>({})
   const [filesByApp, setFilesByApp] = useState<Record<string, File | null>>({})
@@ -251,6 +254,33 @@ export default function AssignmentsPage() {
                   </p>
                 )}
                 {app.status === 'assigned' && (
+                  <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e7e2ee] bg-white px-4 py-3">
+                    <p className="text-xs leading-relaxed text-[#625b6e] flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5b34b4]" />
+                      {opp
+                        ? `နောက်ဆုံးရက် ${formatDate(opp.deadline_date)} အမီ တစ်နေ့ ${opp.daily_minutes_needed} မိနစ်နှုန်းဖြင့် လုပ်ဆောင်ရန်`
+                        : 'အိမ်မှုအချိန်ဇယားနှင့် ဟန်ချက်ညီအောင် ချိန်ညှိနိုင်ပါသည်'}
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        openAssistant({
+                          page: 'assignments',
+                          applicationId: app.id,
+                          opportunityId: opp?.id,
+                          focusTopic: 'household',
+                          presetPrompt: opp
+                            ? `"${opp.title}" အလုပ်နောက်ဆုံးရက် (${opp.deadline_date}) အမီ ပြီးအောင် ကျွန်မရဲ့ အိမ်မှုအချိန်ဇယားနဲ့ ဘယ်လိုခွဲလုပ်ရမလဲ စီစဉ်ပေးပါ။`
+                            : 'လက်ရှိအလုပ်အတွက် အချိန်ဇယားညှိပေးပါ။',
+                        })
+                      }
+                    >
+                      အချိန်ညှိမည်
+                    </Button>
+                  </div>
                   <form
                     onSubmit={(e) => handleWorkSubmit(e, app.id)}
                     className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-5"
@@ -310,6 +340,7 @@ export default function AssignmentsPage() {
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </form>
+                  </>
                 )}
 
                 {(app.submission_notes || app.submission_image_url) && (
