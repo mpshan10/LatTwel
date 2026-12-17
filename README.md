@@ -1,31 +1,38 @@
-# HER
+# HER — From Potential to Opportunity
 
-Interactive Next.js hackathon prototype for women balancing caregiving and flexible work. Crochet is the single skill category. The user need is a design assumption pending consent-based validation.
+Demand-driven flexible-work platform connecting **Vendors** who need handmade production with **Workers** developing marketable skills around caregiving schedules (MMK · Crochet MVP).
 
-## Run
+See [CONTEXT.md](./CONTEXT.md) for the canonical domain glossary and [docs/adr/](./docs/adr/) for key architectural decisions.
 
-`npm install` then `npm run dev`. Open http://localhost:3000.
+## Tech Stack
+- **Next.js 16 (App Router) + TypeScript**
+- **Tailwind CSS v4 + Lucide Icons + Recharts**
+- **Supabase** (PostgreSQL + Auth + Storage)
+- **Google Gemini (`gemini-2.5-flash`)** with deterministic Daily Plan fallback
 
-## Demo
+## Quick Start
 
-1. Create a profile with 30 minutes per day and select beginner.
-2. Review the generated plan and complete all three activities.
-3. Apply for the sample coaster order.
-4. Open Vendor studio and assign the order.
-5. Return to Opportunities and submit completion notes.
-6. Approve the submission in Vendor studio and open Impact.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Run immediately in **Local Preview** mode (zero credentials required):
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+3. Connect live **Supabase + Gemini** when ready:
+   - Copy `.env.example` to `.env.local` and fill in your Supabase & Gemini keys.
+   - Run `supabase/migrations/0001_initial_schema.sql` and `supabase/seed.sql` in the Supabase SQL Editor.
+   - Run `npm run seed:demo` to create the pre-seeded Worker & Vendor Auth accounts and demo MMK dataset.
 
-Vendor studio also supports registering a sample business and publishing new orders. Circle supports adding a tip. Reset demo returns all screens to the initial sample state.
+## Routes (8 Role-Aware Screens)
+- **Shared:** `/` (Landing + 1-click Demo Switcher), `/impact` (HER Impact Report & Vendor Impact Report)
+- **Worker:** `/onboarding`, `/learn` (Daily Plan + Learning Path + Practice Sample), `/opportunities`, `/assignments`, `/circle` (Worker-only)
+- **Vendor:** `/vendor` (Publish Opportunities, Assign Workers, Approve Work Submissions)
 
-## Scope and AI disclosure
-
-Core interactions run in React memory. Refreshing clears the session. The daily plan is rule-based and labeled simulated AI. The vendor role, order and earnings are simulated. There is no live payment, identity verification or employer integration. Codex helped design and implement the app using the Matt Pocock prototype skill's explicit state transitions, visible outcomes and runnable demo guidance.
-
-Next milestone is a consent-based mobile pilot with learners and a local retailer. Test schedule fit, time to first application and completion of first paid order. Pilot dependencies include a retailer, consent and data handling, crochet sample review and payment operations. Likely costs include hosting, localization, staff time and payment processing.
-
-
-## Project structure
-
-The workspace root is the HER project. Next.js routes live in src/app, feature code lives in src/modules, and shared UI and utilities live in src/shared. The root layout keeps demo state available across route navigation. A full reload resets the session.
-
-The Supabase and auth folders are reserved for future integration. The demo requires no Supabase credentials. The /api/health endpoint reports the current demo mode.
+## Scripts
+- `npm run dev` — start local dev server
+- `npm run typecheck` — run `tsc --noEmit`
+- `npm run build` — production build verification
+- `npm run seed:demo` — seed demo Auth accounts & MMK records into Supabase
