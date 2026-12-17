@@ -16,6 +16,26 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Textarea } from '@/components/ui/input'
 import { formatDate, formatMmk } from '@/lib/utils'
 import type { ApplicationStatus } from '@/types/domain'
+import { itemRate } from '../opportunities/summary'
+
+const sections = ['In progress', 'Awaiting review', 'Applications', 'History'] as const
+type Section = typeof sections[number]
+const sectionLabels: Record<Section, string> = {
+  'In progress': 'လုပ်ဆောင်နေဆဲ',
+  'Awaiting review': 'စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ',
+  Applications: 'လျှောက်ထားပြီး',
+  History: 'မှတ်တမ်း',
+}
+const sectionFor: Record<ApplicationStatus, Section> = {
+  assigned: 'In progress', submitted: 'Awaiting review', applied: 'Applications',
+  paid: 'History', not_selected: 'History',
+}
+const emptyMessage: Record<Section, string> = {
+  'In progress': 'လုပ်ငန်းရှင်က သင့်ကို ရွေးချယ်တာဝန်ပေးလိုက်သည်နှင့် လုပ်ဆောင်ရမည့်အလုပ်များ ဤနေရာတွင် ပေါ်လာပါမည်။',
+  'Awaiting review': 'လုပ်ငန်းရှင် အတည်ပြုချက်စောင့်ဆိုင်းနေသော တင်ပြချက် မရှိသေးပါ။',
+  Applications: 'လုပ်ငန်းရှင် ဆုံးဖြတ်ချက်စောင့်ဆိုင်းနေသော လျှောက်လွှာ မရှိသေးပါ။',
+  History: 'ငွေပေးချေပြီးသော အလုပ်များနှင့် ရွေးချယ်မခံရသော လျှောက်လွှာများ ဤနေရာတွင် ပေါ်လာပါမည်။',
+}
 
 const PIPELINE: { key: ApplicationStatus; label: string }[] = [
   { key: 'applied', label: 'လျှောက်ထားပြီး' },
@@ -40,6 +60,9 @@ export default function AssignmentsPage() {
   const {
     currentUser,
     applications,
+    error,
+    loading,
+    mode,
     busy,
     switchDemoRole,
     submitApplicationWork,
@@ -47,6 +70,11 @@ export default function AssignmentsPage() {
 
   const [notesByApp, setNotesByApp] = useState<Record<string, string>>({})
   const [filesByApp, setFilesByApp] = useState<Record<string, File | null>>({})
+  const [section, setSection] = useState<Section | null>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'applications'
+      ? 'Applications' : null
+  )
+  if (loading) return <p role="status">ကျွန်မ၏ အလုပ်များကို ဖွင့်နေပါသည်...</p>
 
   if (!currentUser || currentUser.role !== 'worker') {
     return (
@@ -70,6 +98,11 @@ export default function AssignmentsPage() {
   }
 
   const myApps = applications.filter((a) => a.worker_id === currentUser.id)
+  const active = section ?? sections.find(s => myApps.some(a => sectionFor[a.status] === s)) ?? 'In progress'
+  const visible = myApps.filter(a => sectionFor[a.status] === active)
+    .sort((a, b) => active === 'In progress'
+      ? (a.opportunity?.deadline_date ?? '').localeCompare(b.opportunity?.deadline_date ?? '')
+      : b.updated_at.localeCompare(a.updated_at))
   const totalEarnedMmk = myApps
     .filter((a) => a.status === 'paid')
     .reduce((sum, a) => sum + (a.opportunity?.pay_amount_mmk ?? 0), 0)
@@ -80,6 +113,7 @@ export default function AssignmentsPage() {
     const file = filesByApp[appId] ?? null
     const ok = await submitApplicationWork(appId, notes, file)
     if (ok) {
+      setSection('Awaiting review')
       setNotesByApp((prev) => ({ ...prev, [appId]: '' }))
       setFilesByApp((prev) => ({ ...prev, [appId]: null }))
     }
@@ -98,7 +132,7 @@ export default function AssignmentsPage() {
           </h1>
         </div>
 
-        <Card className="px-6 py-4 flex items-center gap-4">
+        <Card className="px-6 py-4 flex items-center gap-4 md:py-3 md:translate-y-3">
           <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
             <Wallet className="h-5 w-5" />
           </div>
@@ -113,11 +147,19 @@ export default function AssignmentsPage() {
         </Card>
       </div>
 
-      {myApps.length === 0 ? (
+      <div role="group" aria-label="ကျွန်မ၏ အလုပ်များ စစ်ထုတ်ရန်" className="flex flex-wrap gap-2">
+        {sections.map(s => (
+          <Button key={s} variant={active === s ? 'accent' : 'outline'}
+            aria-pressed={active === s} disabled={busy} onClick={() => setSection(s)}>
+            {sectionLabels[s]} <span className="rounded-full bg-black/10 px-2">{myApps.filter(a => sectionFor[a.status] === s).length}</span>
+          </Button>
+        ))}
+      </div>
+      {visible.length === 0 ? (
         <Card className="text-center space-y-4 py-12">
-          <CardTitle>လျှောက်ထားထားသော အလုပ် မရှိသေးပါ</CardTitle>
+          <CardTitle>{sectionLabels[active]}</CardTitle>
           <CardDescription>
-            သင့်နှင့် ကိုက်ညီသော အလုပ်အခွင့်အလမ်းများကို ရှာဖွေ၍ ပထမဆုံး လျှောက်လွှာတင်လိုက်ပါ။
+            {emptyMessage[active]}
           </CardDescription>
           <div className="pt-2">
             <Link href="/opportunities">
@@ -130,7 +172,7 @@ export default function AssignmentsPage() {
         </Card>
       ) : (
         <div className="space-y-6">
-          {myApps.map((app) => {
+          {visible.map((app) => {
             const currentIdx = stageIndex(app.status)
             const opp = app.opportunity
             return (
@@ -165,7 +207,8 @@ export default function AssignmentsPage() {
                     </Badge>
                     {opp && (
                       <p className="text-xl font-black text-[#141218]">
-                        {formatMmk(opp.pay_amount_mmk)}
+                        {itemRate(opp)}
+                        <span className="block text-sm font-medium text-[#625b6e]">{formatMmk(opp.pay_amount_mmk)} payout</span>
                       </p>
                     )}
                   </div>
@@ -198,11 +241,15 @@ export default function AssignmentsPage() {
 
                 {app.status === 'applied' && (
                   <p className="text-sm leading-[1.85] text-[#625b6e]">
-                    လျှောက်လွှာပေးပို့ပြီးပါပြီ။ အပေါ်ဘားရှိ <strong>လုပ်ငန်းရှင်</strong> အကောင့်သို့ ပြောင်း၍
-                    သင့်လေ့ကျင့်နမူနာကို စစ်ဆေးပြီး ဤအလုပ်ကို တာဝန်ပေးအပ်နိုင်ပါသည်။
+                    လျှောက်လွှာပေးပို့ပြီးပါပြီ။ လုပ်ငန်းရှင်မှ လုပ်သားရွေးချယ်မှုကို စောင့်ဆိုင်းနေပါသည်။
                   </p>
                 )}
 
+                {app.status === 'submitted' && (
+                  <p role="status" className="rounded-2xl bg-amber-50 p-4 text-sm leading-[1.85] text-amber-950">
+                    ပြီးစီးကြောင်း တင်ပြပြီးပါပြီ။ ငွေပေးချေမှုမတိုင်မီ လုပ်ငန်းရှင်၏ အတည်ပြုချက်ကို စောင့်ဆိုင်းနေပါသည်။
+                  </p>
+                )}
                 {app.status === 'assigned' && (
                   <form
                     onSubmit={(e) => handleWorkSubmit(e, app.id)}
@@ -214,17 +261,17 @@ export default function AssignmentsPage() {
                         ပြီးစီးကြောင်း အလုပ်တင်ပြရန်
                       </h3>
                       <p className="text-xs leading-[1.8] text-[#625b6e]">
-                        လုပ်ငန်းရှင် အတည်ပြုနိုင်ရန် ပြီးစီးသွားသော လက်မှုလက်ရာ ဓာတ်ပုံကြည်လင်စွာနှင့်
-                        မှတ်ချက်အတိုချုပ် ထည့်သွင်းပေးပို့ပါ။
+                        {opp?.description || 'လုပ်ငန်းရှင် အတည်ပြုနိုင်ရန် ပြီးစီးသွားသော လက်မှုလက်ရာ ဓာတ်ပုံကြည်လင်စွာနှင့် မှတ်ချက်အတိုချုပ် ထည့်သွင်းပေးပို့ပါ။'}
                       </p>
                     </div>
 
                     <label className="block space-y-2">
                       <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                        ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ
+                        ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ (မဖြစ်မနေ လိုအပ်သည်)
                       </span>
                       <Input
                         type="file"
+                        required
                         accept="image/*"
                         onChange={(e) =>
                           setFilesByApp((prev) => ({
@@ -233,16 +280,19 @@ export default function AssignmentsPage() {
                           }))
                         }
                       />
+                      {filesByApp[app.id] && (
+                        <span className="block text-sm leading-relaxed text-[#625b6e]">ရွေးချယ်ထားသည် - {filesByApp[app.id]?.name}</span>
+                      )}
                     </label>
 
                     <label className="block space-y-2">
                       <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                        ပြီးစီးမှု မှတ်ချက်
+                        ပြီးစီးမှု မှတ်ချက် (မဖြစ်မနေ လိုအပ်သည်)
                       </span>
                       <Textarea
                         required
                         maxLength={500}
-                        placeholder="ဥပမာ - ချည်သားခွက်အောက်ခံ ၂၀ ခုလုံး ပြီးစီး၍ သေသပ်စွာ ရေတွက်ထုပ်ပိုးပြီးပါပြီ။"
+                        placeholder="အရေအတွက် ဘယ်နှခု ပြီးစီးပါသလဲ။ အရည်အသွေး စစ်ဆေးထားသည်များကို ရေးသားပါ..."
                         value={notesByApp[app.id] ?? ''}
                         onChange={(e) =>
                           setNotesByApp((prev) => ({
@@ -253,8 +303,10 @@ export default function AssignmentsPage() {
                       />
                     </label>
 
-                    <Button type="submit" variant="accent" disabled={busy}>
-                      ပြီးစီးသော အလုပ်တင်ပြရန်
+                    {mode === 'local-preview' && <p className="text-xs leading-relaxed text-[#625b6e]">အစမ်းကြည့်ရှုမှု · နမူနာဓာတ်ပုံ တစ်ပုံသုံးနိုင်ပါသည်။ ဤဘရောက်ဆာအတွင်း၌သာ သိမ်းဆည်းပါမည်။</p>}
+                    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+                    <Button type="submit" variant="accent" disabled={busy || !filesByApp[app.id] || !notesByApp[app.id]?.trim()}>
+                      {busy ? 'ပေးပို့နေပါသည်...' : 'စစ်ဆေးရန် တင်ပြရန်'}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </form>
