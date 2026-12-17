@@ -30,6 +30,7 @@ interface NavItem {
 
 const WORKER_NAV: NavItem[] = [
   { href: '/onboarding', label: 'Onboarding', icon: SlidersHorizontal },
+  { href: '/profile' as Route, label: 'Profile', icon: UserCheck },
   { href: '/learn', label: 'Learn & Plan', icon: BookOpen },
   { href: '/opportunities', label: 'Opportunities', icon: Briefcase },
   { href: '/assignments', label: 'My Work', icon: CheckCircle2 },
@@ -211,7 +212,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 md:px-8 md:py-12">
+      <main className={cn('mx-auto w-full max-w-6xl flex-1 px-5 md:px-8', pathname.startsWith('/learn') ? 'pt-0 pb-8 md:pt-0 md:pb-12' : 'py-8 md:py-12')}>
         {children}
       </main>
 

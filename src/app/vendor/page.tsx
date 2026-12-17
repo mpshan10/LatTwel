@@ -20,6 +20,7 @@ import { formatDate, formatMmk } from '@/lib/utils'
 export default function VendorPortalPage() {
   const {
     currentUser,
+    mode,
     opportunities,
     applications,
     busy,
@@ -283,7 +284,7 @@ export default function VendorPortalPage() {
                               </Badge>
                             </div>
                             <p className="text-xs text-[#625b6e]">
-                              Availability: {app.worker?.daily_minutes ?? 30}{' '}
+                              Stated availability: {app.worker?.daily_minutes ?? 30}{' '}
                               min/day
                             </p>
                           </div>
@@ -315,20 +316,18 @@ export default function VendorPortalPage() {
                           </div>
                         </div>
 
-                        {app.worker?.practice_sample_url &&
-                          app.status === 'applied' && (
-                            <div className="space-y-1.5">
-                              <p className="text-xs font-semibold text-[#625b6e]">
-                                Practice Sample portfolio proof
-                              </p>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={app.worker.practice_sample_url}
-                                alt="Worker practice sample"
-                                className="h-32 w-48 rounded-xl object-cover border border-[#e7e2ee]"
-                              />
-                            </div>
-                          )}
+                        <details className="rounded-lg border border-[#e7e2ee] bg-white p-3 text-sm">
+                          <summary className="cursor-pointer py-2 font-semibold text-[#5433b9]">Review Worker profile</summary>
+                          <div className="mt-2 grid gap-2 text-[#453f50] sm:grid-cols-2">
+                            <p><strong>Name</strong><br />{app.worker?.name || 'Worker'}</p>
+                            <p><strong>{mode === 'supabase-live' ? 'Approved craft skills' : 'Demo craft skills'}</strong><br />{app.worker?.skills?.length ? app.worker.skills.join(', ') : 'None yet'}</p>
+                            <p><strong>Craft interests · self-reported</strong><br />{app.worker?.craft_interests?.length ? app.worker.craft_interests.join(', ') : app.worker?.skill_goal || 'Not provided'}</p>
+                            <p><strong>Availability · self-reported</strong><br />{app.worker?.daily_minutes ?? 30} min/day</p>
+                            <p><strong>Experience · self-reported</strong><br />{app.worker?.experienced ? 'Prior experience reported' : 'No prior experience reported'}</p>
+                            <p><strong>Completed assignments with you</strong><br />{applications.filter(previous => previous.worker_id === app.worker_id && previous.status === 'paid' && myOpportunities.some(item => item.id === previous.opportunity_id)).length}</p>
+                          </div>
+                          <p className="mt-3 text-xs text-[#625b6e]">{mode === 'supabase-live' ? 'Approved craft skills require administrator review.' : 'This profile uses preview data.'} Private schedules, contact details, and learning photographs are not shown.</p>
+                        </details>
 
                         {(app.submission_notes || app.submission_image_url) && (
                           <div className="rounded-xl bg-white border border-[#e7e2ee] p-4 space-y-2.5">
