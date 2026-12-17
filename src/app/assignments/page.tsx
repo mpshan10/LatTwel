@@ -9,6 +9,7 @@ import {
   Upload,
   Wallet,
 } from 'lucide-react'
+import { PhotoPreview, WorkSubmission } from '@/components/work/WorkSubmission'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,6 +38,8 @@ export default function AssignmentsPage() {
     submitApplicationWork,
   } = useHer()
 
+  const [sent, setSent] = useState('')
+  const [sending, setSending] = useState('')
   const [notesByApp, setNotesByApp] = useState<Record<string, string>>({})
   const [filesByApp, setFilesByApp] = useState<Record<string, File | null>>({})
 
@@ -71,8 +74,12 @@ export default function AssignmentsPage() {
     e.preventDefault()
     const notes = notesByApp[appId] ?? ''
     const file = filesByApp[appId] ?? null
+    setSending(appId)
+    setSent('')
     const ok = await submitApplicationWork(appId, notes, file)
+    setSending('')
     if (ok) {
+      setSent(appId)
       setNotesByApp((prev) => ({ ...prev, [appId]: '' }))
       setFilesByApp((prev) => ({ ...prev, [appId]: null }))
     }
@@ -138,8 +145,8 @@ export default function AssignmentsPage() {
                     </h2>
                     {opp && (
                       <p className="text-xs text-[#625b6e]">
-                        {opp.quantity} pieces · {opp.daily_minutes_needed} min/day
-                        · Due {formatDate(opp.deadline_date)}
+                        {opp.quantity} pieces · {opp.daily_minutes_needed}{' '}
+                        min/day · Due {formatDate(opp.deadline_date)}
                       </p>
                     )}
                   </div>
@@ -216,11 +223,13 @@ export default function AssignmentsPage() {
 
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-[#141218]">
-                        Finished pieces photo
+                        Finished pieces photo · JPEG, PNG or WebP up to 5 MB
                       </span>
                       <Input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
+                        required
+                        disabled={busy}
                         onChange={(e) =>
                           setFilesByApp((prev) => ({
                             ...prev,
@@ -229,6 +238,9 @@ export default function AssignmentsPage() {
                         }
                       />
                     </label>
+                    {filesByApp[app.id] && (
+                      <PhotoPreview file={filesByApp[app.id]!} />
+                    )}
 
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-[#141218]">
@@ -237,6 +249,7 @@ export default function AssignmentsPage() {
                       <Textarea
                         required
                         maxLength={500}
+                        disabled={busy}
                         placeholder="e.g. All 20 cotton coasters completed, steamed flat, and counted."
                         value={notesByApp[app.id] ?? ''}
                         onChange={(e) =>
@@ -249,38 +262,32 @@ export default function AssignmentsPage() {
                     </label>
 
                     <Button type="submit" variant="accent" disabled={busy}>
-                      Submit Finished Work
+                      {sending === app.id
+                        ? 'Uploading finished work…'
+                        : 'Submit Finished Work'}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </form>
                 )}
 
-                {(app.submission_notes || app.submission_image_url) && (
-                  <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-4 space-y-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#5b34b4]">
-                      Work Submission
-                    </p>
-                    {app.submission_image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={app.submission_image_url}
-                        alt="Submitted crochet work"
-                        className="h-48 w-full max-w-sm rounded-2xl object-cover border border-[#e7e2ee]"
-                      />
-                    )}
-                    {app.submission_notes && (
-                      <p className="text-sm text-[#141218]">
-                        {app.submission_notes}
-                      </p>
-                    )}
-                  </div>
+                {sent === app.id && (
+                  <p
+                    role="status"
+                    className="text-sm font-semibold text-accent"
+                  >
+                    Finished work submitted for review.
+                  </p>
+                )}
+                {(app.status === 'submitted' || app.status === 'paid') && (
+                  <WorkSubmission app={app} />
                 )}
 
                 {app.status === 'paid' && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
                     <p className="text-sm font-semibold text-emerald-900">
-                      Approved &amp; Paid — {formatMmk(opp?.pay_amount_mmk ?? 0)}{' '}
-                      recorded in the live HER Impact Report.
+                      Approved &amp; Paid —{' '}
+                      {formatMmk(opp?.pay_amount_mmk ?? 0)} recorded in the live
+                      HER Impact Report.
                     </p>
                     <div className="flex items-center gap-2">
                       <Link href="/circle">

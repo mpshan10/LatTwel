@@ -14,7 +14,8 @@ import {
   LogOut,
   RotateCcw,
   SlidersHorizontal,
-  Store,
+  ArrowLeftRight,
+  Users,
   UserCheck,
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
@@ -33,12 +34,15 @@ const WORKER_NAV: NavItem[] = [
   { href: '/learn', label: 'Learn & Plan', icon: BookOpen },
   { href: '/opportunities', label: 'Opportunities', icon: Briefcase },
   { href: '/assignments', label: 'My Work', icon: CheckCircle2 },
+  { href: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { href: '/circle', label: 'Circle', icon: HeartHandshake },
   { href: '/impact', label: 'Impact', icon: BarChart3 },
 ]
 
 const VENDOR_NAV: NavItem[] = [
-  { href: '/vendor', label: 'Vendor Portal', icon: Store },
+  { href: '/vendor', label: 'Opportunities', icon: Briefcase },
+  { href: '/vendor/applicants', label: 'Applicants', icon: Users },
+  { href: '/vendor/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { href: '/impact', label: 'Impact Report', icon: BarChart3 },
 ]
 
@@ -53,6 +57,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const {
     mode,
     currentUser,
+    profiles,
+    selectPreviewProfile,
     busy,
     error,
     clearError,
@@ -87,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               her<span className="text-[#5b34b4]">.</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
               {navItems.map((item) => {
                 const Icon = item.icon
                 const active = pathname === item.href
@@ -95,6 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? 'page' : undefined}
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
                       active
@@ -110,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Badge variant={mode === 'supabase-live' ? 'success' : 'neutral'}>
               <span
                 className={cn(
@@ -150,6 +157,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </div>
 
+            {mode === 'local-preview' && currentUser && (
+              <select
+                aria-label="Preview profile"
+                className="max-w-40 rounded-xl border border-border bg-white px-2 py-2 text-xs font-semibold focus:ring-2 focus:ring-accent"
+                disabled={busy}
+                value={currentUser.id}
+                onChange={event => selectPreviewProfile(event.target.value)}
+              >
+                {profiles.filter(p => p.role === currentUser.role).map(p => (
+                  <option key={p.id} value={p.id}>{p.business_name || p.name}</option>
+                ))}
+              </select>
+            )}
             {currentUser && (
               <Button
                 variant="ghost"
@@ -169,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav
           aria-label="Mobile Navigation"
-          className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-[#e7e2ee]/70 px-4 py-2"
+          className="flex lg:hidden items-center gap-1 overflow-x-auto border-t border-[#e7e2ee]/70 px-4 py-2"
         >
           {navItems.map((item) => {
             const Icon = item.icon
@@ -178,6 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors',
                   active
@@ -212,7 +233,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 md:px-8 md:py-12">
-        {children}
+        <div key={mode === 'local-preview' ? currentUser?.id : undefined}>{children}</div>
       </main>
 
       <footer className="border-t border-[#e7e2ee] bg-white">

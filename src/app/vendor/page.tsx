@@ -14,11 +14,18 @@ import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { Input, Textarea } from '@/components/ui/input'
+import { OpportunityTerms } from '@/components/work/OpportunityTerms'
+import {
+  crochetProducts,
+  deadlineIn,
+  type OpportunityDraft,
+} from '@/lib/domain/products'
+import { Input, Select, Textarea } from '@/components/ui/input'
 import { formatDate, formatMmk } from '@/lib/utils'
 
 export default function VendorPortalPage() {
   const {
+    mode,
     currentUser,
     opportunities,
     applications,
@@ -29,9 +36,14 @@ export default function VendorPortalPage() {
     approveApplicationPayout,
   } = useHer()
 
-  const defaultDeadline = new Date(Date.now() + 7 * 86400000)
-    .toISOString()
-    .slice(0, 10)
+  const defaultDeadline = deadlineIn(7)
+  const [materialProvider, setProvider] =
+    useState<OpportunityDraft['materialProvider']>('')
+  const [deliveryMethod, setMethod] =
+    useState<OpportunityDraft['deliveryMethod']>('')
+  const [materialNotes, setMaterials] = useState('')
+  const [deliveryNotes, setDelivery] = useState('')
+  const [published, setPublished] = useState('')
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -68,12 +80,16 @@ export default function VendorPortalPage() {
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim()) return
+    if (busy) return
+    setPublished('')
 
     const ok = await createOpportunity({
       title,
       description,
-      skillRequired: 'crochet',
+      materialProvider,
+      deliveryMethod,
+      materialNotes,
+      deliveryNotes,
       quantity,
       payAmountMmk,
       dailyMinutesNeeded,
@@ -81,6 +97,15 @@ export default function VendorPortalPage() {
     })
 
     if (ok) {
+      setPublished(title)
+      setProvider('')
+      setMethod('')
+      setMaterials('')
+      setDelivery('')
+      setQuantity(20)
+      setPayAmountMmk(36000)
+      setDailyMinutesNeeded(30)
+      setDeadlineDate(defaultDeadline)
       setTitle('')
       setDescription('')
     }
@@ -121,94 +146,202 @@ export default function VendorPortalPage() {
           </CardDescription>
         </div>
 
-        <form onSubmit={handleCreate} className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#141218]">
-                Opportunity title
-              </span>
-              <Input
-                required
-                maxLength={80}
-                placeholder="e.g. 25 Cotton Crochet Coasters"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </label>
+        <form onSubmit={handleCreate} onChange={() => setPublished('')}>
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  Product
+                </span>
+                <Select
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                >
+                  <option value="">Select a crochet product</option>
+                  {crochetProducts.map((product) => (
+                    <option key={product}>{product}</option>
+                  ))}
+                </Select>
+                <span className="text-xs text-muted-foreground">
+                  Required skill · Crochet
+                </span>
+              </label>
+
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  Target deadline
+                </span>
+                <Input
+                  type="date"
+                  min={deadlineIn(1)}
+                  required
+                  value={deadlineDate}
+                  onChange={(e) => setDeadlineDate(e.target.value)}
+                />
+              </label>
+            </div>
 
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-[#141218]">
-                Target deadline
+                Quality notes &amp; specifications
               </span>
-              <Input
-                type="date"
-                required
-                value={deadlineDate}
-                onChange={(e) => setDeadlineDate(e.target.value)}
-              />
-            </label>
-          </div>
-
-          <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-[#141218]">
-              Quality notes &amp; specifications
-            </span>
-            <Textarea
-              maxLength={400}
-              placeholder="Color, yarn thickness, finishing instructions..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#141218]">
-                Quantity (pieces)
-              </span>
-              <Input
-                type="number"
-                min={1}
-                max={999}
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
+              <Textarea
+                maxLength={400}
+                placeholder="Color, yarn thickness, finishing instructions..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
               />
             </label>
 
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#141218]">
-                Total compensation (MMK)
-              </span>
-              <Input
-                type="number"
-                min={1000}
-                step={500}
-                required
-                value={payAmountMmk}
-                onChange={(e) => setPayAmountMmk(Number(e.target.value))}
-              />
-            </label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  Quantity (pieces)
+                </span>
+                <Input
+                  type="number"
+                  min={1}
+                  max={999}
+                  required
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
+                />
+              </label>
 
-            <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#141218]">
-                Daily time needed (min)
-              </span>
-              <Input
-                type="number"
-                min={15}
-                max={120}
-                required
-                value={dailyMinutesNeeded}
-                onChange={(e) => setDailyMinutesNeeded(Number(e.target.value))}
-              />
-            </label>
-          </div>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  Total compensation (MMK)
+                </span>
+                <Input
+                  type="number"
+                  min={1000}
+                  step={500}
+                  max={2147483500}
+                  required
+                  value={payAmountMmk}
+                  onChange={(e) => setPayAmountMmk(Number(e.target.value))}
+                />
+              </label>
 
-          <Button type="submit" variant="accent" disabled={busy}>
-            <Plus className="h-4 w-4" />
-            Publish Opportunity
-          </Button>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  Daily time needed (min)
+                </span>
+                <Input
+                  type="number"
+                  min={15}
+                  max={120}
+                  required
+                  value={dailyMinutesNeeded}
+                  onChange={(e) =>
+                    setDailyMinutesNeeded(Number(e.target.value))
+                  }
+                />
+              </label>
+            </div>
+
+            <fieldset className="min-w-0 space-y-3">
+              <legend className="font-bold">Raw Materials</legend>
+              <CardDescription>
+                Who will provide the raw materials required for this order?
+              </CardDescription>
+              <div className="grid gap-3 md:grid-cols-2">
+                {(['vendor', 'worker'] as const).map((value) => (
+                  <label
+                    key={value}
+                    className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                  >
+                    <input
+                      type="radio"
+                      name="materials"
+                      value={value}
+                      required
+                      className="accent-accent"
+                      checked={materialProvider === value}
+                      onChange={() => setProvider(value)}
+                    />
+                    {value === 'vendor'
+                      ? 'Vendor Provides Materials'
+                      : 'Worker Provides Materials'}
+                  </label>
+                ))}
+              </div>
+              {materialProvider === 'worker' && (
+                <CardDescription>
+                  The worker must obtain the materials needed for this order.
+                </CardDescription>
+              )}
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold">
+                  Material instructions (optional)
+                </span>
+                <Textarea
+                  maxLength={400}
+                  value={materialNotes}
+                  onChange={(e) => setMaterials(e.target.value)}
+                  placeholder="List required materials and how they will be supplied."
+                />
+              </label>
+            </fieldset>
+
+            <fieldset className="min-w-0 space-y-3">
+              <legend className="font-bold">
+                Product Collection &amp; Delivery
+              </legend>
+              <CardDescription>
+                How will the completed products be collected?
+              </CardDescription>
+              <div className="grid gap-3 md:grid-cols-2">
+                {(['vendor_pickup', 'worker_delivery'] as const).map(
+                  (value) => (
+                    <label
+                      key={value}
+                      className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                    >
+                      <input
+                        type="radio"
+                        name="delivery"
+                        value={value}
+                        required
+                        className="accent-accent"
+                        checked={deliveryMethod === value}
+                        onChange={() => setMethod(value)}
+                      />
+                      {value === 'vendor_pickup'
+                        ? 'Vendor Collects from Worker'
+                        : 'Worker Delivers to Vendor'}
+                    </label>
+                  )
+                )}
+              </div>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold">
+                  Collection or delivery instructions (optional)
+                </span>
+                <Textarea
+                  maxLength={400}
+                  value={deliveryNotes}
+                  onChange={(e) => setDelivery(e.target.value)}
+                  placeholder="Describe the general area and timing for handover."
+                />
+              </label>
+              <CardDescription>
+                These instructions are public. Agree on exact addresses and
+                contact details privately after assignment.
+              </CardDescription>
+            </fieldset>
+
+            <Button type="submit" variant="accent" disabled={busy}>
+              <Plus className="h-4 w-4" />
+              {busy ? 'Please wait…' : 'Publish Opportunity'}
+            </Button>
+          </fieldset>
+          {published && (
+            <p role="status" className="mt-4 text-sm font-semibold text-accent">
+              {published} published successfully.
+            </p>
+          )}
         </form>
       </Card>
 
@@ -255,6 +388,18 @@ export default function VendorPortalPage() {
                   </p>
                 </div>
 
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">
+                    <span className="capitalize">{opp.skill_required}</span> ·{' '}
+                    {oppApps.length}{' '}
+                    {oppApps.length === 1 ? 'applicant' : 'applicants'}
+                  </p>
+                  <OpportunityTerms
+                    opportunity={opp}
+                    preview={mode === 'local-preview'}
+                  />
+                </div>
+
                 {oppApps.length === 0 ? (
                   <p className="rounded-2xl bg-[#faf9fb] p-4 text-sm text-[#625b6e]">
                     Waiting for Work-Ready Workers to apply.
@@ -289,19 +434,20 @@ export default function VendorPortalPage() {
                           </div>
 
                           <div className="flex items-center gap-2">
-                            {app.status === 'applied' && opp.status === 'open' && (
-                              <Button
-                                variant="accent"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => assignApplication(app.id)}
-                              >
-                                Assign Worker
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
+                            {app.status === 'applied' &&
+                              opp.status === 'open' && (
+                                <Button
+                                  variant="accent"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => assignApplication(app.id)}
+                                >
+                                  Assign Worker
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
 
-                            {app.status === 'submitted' && (
+                            {app.status === 'submitted' && app.submission_image_url && app.submission_notes?.trim() && (
                               <Button
                                 variant="accent"
                                 size="sm"

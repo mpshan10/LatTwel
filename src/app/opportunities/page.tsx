@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { evaluateOpportunityMatch } from '@/lib/domain/matching'
+import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -21,6 +22,7 @@ import { formatDate, formatMmk } from '@/lib/utils'
 export default function OpportunitiesPage() {
   const router = useRouter()
   const {
+    mode,
     currentUser,
     opportunities,
     applications,
@@ -100,7 +102,7 @@ export default function OpportunitiesPage() {
             return (
               <Card key={opp.id} className="space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-2 max-w-2xl">
+                  <div className="space-y-2 max-w-2xl min-w-0 [overflow-wrap:anywhere]">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#5b34b4]">
                         {opp.vendor_name}
@@ -142,6 +144,8 @@ export default function OpportunitiesPage() {
                     </p>
                   </div>
                 </div>
+
+                <OpportunityTerms opportunity={opp} preview={mode === 'local-preview'} />
 
                 <div className="flex flex-wrap items-center gap-5 border-y border-[#e7e2ee] py-3.5 text-xs font-medium text-[#625b6e]">
                   <span className="inline-flex items-center gap-1.5">
