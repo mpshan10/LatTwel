@@ -1,0 +1,267 @@
+[
+  {
+    "key": "beadwork",
+    "my": "ပုတီးစေ့လက်မှုပညာ",
+    "en": "Beadwork",
+    "products": [
+      {
+        "my": "ပုတီးလက်ကောက်",
+        "en": "Beaded Bracelets",
+        "id": "beadwork/beaded-bracelets"
+      },
+      {
+        "my": "ပုလဲဆွဲကြိုး",
+        "en": "Pearl Necklaces",
+        "id": "beadwork/pearl-necklaces"
+      },
+      {
+        "my": "ပုတီးစေ့အလှဆင်လက်ကိုင်အိတ်",
+        "en": "Beaded Handbags",
+        "id": "beadwork/beaded-handbags"
+      },
+      {
+        "my": "ရိုးရာဝတ်စုံအလှဆင်ပစ္စည်းများ",
+        "en": "Traditional Outfit Decorations",
+        "id": "beadwork/traditional-outfit-decorations"
+      }
+    ]
+  },
+  {
+    "key": "garment sewing",
+    "my": "အဝတ်အထည်ချုပ်လုပ်ခြင်း",
+    "en": "Garment Sewing",
+    "products": [
+      {
+        "my": "ညဝတ်အင်္ကျီနှင့် ဘောင်းဘီအစုံ",
+        "en": "Simple Pyjama Sets",
+        "id": "garment-sewing/simple-pyjama-sets"
+      },
+      {
+        "my": "ဘောင်းဘီရှည်",
+        "en": "Trousers",
+        "id": "garment-sewing/trousers"
+      }
+    ]
+  },
+  {
+    "key": "embroidery",
+    "my": "ပန်းထိုးခြင်း",
+    "en": "Embroidery",
+    "products": [
+      {
+        "my": "လိုဂိုပန်းထိုးခြင်း",
+        "en": "Logo Embroidery",
+        "id": "embroidery/logo-embroidery"
+      },
+      {
+        "my": "အမည်စာလုံးပန်းထိုးခြင်း",
+        "en": "Name Embroidery",
+        "id": "embroidery/name-embroidery"
+      },
+      {
+        "my": "အဝတ်အထည်အလှဆင်ပန်းထိုးခြင်း",
+        "en": "Decorative Clothing Patterns",
+        "id": "embroidery/decorative-clothing-patterns"
+      }
+    ]
+  },
+  {
+    "key": "crochet",
+    "my": "ဇာထိုးခြင်း",
+    "en": "Crochet",
+    "products": [
+      {
+        "my": "ဇာထိုးအိတ်",
+        "en": "Crochet Bags",
+        "id": "crochet/crochet-bags"
+      },
+      {
+        "my": "ဇာထိုးပန်း",
+        "en": "Crochet Flowers",
+        "id": "crochet/crochet-flowers"
+      },
+      {
+        "my": "ဇာထိုးအရုပ်",
+        "en": "Crochet Dolls",
+        "id": "crochet/crochet-dolls"
+      },
+      {
+        "my": "ကလေးအသုံးအဆောင်ပစ္စည်းများ",
+        "en": "Crochet Baby Accessories",
+        "id": "crochet/crochet-baby-accessories"
+      }
+    ]
+  },
+  {
+    "key": "paper crafts",
+    "my": "စက္ကူလက်မှုပညာ",
+    "en": "Paper Crafts",
+    "products": [
+      {
+        "my": "နှုတ်ခွန်းဆက်ကတ်",
+        "en": "Greeting Cards",
+        "id": "paper-crafts/greeting-cards"
+      },
+      {
+        "my": "အမှတ်တရစာအုပ်",
+        "en": "Scrapbooks",
+        "id": "paper-crafts/scrapbooks"
+      },
+      {
+        "my": "စိတ်ကြိုက်မှတ်စုစာအုပ်",
+        "en": "Personalized Notebooks",
+        "id": "paper-crafts/personalized-notebooks"
+      },
+      {
+        "my": "စာအုပ်အမှတ်အသား",
+        "en": "Bookmarks",
+        "id": "paper-crafts/bookmarks"
+      },
+      {
+        "my": "စက္ကူပန်း",
+        "en": "Paper Flowers",
+        "id": "paper-crafts/paper-flowers"
+      }
+    ]
+  },
+  {
+    "key": "knitting",
+    "my": "သိုးမွေးထိုးခြင်း",
+    "en": "Knitting",
+    "products": [
+      {
+        "my": "သိုးမွေးအင်္ကျီ",
+        "en": "Sweaters",
+        "id": "knitting/sweaters"
+      },
+      {
+        "my": "လည်စည်းပဝါ",
+        "en": "Scarves",
+        "id": "knitting/scarves"
+      },
+      {
+        "my": "ရှေ့ဖွင့်သိုးမွေးအင်္ကျီ",
+        "en": "Cardigans",
+        "id": "knitting/cardigans"
+      },
+      {
+        "my": "ကလေးအဝတ်အထည်",
+        "en": "Baby Clothes",
+        "id": "knitting/baby-clothes"
+      },
+      {
+        "my": "ခြေအိတ်",
+        "en": "Socks",
+        "id": "knitting/socks"
+      },
+      {
+        "my": "ဆောင်းရာသီဦးထုပ်",
+        "en": "Winter Hats",
+        "id": "knitting/winter-hats"
+      }
+    ]
+  },
+  {
+    "key": "resin art",
+    "my": "ရက်ဇင်လက်မှုပညာ",
+    "en": "Resin Art",
+    "products": [
+      {
+        "my": "ရက်ဇင်သော့ချိတ်",
+        "en": "Resin Keychains",
+        "id": "resin-art/resin-keychains"
+      },
+      {
+        "my": "စာအုပ်အမှတ်အသား",
+        "en": "Bookmarks",
+        "id": "resin-art/bookmarks"
+      },
+      {
+        "my": "ခွက်တင်ပြား",
+        "en": "Coasters",
+        "id": "resin-art/coasters"
+      },
+      {
+        "my": "လက်ဝတ်ရတနာထည့်ဗန်း",
+        "en": "Jewelry Trays",
+        "id": "resin-art/jewelry-trays"
+      },
+      {
+        "my": "ဓာတ်ပုံဘောင်",
+        "en": "Photo Frames",
+        "id": "resin-art/photo-frames"
+      }
+    ]
+  },
+  {
+    "key": "candle making",
+    "my": "ဖယောင်းတိုင်ပြုလုပ်ခြင်း",
+    "en": "Candle Making",
+    "products": [
+      {
+        "my": "ရနံ့မွှေးဖယောင်းတိုင်",
+        "en": "Scented Candles",
+        "id": "candle-making/scented-candles"
+      },
+      {
+        "my": "ပန်းပုံစံဖယောင်းတိုင်",
+        "en": "Flower-Shaped Candles",
+        "id": "candle-making/flower-shaped-candles"
+      },
+      {
+        "my": "စိတ်ကြိုက်လက်ဆောင်ဖယောင်းတိုင်",
+        "en": "Personalized Gift Candles",
+        "id": "candle-making/personalized-gift-candles"
+      }
+    ]
+  },
+  {
+    "key": "sequin embroidery",
+    "my": "ရောင်စုံအပြားလေးများဖြင့် ပန်းထိုးခြင်း",
+    "en": "Sequin Embroidery",
+    "products": [
+      {
+        "my": "အလှဆင်အင်္ကျီ",
+        "en": "Decorated Blouses",
+        "id": "sequin-embroidery/decorated-blouses"
+      },
+      {
+        "my": "ပန်းပုံစံအလှဆင်ခြင်း",
+        "en": "Sequin Flowers",
+        "id": "sequin-embroidery/sequin-flowers"
+      },
+      {
+        "my": "အထည်ပေါ်တွင် အလှဆင်ပုံစံဖော်ခြင်း",
+        "en": "Decorative Fabric Patterns",
+        "id": "sequin-embroidery/decorative-fabric-patterns"
+      }
+    ]
+  },
+  {
+    "key": "needle felting",
+    "my": "အပ်ဖြင့် သိုးမွေးပုံဖော်ခြင်း",
+    "en": "Needle Felting",
+    "products": [
+      {
+        "my": "သိုးမွေးတိရစ္ဆာန်အရုပ်",
+        "en": "Felt Animals",
+        "id": "needle-felting/felt-animals"
+      },
+      {
+        "my": "အရုပ်အသေးစား",
+        "en": "Miniature Dolls",
+        "id": "needle-felting/miniature-dolls"
+      },
+      {
+        "my": "အိမ်အလှဆင်ပစ္စည်း",
+        "en": "Decorative Ornaments",
+        "id": "needle-felting/decorative-ornaments"
+      },
+      {
+        "my": "ရင်ထိုး",
+        "en": "Felt Brooches",
+        "id": "needle-felting/felt-brooches"
+      }
+    ]
+  }
+]

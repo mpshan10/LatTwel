@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, MapPin, Lightbulb } from 'lucide-react'
 import { itemRate, previewDetails } from '../summary'
+import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
+import { categoryFor, productLabel } from '@/lib/domain/products'
 import { useHer } from '@/lib/data/her-store'
 import { evaluateOpportunityMatch } from '@/lib/domain/matching'
 import { ApplicationDialog } from './ApplicationDialog'
@@ -11,12 +13,13 @@ import { formatDate, formatMmk } from '@/lib/utils'
 import { CraftArt } from '../CraftArt'
 
 export default function OpportunityDetails() {
+  const {language,t,switchLanguage}=useOpportunityLanguage()
   const { id } = useParams<{ id: string }>()
   const { mode, opportunities, currentUser, applications, loading } = useHer()
   const opp = opportunities.find(item => item.id === id)
   const back = (
     <Link href="/opportunities" className="inline-flex items-center gap-2 font-semibold text-[#5b34b4]">
-      <ArrowLeft size={18}/> Back to Opportunities
+      <ArrowLeft size={18}/> {t('အလုပ်အခွင့်အလမ်းများသို့ ပြန်ရန်','Back to Opportunities')}
     </Link>
   )
 
@@ -27,6 +30,7 @@ export default function OpportunityDetails() {
     </h1></div>
   }
 
+  const skill = categoryFor(opp.skill_required)?.[language] ?? opp.skill_required
   const applied = applications.some(a => a.worker_id === currentUser.id && a.opportunity_id === id)
   const match = evaluateOpportunityMatch(currentUser, opp)
   const vendor = opp.vendor_name || 'Vendor'
@@ -34,7 +38,7 @@ export default function OpportunityDetails() {
 
   return (
     <div className="space-y-6 animate-fade-up">
-      {back}
+      <div className="flex flex-wrap justify-between gap-2">{back}{switchLanguage}</div>
       <article className="grid gap-6 md:grid-cols-[minmax(240px,30%)_1fr] lg:gap-9">
         <aside className="flex flex-col gap-4">
           <div className="flex flex-1 flex-col justify-evenly overflow-hidden rounded-2xl border border-[#e7e2ee] bg-white">
@@ -62,14 +66,14 @@ export default function OpportunityDetails() {
         <div className="flex min-w-0 flex-col justify-between gap-4 break-words md:gap-3">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-[#625b6e]">Posted {formatDate(opp.created_at)}</p>
-            <h1 className="text-3xl font-black tracking-tight md:text-4xl">{opp.title}</h1>
+            <h1 className="text-3xl font-black tracking-normal leading-relaxed md:text-4xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
             <p className="text-2xl font-bold text-[#5b34b4]">{itemRate(opp)}</p>
           </div>
           <p className="whitespace-pre-line leading-7">{opp.description}</p>
           <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-[#e7e2ee] bg-white p-5">
             {[
               ['Quantity', opp.quantity + ' pieces'],
-              ['Required skill', opp.skill_required],
+              [t('လိုအပ်သော ကျွမ်းကျင်မှု','Required skill'), skill],
               ['Daily time', opp.daily_minutes_needed + ' min/day'],
               ['Deadline', formatDate(opp.deadline_date)],
             ].map(([label, value]) => (
@@ -89,7 +93,7 @@ export default function OpportunityDetails() {
           </section>
           <div className="space-y-3 rounded-2xl bg-[#f2ecfc] p-4">
             <h2 className="font-bold">Application · One Worker</h2>
-            {!applied && !match.skillReady && <p>Work-Ready status in {opp.skill_required} is required to apply.</p>}
+            {!applied && !match.skillReady && <p>Work-Ready status in {skill} is required to apply.</p>}
             {!applied && !match.timeFit && (
               <Link className="inline-block font-bold text-[#5b34b4] underline" href="/onboarding">
                 Update daily availability

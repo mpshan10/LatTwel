@@ -1,4 +1,4 @@
-import { crochetProducts, deadlineIn } from '@/lib/domain/products'
+import { legacyCrochetProducts, productCategories, deadlineIn } from '@/lib/domain/products'
 import { craftModules } from './craft-catalog'
 import type {
   Application,
@@ -147,7 +147,7 @@ export function previewProducts(): Opportunity[] {
     ) => ({
       id: '44444444-4444-4444-8444-55555555' + String(i + 1).padStart(4, '0'),
       vendor_id: i % 2 ? PREVIEW_VENDOR_2_ID : PREVIEW_VENDOR_ID,
-      title: crochetProducts[i],
+      title: legacyCrochetProducts[i],
       skill_required: 'crochet',
       description,
       quantity,
@@ -663,7 +663,8 @@ export function connectPreview(data: PreviewDataset): PreviewDataset {
 }
 
 function seedSubmissionPhotos(data: PreviewDataset) {
-  if (data.connectedVersion === 2) return data
+  if (data.connectedVersion === 3) return data
+  if (data.connectedVersion === 2) return addHandmadeOrders(data)
   const examples = [
     [
       '0005',
@@ -721,7 +722,39 @@ function seedSubmissionPhotos(data: PreviewDataset) {
       app.submission_notes = null
     }
   }
-  data.connectedVersion = 2
+  return addHandmadeOrders(data)
+}
+
+function addHandmadeOrders(data: PreviewDataset) {
+  // Illustrative total MMK amounts for Local Preview only.
+  const orders: [string, number, number, number, number, string][] = [
+    ['beadwork/beaded-bracelets', 12, 48000, 7, 30, 'အပြာနှင့် အဖြူ ပုတီးစေ့များဖြင့် ၁၇ စင်တီမီတာ လက်ကောက်များ ပြုလုပ်ပါ။'],
+    ['garment-sewing/simple-pyjama-sets', 4, 100000, 14, 60, 'ချည်သားဖြင့် M နှင့် L အရွယ် နှစ်စုံစီ ချုပ်ပေးပါ။'],
+    ['embroidery/name-embroidery', 15, 45000, 7, 30, 'ပဝါတစ်ထည်စီတွင် အမည်ကို အပြာရောင်ချည်ဖြင့် ထိုးပါ။'],
+    ['crochet/crochet-bags', 5, 100000, 14, 45, 'ချည်သားအိတ်များကို လက်ကိုင်နှစ်ဖက် ခိုင်ခံ့စွာ ဇာထိုးပါ။'],
+    ['paper-crafts/greeting-cards', 30, 45000, 6, 30, 'A6 အရွယ် နှုတ်ခွန်းဆက်ကတ်များတွင် ပန်းပုံကပ်ပြီး စာအိတ်ထည့်ပါ။'],
+    ['knitting/scarves', 6, 120000, 18, 60, 'အရှည် ၁၅၀ စင်တီမီတာရှိ လည်စည်းပဝါများကို မီးခိုးရောင်နှင့် အညိုရောင် သုံးထည်စီ ထိုးပါ။'],
+    ['resin-art/bookmarks', 20, 60000, 8, 30, 'ပန်းခြောက်များ ထည့်သွင်းပြီး အနားများ ချောမွေ့အောင် ပြုလုပ်ပါ။'],
+    ['candle-making/scented-candles', 12, 72000, 10, 45, 'ဖန်ခွက်တစ်ခုစီတွင် ၁၀၀ ဂရမ်စီ ထည့်ပြီး စံပယ်ရနံ့ အသုံးပြုပါ။'],
+    ['sequin-embroidery/sequin-flowers', 10, 80000, 12, 45, 'ရွှေရောင် အပြားငယ်များဖြင့် ငါးပွင့်ပါ ပန်းပုံစံ တူညီစွာ ထိုးပါ။'],
+    ['needle-felting/felt-animals', 8, 96000, 14, 45, 'အမြင့် ၈ စင်တီမီတာရှိ ယုန်နှင့် ကြောင်ရုပ် လေးရုပ်စီ ပြုလုပ်ပါ။'],
+  ]
+  orders.forEach(([productId, quantity, pay_amount_mmk, days, daily_minutes_needed, description], i) => {
+    const id = '44444444-4444-4444-8444-88888888888' + i
+    if (data.opportunities.some(o => o.id === id)) return
+    const category = productCategories.find(c => c.products.some(p => p.id === productId))
+    const product = category?.products.find(item => item.id === productId)
+    if (!category || !product) throw new Error('Unknown preview product: ' + productId)
+    data.opportunities.push({
+      id, vendor_id: i % 2 ? PREVIEW_VENDOR_2_ID : PREVIEW_VENDOR_ID,
+      skill_required: category.key, title: product.en, description, quantity,
+      pay_amount_mmk, daily_minutes_needed, deadline_date: deadlineIn(days),
+      material_provider: i % 3 ? 'vendor' : 'worker',
+      delivery_method: i % 2 ? 'worker_delivery' : 'vendor_pickup',
+      status: 'open', created_at: new Date().toISOString(),
+    })
+  })
+  data.connectedVersion = 3
   return data
 }
 
