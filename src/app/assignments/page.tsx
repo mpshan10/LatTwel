@@ -9,6 +9,7 @@ import {
   Upload,
   Wallet,
 } from 'lucide-react'
+import { PhotoPreview, WorkSubmission } from '@/components/work/WorkSubmission'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -68,6 +69,8 @@ export default function AssignmentsPage() {
     submitApplicationWork,
   } = useHer()
 
+  const [sent, setSent] = useState('')
+  const [sending, setSending] = useState('')
   const [notesByApp, setNotesByApp] = useState<Record<string, string>>({})
   const [filesByApp, setFilesByApp] = useState<Record<string, File | null>>({})
   const [section, setSection] = useState<Section | null>(() =>
@@ -111,8 +114,12 @@ export default function AssignmentsPage() {
     e.preventDefault()
     const notes = notesByApp[appId] ?? ''
     const file = filesByApp[appId] ?? null
+    setSending(appId)
+    setSent('')
     const ok = await submitApplicationWork(appId, notes, file)
+    setSending('')
     if (ok) {
+      setSent(appId)
       setSection('Awaiting review')
       setNotesByApp((prev) => ({ ...prev, [appId]: '' }))
       setFilesByApp((prev) => ({ ...prev, [appId]: null }))
@@ -267,12 +274,13 @@ export default function AssignmentsPage() {
 
                     <label className="block space-y-2">
                       <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                        ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ (မဖြစ်မနေ လိုအပ်သည်)
+                        ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ (မဖြစ်မနေ လိုအပ်သည်) · JPEG, PNG, WebP (၅ MB အထိ)
                       </span>
                       <Input
                         type="file"
+                        accept="image/jpeg,image/png,image/webp"
                         required
-                        accept="image/*"
+                        disabled={busy}
                         onChange={(e) =>
                           setFilesByApp((prev) => ({
                             ...prev,
@@ -284,6 +292,9 @@ export default function AssignmentsPage() {
                         <span className="block text-sm leading-relaxed text-[#625b6e]">ရွေးချယ်ထားသည် - {filesByApp[app.id]?.name}</span>
                       )}
                     </label>
+                    {filesByApp[app.id] && (
+                      <PhotoPreview file={filesByApp[app.id]!} />
+                    )}
 
                     <label className="block space-y-2">
                       <span className="text-xs font-semibold leading-relaxed text-[#141218]">
@@ -292,6 +303,7 @@ export default function AssignmentsPage() {
                       <Textarea
                         required
                         maxLength={500}
+                        disabled={busy}
                         placeholder="အရေအတွက် ဘယ်နှခု ပြီးစီးပါသလဲ။ အရည်အသွေး စစ်ဆေးထားသည်များကို ရေးသားပါ..."
                         value={notesByApp[app.id] ?? ''}
                         onChange={(e) =>
@@ -306,38 +318,29 @@ export default function AssignmentsPage() {
                     {mode === 'local-preview' && <p className="text-xs leading-relaxed text-[#625b6e]">အစမ်းကြည့်ရှုမှု · နမူနာဓာတ်ပုံ တစ်ပုံသုံးနိုင်ပါသည်။ ဤဘရောက်ဆာအတွင်း၌သာ သိမ်းဆည်းပါမည်။</p>}
                     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
                     <Button type="submit" variant="accent" disabled={busy || !filesByApp[app.id] || !notesByApp[app.id]?.trim()}>
-                      {busy ? 'ပေးပို့နေပါသည်...' : 'စစ်ဆေးရန် တင်ပြရန်'}
+                      {sending === app.id ? 'ပေးပို့နေပါသည်...' : 'စစ်ဆေးရန် တင်ပြရန်'}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </form>
                 )}
 
-                {(app.submission_notes || app.submission_image_url) && (
-                  <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-4 space-y-3">
-                    <p className="text-xs font-bold leading-relaxed text-[#5b34b4]">
-                      တင်ပြထားသော အလုပ်လက်ရာ
-                    </p>
-                    {app.submission_image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={app.submission_image_url}
-                        alt="တင်ပြထားသော လက်မှုလက်ရာ"
-                        className="h-48 w-full max-w-sm rounded-2xl object-cover border border-[#e7e2ee]"
-                      />
-                    )}
-                    {app.submission_notes && (
-                      <p className="text-sm leading-[1.85] text-[#141218]">
-                        {app.submission_notes}
-                      </p>
-                    )}
-                  </div>
+                {sent === app.id && (
+                  <p
+                    role="status"
+                    className="text-sm font-semibold text-accent"
+                  >
+                    ပြီးစီးသော လက်ရာကို စစ်ဆေးရန် တင်ပြပြီးပါပြီ။
+                  </p>
+                )}
+                {(app.status === 'submitted' || app.status === 'paid') && (
+                  <WorkSubmission app={app} />
                 )}
 
                 {app.status === 'paid' && (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
                     <p className="text-sm font-semibold leading-[1.8] text-emerald-900">
                       အတည်ပြုပြီး ငွေပေးချေပြီးပါပြီ — {formatMmk(opp?.pay_amount_mmk ?? 0)}{' '}
-                      ကို HER အကျိုးသက်ရောက်မှု အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီးဖြစ်ပါသည်။
+                      ကို LatTwel အကျိုးသက်ရောက်မှု အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီးဖြစ်ပါသည်။
                     </p>
                     <div className="flex items-center gap-2">
                       <Link href="/circle">

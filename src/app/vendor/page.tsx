@@ -14,7 +14,13 @@ import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { Input, Textarea } from '@/components/ui/input'
+import { OpportunityTerms } from '@/components/work/OpportunityTerms'
+import {
+  crochetProducts,
+  deadlineIn,
+  type OpportunityDraft,
+} from '@/lib/domain/products'
+import { Input, Select, Textarea } from '@/components/ui/input'
 import { formatDate, formatMmk } from '@/lib/utils'
 
 export default function VendorPortalPage() {
@@ -31,9 +37,14 @@ export default function VendorPortalPage() {
     approveApplicationPayout,
   } = useHer()
 
-  const defaultDeadline = new Date(Date.now() + 7 * 86400000)
-    .toISOString()
-    .slice(0, 10)
+  const defaultDeadline = deadlineIn(7)
+  const [materialProvider, setProvider] =
+    useState<OpportunityDraft['materialProvider']>('')
+  const [deliveryMethod, setMethod] =
+    useState<OpportunityDraft['deliveryMethod']>('')
+  const [materialNotes, setMaterials] = useState('')
+  const [deliveryNotes, setDelivery] = useState('')
+  const [published, setPublished] = useState('')
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -84,12 +95,16 @@ export default function VendorPortalPage() {
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault()
-    if (!title.trim()) return
+    if (busy) return
+    setPublished('')
 
     const ok = await createOpportunity({
       title,
       description,
-      skillRequired: 'crochet',
+      materialProvider,
+      deliveryMethod,
+      materialNotes,
+      deliveryNotes,
       quantity,
       payAmountMmk,
       dailyMinutesNeeded,
@@ -97,6 +112,15 @@ export default function VendorPortalPage() {
     })
 
     if (ok) {
+      setPublished(title)
+      setProvider('')
+      setMethod('')
+      setMaterials('')
+      setDelivery('')
+      setQuantity(20)
+      setPayAmountMmk(36000)
+      setDailyMinutesNeeded(30)
+      setDeadlineDate(defaultDeadline)
       setTitle('')
       setDescription('')
     }
@@ -155,94 +179,201 @@ export default function VendorPortalPage() {
           </CardDescription>
         </div>
 
-        <form onSubmit={handleCreate} className="space-y-6">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <label className="block space-y-2">
-              <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                အလုပ်အခွင့်အလမ်း ခေါင်းစဉ်
+        <form onSubmit={handleCreate} onChange={() => setPublished('')}>
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  အလုပ်အခွင့်အလမ်း ခေါင်းစဉ်
+                </span>
+                <Select
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                >
+                  <option value="">ဇာထိုးပစ္စည်း ရွေးချယ်ပါ</option>
+                  {crochetProducts.map((product) => (
+                    <option key={product}>{product}</option>
+                  ))}
+                </Select>
+                <span className="text-xs text-muted-foreground">
+                  လိုအပ်သော ကျွမ်းကျင်မှု · ဇာထိုးခြင်း
+                </span>
+              </label>
+
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  နောက်ဆုံးပေးပို့ရမည့်ရက်
+                </span>
+                <Input
+                  type="date"
+                  min={deadlineIn(1)}
+                  required
+                  value={deadlineDate}
+                  onChange={(e) => setDeadlineDate(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-[#141218]">
+                အရည်အသွေး သတ်မှတ်ချက်နှင့် မှတ်ချက်များ
               </span>
-              <Input
-                required
-                maxLength={80}
-                placeholder="ဥပမာ - ချည်သား ဇာထိုးခွက်အောက်ခံ ၂၅ ခု"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
+              <Textarea
+                maxLength={400}
+                placeholder="အရောင်၊ ချည်အထူ၊ အချောသတ် လမ်းညွှန်ချက်များ..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
               />
             </label>
 
-            <label className="block space-y-2">
-              <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                နောက်ဆုံးပေးပို့ရမည့်ရက်
-              </span>
-              <Input
-                type="date"
-                required
-                value={deadlineDate}
-                onChange={(e) => setDeadlineDate(e.target.value)}
-              />
-            </label>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  အရေအတွက် (ခု)
+                </span>
+                <Input
+                  type="number"
+                  min={1}
+                  max={999}
+                  required
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
+                />
+              </label>
 
-          <label className="block space-y-2">
-            <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-              အရည်အသွေး သတ်မှတ်ချက်နှင့် မှတ်ချက်များ
-            </span>
-            <Textarea
-              maxLength={400}
-              placeholder="အရောင်၊ ချည်အထူ၊ အချောသတ် လမ်းညွှန်ချက်များ..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  စုစုပေါင်း လုပ်ခ (MMK)
+                </span>
+                <Input
+                  type="number"
+                  min={1000}
+                  step={500}
+                  max={2147483500}
+                  required
+                  value={payAmountMmk}
+                  onChange={(e) => setPayAmountMmk(Number(e.target.value))}
+                />
+              </label>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <label className="block space-y-2">
-              <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                အရေအတွက် (ခု)
-              </span>
-              <Input
-                type="number"
-                min={1}
-                max={999}
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
-              />
-            </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[#141218]">
+                  တစ်နေ့လိုအပ်ချိန် (မိနစ်)
+                </span>
+                <Input
+                  type="number"
+                  min={15}
+                  max={120}
+                  required
+                  value={dailyMinutesNeeded}
+                  onChange={(e) =>
+                    setDailyMinutesNeeded(Number(e.target.value))
+                  }
+                />
+              </label>
+            </div>
 
-            <label className="block space-y-2">
-              <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                စုစုပေါင်း လုပ်ခ (MMK)
-              </span>
-              <Input
-                type="number"
-                min={1000}
-                step={500}
-                required
-                value={payAmountMmk}
-                onChange={(e) => setPayAmountMmk(Number(e.target.value))}
-              />
-            </label>
+            <fieldset className="min-w-0 space-y-3">
+              <legend className="font-bold">ကုန်ကြမ်းများ</legend>
+              <CardDescription>
+                လိုအပ်သော ကုန်ကြမ်းများကို မည်သူက ပံ့ပိုးမည်နည်း။
+              </CardDescription>
+              <div className="grid gap-3 md:grid-cols-2">
+                {(['vendor', 'worker'] as const).map((value) => (
+                  <label
+                    key={value}
+                    className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                  >
+                    <input
+                      type="radio"
+                      name="materials"
+                      value={value}
+                      required
+                      className="accent-accent"
+                      checked={materialProvider === value}
+                      onChange={() => setProvider(value)}
+                    />
+                    {value === 'vendor'
+                      ? 'လုပ်ငန်းရှင်က ပံ့ပိုးမည်'
+                      : 'လုပ်သားက စီစဉ်မည်'}
+                  </label>
+                ))}
+              </div>
+              {materialProvider === 'worker' && (
+                <CardDescription>
+                  လိုအပ်သော ကုန်ကြမ်းများကို လုပ်သားက ကိုယ်တိုင် ရယူရပါမည်။
+                </CardDescription>
+              )}
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold">
+                  ကုန်ကြမ်းဆိုင်ရာ ညွှန်ကြားချက် (မဖြစ်မနေ မလိုအပ်ပါ)
+                </span>
+                <Textarea
+                  maxLength={400}
+                  value={materialNotes}
+                  onChange={(e) => setMaterials(e.target.value)}
+                  placeholder="လိုအပ်သောပစ္စည်းများနှင့် ပံ့ပိုးမည့်နည်းလမ်းကို ရေးပါ။"
+                />
+              </label>
+            </fieldset>
 
-            <label className="block space-y-2">
-              <span className="text-xs font-semibold leading-relaxed text-[#141218]">
-                တစ်နေ့လိုအပ်ချိန် (မိနစ်)
-              </span>
-              <Input
-                type="number"
-                min={15}
-                max={120}
-                required
-                value={dailyMinutesNeeded}
-                onChange={(e) => setDailyMinutesNeeded(Number(e.target.value))}
-              />
-            </label>
-          </div>
+            <fieldset className="min-w-0 space-y-3">
+              <legend className="font-bold">
+                လက်ရာ လာယူခြင်းနှင့် ပို့ဆောင်ခြင်း
+              </legend>
+              <CardDescription>
+                ပြီးစီးသော လက်ရာများကို မည်သို့ လွှဲပြောင်းမည်နည်း။
+              </CardDescription>
+              <div className="grid gap-3 md:grid-cols-2">
+                {(['vendor_pickup', 'worker_delivery'] as const).map(
+                  (value) => (
+                    <label
+                      key={value}
+                      className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                    >
+                      <input
+                        type="radio"
+                        name="delivery"
+                        value={value}
+                        required
+                        className="accent-accent"
+                        checked={deliveryMethod === value}
+                        onChange={() => setMethod(value)}
+                      />
+                      {value === 'vendor_pickup'
+                        ? 'လုပ်ငန်းရှင်က လာယူမည်'
+                        : 'လုပ်သားက ပို့ဆောင်မည်'}
+                    </label>
+                  )
+                )}
+              </div>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold">
+                  ပို့ဆောင်မှုဆိုင်ရာ ညွှန်ကြားချက် (မဖြစ်မနေ မလိုအပ်ပါ)
+                </span>
+                <Textarea
+                  maxLength={400}
+                  value={deliveryNotes}
+                  onChange={(e) => setDelivery(e.target.value)}
+                  placeholder="လွှဲပြောင်းမည့် နေရာအနီးအနားနှင့် အချိန်ကို ဖော်ပြပါ။"
+                />
+              </label>
+              <CardDescription>
+                ဤအချက်အလက်များကို အများမြင်နိုင်ပါသည်။ လိပ်စာနှင့် ဆက်သွယ်ရန် အချက်အလက်များကို တာဝန်ပေးပြီးမှ သီးသန့်ညှိနှိုင်းပါ။
+              </CardDescription>
+            </fieldset>
 
-          <Button type="submit" variant="accent" disabled={busy}>
-            <Plus className="h-4 w-4" />
-            အလုပ်အခွင့်အလမ်း ထုတ်ပြန်ရန်
-          </Button>
+            <Button type="submit" variant="accent" disabled={busy}>
+              <Plus className="h-4 w-4" />
+              {busy ? 'ခဏစောင့်ပါ…' : 'အလုပ်အခွင့်အလမ်း ထုတ်ပြန်ရန်'}
+            </Button>
+          </fieldset>
+          {published && (
+            <p role="status" className="mt-4 text-sm font-semibold text-accent">
+              {published} ကို ထုတ်ပြန်ပြီးပါပြီ။
+            </p>
+          )}
         </form>
       </Card>
 
@@ -286,6 +417,18 @@ export default function VendorPortalPage() {
                   <p className="text-2xl font-black text-[#5b34b4]">
                     {formatMmk(opp.pay_amount_mmk)}
                   </p>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">
+                    <span className="capitalize">{opp.skill_required}</span> ·{' '}
+                    {oppApps.length}{' '}
+                    {oppApps.length === 1 ? 'applicant' : 'applicants'}
+                  </p>
+                  <OpportunityTerms
+                    opportunity={opp}
+                    preview={mode === 'local-preview'}
+                  />
                 </div>
 
                 {oppApps.length === 0 ? (
@@ -334,7 +477,7 @@ export default function VendorPortalPage() {
                               </Button>
                             )}
 
-                            {app.status === 'submitted' && (
+                            {app.status === 'submitted' && app.submission_image_url && app.submission_notes?.trim() && (
                               <Button
                                 variant="accent"
                                 size="sm"
@@ -361,6 +504,18 @@ export default function VendorPortalPage() {
                             )}
                           </div>
                         )}
+                        <details className="rounded-lg border border-[#e7e2ee] bg-white p-3 text-sm">
+                          <summary className="cursor-pointer py-2 font-semibold text-[#5433b9]">Review Worker profile</summary>
+                          <div className="mt-2 grid gap-2 text-[#453f50] sm:grid-cols-2">
+                            <p><strong>Name</strong><br />{app.worker?.name || 'Worker'}</p>
+                            <p><strong>{mode === 'supabase-live' ? 'Approved craft skills' : 'Demo craft skills'}</strong><br />{app.worker?.skills?.length ? app.worker.skills.join(', ') : 'None yet'}</p>
+                            <p><strong>Craft interests · self-reported</strong><br />{app.worker?.craft_interests?.length ? app.worker.craft_interests.join(', ') : app.worker?.skill_goal || 'Not provided'}</p>
+                            <p><strong>Availability · self-reported</strong><br />{app.worker?.daily_minutes ?? 30} min/day</p>
+                            <p><strong>Experience · self-reported</strong><br />{app.worker?.experienced ? 'Prior experience reported' : 'No prior experience reported'}</p>
+                            <p><strong>Completed assignments with you</strong><br />{applications.filter(previous => previous.worker_id === app.worker_id && previous.status === 'paid' && myOpportunities.some(item => item.id === previous.opportunity_id)).length}</p>
+                          </div>
+                          <p className="mt-3 text-xs text-[#625b6e]">{mode === 'supabase-live' ? 'Approved craft skills require administrator review.' : 'This profile uses preview data.'} Private schedules, contact details, and private learning photographs are not shown.</p>
+                        </details>
                         {app.worker?.practice_sample_url &&
                           app.status === 'applied' && (
                             <div className="space-y-2">
