@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { authDestination } from '@/lib/auth-destination'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowRight, Eye, EyeOff, Scissors, LogIn } from 'lucide-react'
@@ -17,7 +18,7 @@ const primary = 'inline-flex h-12 w-full items-center justify-center gap-2 round
 export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; showLiveDemo?: boolean }) {
   const router = useRouter()
   const params = useSearchParams()
-  const { mode, switchDemoRole, refresh } = useHer()
+  const { mode, switchDemoRole, refresh, currentUser, loading, error: profileError } = useHer()
   const [role, setRole] = useState<Role>(params.get('role') === 'vendor' ? 'vendor' : 'worker')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,22 +34,44 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
   const craft = interests[0] ?? 'crochet'
   const [orders, setOrders] = useState<boolean | null>(null)
   const [show, setShow] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const busy = submitting || pendingId !== null
   const [message, setMessage] = useState('')
-  const [error, setError] = useState(params.get('error') === 'confirmation' ? 'The confirmation link is invalid or expired. Please sign in or request another link.' : '')
+  const [error, setError] = useState(() => {
+    if (params.get('error') === 'profile') return 'Unable to load your account profile. Please try signing in again.'
+    if (params.get('error') === 'confirmation') return 'The confirmation link is invalid or expired. Please sign in or request another link.'
+    return ''
+  })
   const [forgot, setForgot] = useState(false)
   const registering = screen === 'register'
   const resetting = screen === 'reset-password'
   const title = forgot ? 'Reset your password' : registering ? 'Create an account' : resetting ? 'Set a new password' : 'Welcome back'
 
+  // Wait for the latest store refresh to render, including any overlapping focus reload.
+  useEffect(() => {
+    if (!pendingId || loading) return
+    if (currentUser?.id !== pendingId) {
+      setError(profileError || 'Unable to verify your account. Please sign in again.')
+      setPendingId(null)
+      return
+    }
+    router.replace(authDestination(currentUser.role, registering))
+  }, [pendingId, loading, currentUser, profileError, registering, router])
+
+  async function finishLogin(userId: string) {
+    await refresh()
+    setPendingId(userId)
+  }
+
   async function demoLogin(type: Role) {
-    setBusy(true); setError(''); setMessage('')
+    setSubmitting(true); setError(''); setMessage('')
     try {
       const ok = await switchDemoRole(type)
       if (!ok) throw new Error('Could not open the demo account.')
       router.push(type === 'worker' ? '/profile' : '/vendor')
     } catch (err) { setError(err instanceof Error ? err.message : 'Demo sign-in failed.') }
-    finally { setBusy(false) }
+    finally { setSubmitting(false) }
   }
 
   async function submit(event: FormEvent) {
@@ -73,16 +96,16 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
     }
     const client = createBrowserSupabaseClient()
     if (!client) { setError('Authentication is not configured.'); return }
-    setBusy(true)
+    setSubmitting(true)
     try {
       if (forgot) {
         const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/auth/callback?next=/reset-password' })
         if (error) throw error
         setMessage('If this email has an account, a reset link will be sent.')
       } else if (resetting) {
-        const { error } = await client.auth.updateUser({ password })
+        const { data, error } = await client.auth.updateUser({ password })
         if (error) throw error
-        await refresh(); router.push('/')
+        await finishLogin(data.user.id)
       } else if (registering) {
         const { data, error } = await client.auth.signUp({
           email: email.trim(), password,
@@ -92,14 +115,14 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
         })
         if (error) throw error
         if (!data.session) { setMessage('Check your email to confirm your account before signing in.'); return }
-        await refresh(); router.push(role === 'worker' ? '/onboarding' : '/vendor')
+        await finishLogin(data.session.user.id)
       } else {
-        const { error } = await client.auth.signInWithPassword({ email: email.trim(), password })
+        const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
-        await refresh(); router.push('/')
+        await finishLogin(data.user.id)
       }
     } catch (err) { setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.') }
-    finally { setBusy(false) }
+    finally { setSubmitting(false) }
   }
 
   return <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#a9d9f4_0%,#dceffa_48%,#f9fbff_100%)] px-4 py-20 text-[#201b28]">

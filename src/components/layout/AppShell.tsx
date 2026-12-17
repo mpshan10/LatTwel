@@ -64,6 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const {
     mode,
     currentUser,
+    loading,
     profiles,
     selectPreviewProfile,
     busy,
@@ -78,6 +79,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   if (['/sign-in', '/register', '/reset-password'].includes(pathname)) return <>{children}</>
+
+  if (mode === 'supabase-live' && loading && !currentUser) {
+    return <p role="status" className="p-6">Loading…</p>
+  }
 
   const navItems = currentUser?.role === 'worker' ? WORKER_NAV
     : currentUser?.role === 'vendor' ? VENDOR_NAV : PUBLIC_NAV

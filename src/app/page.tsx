@@ -13,28 +13,25 @@ import {
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
+import { authDestination } from '@/lib/auth-destination'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { formatMmk } from '@/lib/utils'
 
 export default function LandingPage() {
   const router = useRouter()
-  const { mode, switchDemoRole, busy, impact, opportunities } = useHer()
+  const { mode, switchDemoRole, busy, loading, currentUser, impact, opportunities } = useHer()
 
   const openOpportunitiesCount = opportunities.filter(
     (o) => o.status === 'open'
   ).length
 
-  const enterAsWorker = async () => {
-    if (mode === 'supabase-live') { router.push('/sign-in?role=worker'); return }
-    const ok = await switchDemoRole('worker')
-    if (ok) router.push('/onboarding')
-  }
-
-  const enterAsVendor = async () => {
-    if (mode === 'supabase-live') { router.push('/sign-in?role=vendor'); return }
-    const ok = await switchDemoRole('vendor')
-    if (ok) router.push('/vendor')
+  const enter = async (role: 'worker' | 'vendor') => {
+    if (mode === 'supabase-live') {
+      router.push(currentUser ? authDestination(currentUser.role) : `/sign-in?role=${role}`)
+      return
+    }
+    if (await switchDemoRole(role)) router.push(authDestination(role, true))
   }
 
   return (
@@ -60,8 +57,8 @@ export default function LandingPage() {
             <Button
               variant="accent"
               size="lg"
-              disabled={busy}
-              onClick={enterAsWorker}
+              disabled={busy || (mode === 'supabase-live' && loading)}
+              onClick={() => enter('worker')}
             >
               <UserRound className="h-4 w-4" />
               လုပ်သားအဖြစ် ဝင်ရောက်ရန်
@@ -71,8 +68,8 @@ export default function LandingPage() {
             <Button
               variant="outline"
               size="lg"
-              disabled={busy}
-              onClick={enterAsVendor}
+              disabled={busy || (mode === 'supabase-live' && loading)}
+              onClick={() => enter('vendor')}
             >
               <Store className="h-4 w-4" />
               လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်

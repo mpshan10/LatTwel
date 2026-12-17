@@ -44,6 +44,10 @@ import type { PersonalSnapshot } from '@/types/assistant'
 const STORAGE_KEY = 'lattwel_preview_dataset_v1'
 const ROLE_STORAGE_KEY = 'lattwel_preview_role_v1'
 
+function emptyLiveDataset(): PreviewDataset {
+  return { profiles: [], modules: [], progress: [], opportunities: [], applications: [], posts: [], householdItems: [] }
+}
+
 interface HerContextValue {
   mode: 'supabase-live' | 'local-preview'
   loading: boolean
@@ -124,7 +128,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
   const [dataset, setDataset] = useState<PreviewDataset>(() =>
     mode === 'local-preview'
       ? createInitialPreviewDataset()
-      : { profiles: [], modules: [], progress: [], opportunities: [], applications: [], posts: [], householdItems: [] }
+      : emptyLiveDataset()
   )
   const [activeUserId, setActiveUserId] = useState<string | null>(null)
 
@@ -145,6 +149,14 @@ export function HerProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const sessionId = useRef<string | null>(null)
+  const clearLiveSession = useCallback(() => {
+    sessionId.current = null
+    setActiveUserId(null)
+    setLiveImpact(null)
+    setDataset(emptyLiveDataset())
+  }, [])
+
   const loadFromSupabase = useCallback(async () => {
     const supabase = createBrowserSupabaseClient()
     if (!supabase) return
@@ -152,10 +164,18 @@ export function HerProvider({ children }: { children: ReactNode }) {
     const request = ++requestId.current
     setLoading(true)
     setError(null)
+    let verifiedProfile: Profile | null = null
     try {
       const {
         data: { user },
+        error: authError,
       } = await supabase.auth.getUser()
+      if (request !== requestId.current) return
+      if (authError && authError.name !== 'AuthSessionMissingError') {
+        throw new Error('Unable to verify your session. Please sign in again.')
+      }
+      if (sessionId.current !== (user?.id ?? null)) clearLiveSession()
+      sessionId.current = user?.id ?? null
 
       const [profilesRes, modulesRes, oppsRes, appsRes, report] = await Promise.all([
         supabase.rpc('her_directory'),
@@ -167,20 +187,28 @@ export function HerProvider({ children }: { children: ReactNode }) {
           .from('opportunities')
           .select('*')
           .order('created_at', { ascending: false }),
-        supabase
-          .from('applications')
-          .select('*')
-          .order('created_at', { ascending: false }),
+        user
+          ? supabase.from('applications').select('*').order('created_at', { ascending: false })
+          : { data: [], error: null },
         supabase.rpc('her_impact'),
       ])
-      for (const result of [profilesRes, modulesRes, oppsRes, appsRes, report]) {
+      if (request !== requestId.current) return
+      if (profilesRes.error) throw new Error('Could not load your profile. Please try again.')
+      const ownProfiles = (profilesRes.data ?? []) as Profile[]
+      if (user) {
+        const profile = ownProfiles.find(p => p.id === user.id)
+        if (!profile || (profile.role !== 'worker' && profile.role !== 'vendor')) {
+          throw new Error('Your account has no valid profile. Please contact support.')
+        }
+        verifiedProfile = profile
+      }
+      for (const result of [modulesRes, oppsRes, appsRes, report]) {
         if (result.error) throw new Error(result.error.message)
       }
 
-      const ownProfiles = (profilesRes.data ?? []) as Profile[]
       const vendorNames = user ? await supabase.rpc('public_vendor_names') : null
       if (vendorNames?.error) throw new Error('Could not load Vendor names.')
-      const vendorApplicants = user && ownProfiles.some(profile => profile.id === user.id && profile.role === 'vendor')
+      const vendorApplicants = verifiedProfile?.role === 'vendor'
         ? await supabase.rpc('vendor_applicant_profiles')
         : null
       if (vendorApplicants?.error) throw new Error('Could not load applicant profiles.')
@@ -203,9 +231,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         byId.set(applicant.id, { ...applicant, practice_sample_url: existing?.practice_sample_url ?? null })
       }
       const profiles = [...byId.values(), ...publicVendors]
-      const currentProfile = user
-        ? profiles.find((p) => p.id === user.id) ?? null
-        : null
+      const currentProfile = verifiedProfile
 
       let progress: WorkerModuleProgress[] = []
       if (currentProfile?.role === 'worker') {
@@ -286,12 +312,45 @@ export function HerProvider({ children }: { children: ReactNode }) {
       setActiveUserId(user?.id ?? null)
     } catch (err) {
       if (request !== requestId.current) return
-      setActiveUserId(null)
+      if (verifiedProfile) {
+        // Keep the verified account if unrelated dashboard data failed to load.
+        const profile = verifiedProfile
+        setDataset(previous => ({
+          ...previous,
+          profiles: [...previous.profiles.filter(p => p.id !== profile.id), profile],
+        }))
+        setActiveUserId(profile.id)
+      } else {
+        clearLiveSession()
+      }
       setError(err instanceof Error ? err.message : 'Unable to load Supabase data.')
     } finally {
       if (request === requestId.current) setLoading(false)
     }
-  }, [])
+  }, [clearLiveSession])
+
+  useEffect(() => {
+    if (mode !== 'supabase-live') return
+    const client = createBrowserSupabaseClient()
+    if (!client) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (event !== 'SIGNED_OUT' && event !== 'SIGNED_IN') return
+      if (event === 'SIGNED_IN' && session?.user.id === sessionId.current) return
+      clearTimeout(timer)
+      const generation = ++requestId.current
+      clearLiveSession()
+      setLoading(true)
+      // Leave the auth callback before querying Supabase. An explicit refresh takes priority.
+      timer = setTimeout(() => {
+        if (generation === requestId.current) void loadFromSupabase()
+      }, 0)
+    })
+    return () => {
+      clearTimeout(timer)
+      subscription.unsubscribe()
+    }
+  }, [mode, clearLiveSession, loadFromSupabase])
 
   useEffect(() => {
     if (mode === 'supabase-live') {
@@ -500,7 +559,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
           return false
         }
         await loadFromSupabase()
-        return true
+        return Boolean(data.userId && data.userId === sessionId.current)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to switch role.')
         return false
