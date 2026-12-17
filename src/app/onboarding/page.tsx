@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, CalendarClock, Sparkles, Upload } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -12,6 +13,7 @@ import type { WorkMode } from '@/types/domain'
 
 export default function OnboardingPage() {
   const router = useRouter()
+  const { t } = useLanguage()
   const { currentUser, busy, switchDemoRole, saveOnboarding } = useHer()
 
   const [name, setName] = useState(currentUser?.name || 'သီရိ')
@@ -34,11 +36,13 @@ export default function OnboardingPage() {
   if (!currentUser || currentUser.role !== 'worker') {
     return (
       <Card className="max-w-xl mx-auto text-center space-y-5 animate-fade-up">
-        <Badge>လုပ်သား စတင်သတ်မှတ်ခြင်း</Badge>
-        <CardTitle>အချိန်ဇယားသတ်မှတ်ရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ</CardTitle>
+        <Badge>{t('လုပ်သား စတင်သတ်မှတ်ခြင်း', 'Worker Onboarding')}</Badge>
+        <CardTitle>{t('အချိန်ဇယားသတ်မှတ်ရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ', 'Switch to a Worker account to set your schedule')}</CardTitle>
         <CardDescription>
-          စတင်သတ်မှတ်ခြင်းဖြင့် သင့်မိသားစုအချိန်ဇယားနှင့် ကိုက်ညီသော နေ့စဉ်အစီအစဉ်နှင့်
-          အလုပ်အခွင့်အလမ်းများကို စီစဉ်ပေးပါမည်။
+          {t(
+            'စတင်သတ်မှတ်ခြင်းဖြင့် သင့်မိသားစုအချိန်ဇယားနှင့် ကိုက်ညီသော နေ့စဉ်အစီအစဉ်နှင့် အလုပ်အခွင့်အလမ်းများကို စီစဉ်ပေးပါမည်။',
+            'Onboarding configures your Daily Plan and matching Opportunities around your household schedule.'
+          )}
         </CardDescription>
         <div className="pt-2">
           <Button
@@ -46,7 +50,7 @@ export default function OnboardingPage() {
             disabled={busy}
             onClick={() => switchDemoRole('worker')}
           >
-            လုပ်သားအဖြစ် ဝင်ရောက်ရန်
+            {t('လုပ်သားအဖြစ် ဝင်ရောက်ရန်', 'Enter as Worker')}
           </Button>
         </div>
       </Card>
@@ -70,7 +74,10 @@ export default function OnboardingPage() {
 
     if (plan) {
       setStatusMessage(
-        `သိမ်းဆည်းပြီးပါပြီ။ သင့်အတွက် ${plan.source === 'gemini' ? 'Gemini AI' : 'စနစ်အခြေပြု'} နေ့စဉ်အစီအစဉ်ကို ဖန်တီးပြီးပါပြီ။`
+        t(
+          `သိမ်းဆည်းပြီးပါပြီ။ သင့်အတွက် ${plan.source === 'gemini' ? 'Gemini AI' : 'စနစ်အခြေပြု'} နေ့စဉ်အစီအစဉ်ကို ဖန်တီးပြီးပါပြီ။`,
+          `Saved. Your ${plan.source === 'gemini' ? 'Gemini AI' : 'system'} Daily Plan has been generated.`
+        )
       )
       router.push('/learn')
     }
@@ -81,14 +88,19 @@ export default function OnboardingPage() {
       <div className="space-y-4">
         <Badge>
           <CalendarClock className="h-3.5 w-3.5" />
-          အဆင့် ၁ · လုပ်သား စတင်သတ်မှတ်ခြင်း
+          {t('အဆင့် ၁ · လုပ်သား စတင်သတ်မှတ်ခြင်း', 'Step 1 · Worker Onboarding')}
         </Badge>
         <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
-          သင့်အိမ်မှုကိစ္စ အချိန်ဇယားနှင့်အညီ LatTwel ကို ချိန်ညှိပါ။
+          {t(
+            'သင့်အိမ်မှုကိစ္စ အချိန်ဇယားနှင့်အညီ LatTwel ကို ချိန်ညှိပါ။',
+            'Tune LatTwel around your household schedule.'
+          )}
         </h1>
         <p className="text-base leading-[1.9] text-[#625b6e]">
-          LatTwel စနစ်သည် သင့်အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်များအပေါ် အခြေခံ၍
-          လက်တွေ့ကျသော နေ့စဉ်သင်ယူမှုအစီအစဉ်နှင့် ကိုက်ညီသော အလုပ်အခွင့်အလမ်းများကို စီစစ်ပေးပါသည်။
+          {t(
+            'LatTwel စနစ်သည် သင့်အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်များအပေါ် အခြေခံ၍ လက်တွေ့ကျသော နေ့စဉ်သင်ယူမှုအစီအစဉ်နှင့် ကိုက်ညီသော အလုပ်အခွင့်အလမ်းများကို စီစစ်ပေးပါသည်။',
+            'LatTwel builds a practical Daily Plan and filters matching Opportunities based on your busy hours and daily available minutes.'
+          )}
         </p>
       </div>
 
@@ -97,76 +109,82 @@ export default function OnboardingPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                အမည်
+                {t('အမည်', 'Name')}
               </span>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 maxLength={40}
-                placeholder="ဥပမာ - သီရိ"
+                placeholder={t('ဥပမာ - သီရိ', 'e.g. Thiri')}
               />
             </label>
 
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                တစ်နေ့လျှင် အားလပ်ချိန်
+                {t('တစ်နေ့လျှင် အားလပ်ချိန်', 'Daily available minutes')}
               </span>
               <Select
                 value={String(dailyMinutes)}
                 onChange={(e) => setDailyMinutes(Number(e.target.value))}
               >
-                <option value="15">တစ်နေ့ ၁၅ မိနစ်</option>
-                <option value="20">တစ်နေ့ ၂၀ မိနစ်</option>
-                <option value="30">တစ်နေ့ ၃၀ မိနစ်</option>
-                <option value="45">တစ်နေ့ ၄၅ မိနစ်</option>
-                <option value="60">တစ်နေ့ ၆၀ မိနစ်</option>
+                <option value="15">{t('တစ်နေ့ ၁၅ မိနစ်', '15 min/day')}</option>
+                <option value="20">{t('တစ်နေ့ ၂၀ မိနစ်', '20 min/day')}</option>
+                <option value="30">{t('တစ်နေ့ ၃၀ မိနစ်', '30 min/day')}</option>
+                <option value="45">{t('တစ်နေ့ ၄၅ မိနစ်', '45 min/day')}</option>
+                <option value="60">{t('တစ်နေ့ ၆၀ မိနစ်', '60 min/day')}</option>
               </Select>
             </label>
           </div>
 
           <label className="space-y-2.5 block">
             <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-              ရှောင်ရှားလိုသော အိမ်မှုကိစ္စနှင့် မိသားစုအလုပ်များချိန်
+              {t('ရှောင်ရှားလိုသော အိမ်မှုကိစ္စနှင့် မိသားစုအလုပ်များချိန်', 'Busy household & caregiving hours to avoid')}
             </span>
             <Input
               value={busyHours}
               onChange={(e) => setBusyHours(e.target.value)}
               required
               maxLength={200}
-              placeholder="ဥပမာ - မနက် ၇–၉ ကျောင်းပို့ချိန်၊ ညနေ ၅–၇ ညစာချက်ချိန်"
+              placeholder={t(
+                'ဥပမာ - မနက် ၇–၉ ကျောင်းပို့ချိန်၊ ညနေ ၅–၇ ညစာချက်ချိန်',
+                'e.g. 7–9am school drop-off, 5–7pm family dinner'
+              )}
             />
           </label>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                လေ့လာလိုသော ကျွမ်းကျင်မှု
+                {t('လေ့လာလိုသော ကျွမ်းကျင်မှု', 'Target skill')}
               </span>
               <Select
                 value={skillGoal}
                 onChange={(e) => setSkillGoal(e.target.value)}
               >
-                <option value="crochet">ဇာထိုးပညာ (Crochet)</option>
-                <option value="tatting">တက်တင်း ဇာထိုး (Tatting)</option>
-                <option value="needle felting">သိုးမွှေးအပ်ထိုး (Needle Felting)</option>
-                <option value="pipe cleaner crafts">ပိုက်သန့်စင်တံ လက်မှု (Pipe Cleaner Crafts)</option>
-                <option value="embroidery">ပန်းထိုးပညာ (Embroidery)</option>
-                <option value="flower boutique">ပန်းစည်းပြုလုပ်ခြင်း (Flower Boutique)</option>
+                <option value="crochet">{t('ဇာထိုးပညာ (Crochet)', 'Crochet')}</option>
+                <option value="tatting">{t('တက်တင်း ဇာထိုး (Tatting)', 'Tatting')}</option>
+                <option value="needle felting">{t('သိုးမွှေးအပ်ထိုး (Needle Felting)', 'Needle Felting')}</option>
+                <option value="pipe cleaner crafts">{t('ပိုက်သန့်စင်တံ လက်မှု (Pipe Cleaner Crafts)', 'Pipe Cleaner Crafts')}</option>
+                <option value="embroidery">{t('ပန်းထိုးပညာ (Embroidery)', 'Embroidery')}</option>
+                <option value="flower boutique">{t('ပန်းစည်းပြုလုပ်ခြင်း (Flower Boutique)', 'Flower Boutique')}</option>
               </Select>
             </label>
 
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                လက်ရှိ အတွေ့အကြုံအဆင့်
+                {t('လက်ရှိ အတွေ့အကြုံအဆင့်', 'Current experience level')}
               </span>
               <Select
                 value={experienced ? 'yes' : 'no'}
                 onChange={(e) => setExperienced(e.target.value === 'yes')}
               >
-                <option value="no">အခြေခံမှ စတင်လေ့လာမည်</option>
+                <option value="no">{t('အခြေခံမှ စတင်လေ့လာမည်', 'Starting from basics')}</option>
                 <option value="yes">
-                  အခြေခံလက်မှုကို ကိုယ်တိုင်ပြုလုပ်နိုင်ပြီးသားဖြစ်သည်
+                  {t(
+                    'အခြေခံလက်မှုကို ကိုယ်တိုင်ပြုလုပ်နိုင်ပြီးသားဖြစ်သည်',
+                    'I already have basic craft experience'
+                  )}
                 </option>
               </Select>
             </label>
@@ -175,31 +193,31 @@ export default function OnboardingPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                မြို့နယ် / တည်နေရာ
+                {t('မြို့နယ် / တည်နေရာ', 'City / Location')}
               </span>
               <Select
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
               >
-                <option value="Yangon">ရန်ကုန် (Yangon)</option>
-                <option value="Mandalay">မန္တလေး (Mandalay)</option>
-                <option value="Bago">ပဲခူး (Bago)</option>
-                <option value="Naypyitaw">နေပြည်တော် (Naypyitaw)</option>
-                <option value="Other">အခြားမြို့နယ်</option>
+                <option value="Yangon">{t('ရန်ကုန် (Yangon)', 'Yangon')}</option>
+                <option value="Mandalay">{t('မန္တလေး (Mandalay)', 'Mandalay')}</option>
+                <option value="Bago">{t('ပဲခူး (Bago)', 'Bago')}</option>
+                <option value="Naypyitaw">{t('နေပြည်တော် (Naypyitaw)', 'Naypyitaw')}</option>
+                <option value="Other">{t('အခြားမြို့နယ်', 'Other')}</option>
               </Select>
             </label>
 
             <label className="space-y-2.5 block">
               <span className="text-sm font-semibold leading-relaxed text-[#141218]">
-                အလုပ်လုပ်ကိုင်လိုသည့် ပုံစံ
+                {t('အလုပ်လုပ်ကိုင်လိုသည့် ပုံစံ', 'Preferred work mode')}
               </span>
               <Select
                 value={workMode}
                 onChange={(e) => setWorkMode(e.target.value as WorkMode)}
               >
-                <option value="remote">အိမ်မှသာ လုပ်ကိုင်မည် (Remote)</option>
-                <option value="hybrid">အိမ်မှလုပ် + ပစ္စည်းပို့ (Hybrid)</option>
-                <option value="pickup">ပစ္စည်းလာယူ/ပို့ (Pickup)</option>
+                <option value="remote">{t('အိမ်မှသာ လုပ်ကိုင်မည် (Remote)', 'Remote (work from home)')}</option>
+                <option value="hybrid">{t('အိမ်မှလုပ် + ပစ္စည်းပို့ (Hybrid)', 'Hybrid (home + delivery)')}</option>
+                <option value="pickup">{t('ပစ္စည်းလာယူ/ပို့ (Pickup)', 'Pickup / Collection')}</option>
               </Select>
             </label>
           </div>
@@ -208,11 +226,16 @@ export default function OnboardingPage() {
             <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-3.5">
               <div className="flex items-center gap-2 text-sm font-semibold leading-relaxed text-[#141218]">
                 <Upload className="h-4 w-4 text-[#5b34b4]" />
-                အလုပ်အသင့်ဖြစ်ရန် အမြန်လမ်းကြောင်း - လေ့ကျင့်နမူနာ ဓာတ်ပုံ ၁ ပုံ တင်ပါ
+                {t(
+                  'အလုပ်အသင့်ဖြစ်ရန် အမြန်လမ်းကြောင်း - လေ့ကျင့်နမူနာ ဓာတ်ပုံ ၁ ပုံ တင်ပါ',
+                  'Fast-track to Work-Ready — Upload 1 Practice Sample photo'
+                )}
               </div>
               <p className="text-xs leading-[1.8] text-[#625b6e]">
-                အတွေ့အကြုံရှိသော လုပ်သားများအနေဖြင့် လေ့ကျင့်နမူနာ ဓာတ်ပုံတင်ပြီးပါက
-                အလုပ်အသင့်ဖြစ်ကြောင်း ချက်ချင်းအတည်ပြုနိုင်ပြီး လုပ်ငန်းရှင်များထံ ပြသနိုင်ပါသည်။
+                {t(
+                  'အတွေ့အကြုံရှိသော လုပ်သားများအနေဖြင့် လေ့ကျင့်နမူနာ ဓာတ်ပုံတင်ပြီးပါက အလုပ်အသင့်ဖြစ်ကြောင်း ချက်ချင်းအတည်ပြုနိုင်ပြီး လုပ်ငန်းရှင်များထံ ပြသနိုင်ပါသည်။',
+                  'Experienced Workers can upload a Practice Sample photo to verify Work-Ready status and showcase proof to Vendors.'
+                )}
               </p>
               <Input
                 type="file"
@@ -231,10 +254,15 @@ export default function OnboardingPage() {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <p className="text-xs leading-relaxed text-[#625b6e] flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5b34b4]" />
-              Gemini 2.5 Flash ဖြင့် သိမ်းဆည်းထားသော နေ့စဉ်အစီအစဉ်ကို ဖန်တီးပေးပါမည်။
+              {t(
+                'Gemini AI ဖြင့် သိမ်းဆည်းထားသော နေ့စဉ်အစီအစဉ်ကို ဖန်တီးပေးပါမည်။',
+                'Creates and saves your personalized Daily Plan with Gemini AI.'
+              )}
             </p>
             <Button type="submit" variant="accent" size="lg" disabled={busy}>
-              {busy ? 'နေ့စဉ်အစီအစဉ် ဖန်တီးနေပါသည်...' : 'သိမ်းဆည်းပြီး အစီအစဉ်ဖန်တီးရန်'}
+              {busy
+                ? t('နေ့စဉ်အစီအစဉ် ဖန်တီးနေပါသည်...', 'Generating Daily Plan...')
+                : t('သိမ်းဆည်းပြီး အစီအစဉ်ဖန်တီးရန်', 'Save & Generate Daily Plan')}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "seed:demo": "node scripts/seed-demo.mjs",
     "test:craft": "node scripts/test-craft-assessments.mjs",
-    "test:intelligence": "node scripts/test-intelligence.mjs"
+    "test:intelligence": "node scripts/test-intelligence.mjs",
+    "test:circle": "node scripts/test-circle.mjs"
   },
   "private": true,
   "devDependencies": {

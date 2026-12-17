@@ -1,214 +1,337 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
-import { Heart, HeartHandshake, Lock, Send, Upload } from 'lucide-react'
-import { useHer } from '@/lib/data/her-store'
+import type { Route } from 'next'
+import Link from 'next/link'
+import { useState } from 'react'
+import {
+  Check,
+  Clock,
+  Flame,
+  HeartHandshake,
+  MessageCircle,
+  Search,
+  Sparkles,
+  TrendingUp,
+  Users,
+} from 'lucide-react'
+import { CIRCLE_FLAIRS } from '@/lib/circle/catalog'
+import { useCircle } from '@/lib/circle/circle-store'
+import { useLanguage } from '@/lib/i18n/language-context'
+import { filterCirclePosts, sortCirclePosts } from '@/lib/circle/ranking'
+import { CircleShell } from '@/components/circle/CircleShell'
+import { DirectChatWorkspace } from '@/components/circle/DirectChatWorkspace'
+import { PeerMatchingPanel } from '@/components/circle/PeerMatchingPanel'
+import { PostCard } from '@/components/circle/PostCard'
+import { PostComposer } from '@/components/circle/PostComposer'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { Input, Textarea } from '@/components/ui/input'
-import { formatDate } from '@/lib/utils'
-import type { CircleTag } from '@/types/domain'
+import { Input } from '@/components/ui/input'
+import type { CircleSort, CircleTag } from '@/types/domain'
 
-const TAGS: CircleTag[] = ['Tips', 'Wins', 'Support']
-
-const TAG_LABELS: Record<CircleTag | 'All', string> = {
-  All: 'အားလုံး',
-  Tips: 'အကြံပြုချက်များ',
-  Wins: 'အောင်မြင်မှုများ',
-  Support: 'အားပေးကူညီမှု',
-}
+type CircleTab = 'feed' | 'communities' | 'peers' | 'messages'
 
 export default function CirclePage() {
+  const { language, t } = useLanguage()
   const {
-    currentUser,
-    posts,
+    loading,
     busy,
-    switchDemoRole,
-    createCirclePost,
-    likeCirclePost,
-  } = useHer()
+    communities,
+    joinedCommunityIds,
+    posts,
+    unreadMessagesCount,
+    joinCommunity,
+    leaveCommunity,
+  } = useCircle()
 
-  const [selectedFilter, setSelectedFilter] = useState<CircleTag | 'All'>('All')
-  const [tag, setTag] = useState<CircleTag>('Wins')
-  const [content, setContent] = useState('')
-  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [tab, setTab] = useState<CircleTab>('feed')
+  const [feedScope, setFeedScope] = useState<'my' | 'all'>('all')
+  const [sort, setSort] = useState<CircleSort>('hot')
+  const [flairFilter, setFlairFilter] = useState<CircleTag | 'All'>('All')
+  const [searchQuery, setSearchQuery] = useState('')
 
-  // Q11: HER Circle is strictly a Worker-only safe space
-  if (!currentUser || currentUser.role !== 'worker') {
-    return (
-      <Card className="max-w-xl mx-auto text-center space-y-5 animate-fade-up">
-        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
-          <Lock className="h-5 w-5" />
-        </div>
-        <Badge>လုပ်သားများအတွက်သာ လုံခြုံသောနေရာ</Badge>
-        <CardTitle>HER အသိုင်းအဝိုင်းသည် လုပ်သားများအတွက်သာ သီးသန့်ဖြစ်သည်</CardTitle>
-        <CardDescription>
-          အချင်းချင်း ပွင့်ပွင့်လင်းလင်း အားပေးကူညီနိုင်စေရန် လုပ်ငန်းရှင်များသည် HER အသိုင်းအဝိုင်း ပို့စ်များကို
-          ဝင်ရောက်ကြည့်ရှုခွင့် မရှိပါ။ ပါဝင်ရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ။
-        </CardDescription>
-        <div className="pt-2">
-          <Button
-            variant="accent"
-            disabled={busy}
-            onClick={() => switchDemoRole('worker')}
-          >
-            လုပ်သားအကောင့်သို့ ပြောင်းရန်
-          </Button>
-        </div>
-      </Card>
-    )
-  }
-
-  const visiblePosts =
-    selectedFilter === 'All'
-      ? posts
-      : posts.filter((post) => post.tag === selectedFilter)
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!content.trim()) return
-    const ok = await createCirclePost({ tag, content, imageFile })
-    if (ok) {
-      setContent('')
-      setImageFile(null)
-    }
-  }
+  const visiblePosts = sortCirclePosts(
+    filterCirclePosts(posts, {
+      feedScope,
+      joinedCommunityIds,
+      flair: flairFilter,
+      query: searchQuery,
+    }),
+    sort
+  )
 
   return (
-    <div className="mx-auto max-w-3xl space-y-9 animate-fade-up">
-      <div className="space-y-3">
-        <Badge>
-          <HeartHandshake className="h-3.5 w-3.5" />
-          HER အသိုင်းအဝိုင်း · လုပ်သားများအတွက်သာ
-        </Badge>
-        <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
-          အကြံပြုချက်များ မျှဝေပါ၊ အောင်မြင်မှုများ ဂုဏ်ပြုပါ၊ အချင်းချင်း အားပေးပါ။
-        </h1>
-        <p className="text-sm md:text-base leading-[1.85] text-[#625b6e]">
-          သင်ယူမှု၊ မိသားစုတာဝန်နှင့် အချိန်ညှိလက်မှုလုပ်ငန်းများကို ဟန်ချက်ညီစွာ လုပ်ဆောင်နေကြသော
-          လုပ်သားများအတွက် သီးသန့် လုံခြုံသော အသိုင်းအဝိုင်းဖြစ်ပါသည်။
-        </p>
+    <CircleShell hideRightRail={tab === 'peers' || tab === 'messages'}>
+      {/* Hero Header */}
+      <div className="rounded-[32px] border border-[#e7e2ee] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-5">
+        <div className="space-y-2.5">
+          <Badge>
+            <HeartHandshake className="h-3.5 w-3.5" />
+            {t('LatTwel အသိုင်းအဝိုင်း · လုပ်သားများအတွက်သာ', 'LatTwel Circle · Workers Only')}
+          </Badge>
+          <h1 className="text-2xl sm:text-3xl font-black leading-[1.42] text-[#141218]">
+            {t(
+              'စိတ်ဝင်စားရာ Communities များတွင် ဆွေးနွေးပါ၊ Learning Partner များ ရှာဖွေပါ။',
+              'Discuss in Communities and find compatible Learning Partners.'
+            )}
+          </h1>
+          <p className="text-sm leading-[1.85] text-[#625b6e]">
+            {t(
+              'လက်မှုပညာ မေးခွန်းများ၊ သင်ယူမှုတိုးတက်မှုနှင့် အတွေ့အကြုံများ မျှဝေရင်း သင်နှင့်ကိုက်ညီသော Learning Partner များနှင့် ချိတ်ဆက်နိုင်ပါသည်။',
+              'Share craft tips, learning progress, and wins while connecting with compatible Learning Partners.'
+            )}
+          </p>
+        </div>
+
+        {/* Top View Switcher */}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setTab('feed')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              tab === 'feed'
+                ? 'bg-[#141218] text-white'
+                : 'bg-[#f3f1f6] text-[#493b60] hover:text-[#141218]'
+            }`}
+          >
+            <Flame className="h-3.5 w-3.5" />
+            <span>{t('စကားဝိုင်း Feed', 'Discussion Feed')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('communities')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              tab === 'communities'
+                ? 'bg-[#141218] text-white'
+                : 'bg-[#f3f1f6] text-[#493b60] hover:text-[#141218]'
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>{t(`Communities (${communities.length})`, `Communities (${communities.length})`)}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('peers')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              tab === 'peers'
+                ? 'bg-[#5b34b4] text-white'
+                : 'bg-[#f2ecfc] text-[#4a2898] hover:bg-[#e5d9fa]'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{t('AI Peer Matching', 'Peer Matching')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('messages')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+              tab === 'messages'
+                ? 'bg-[#5b34b4] text-white'
+                : 'bg-[#f2ecfc] text-[#4a2898] hover:bg-[#e5d9fa]'
+            }`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            <span>{t('မက်ဆေ့ချ်များ', 'Messages')}</span>
+            {unreadMessagesCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-black text-[#5b34b4]">
+                {unreadMessagesCount}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Composer */}
-      <Card>
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            {TAGS.map((item) => (
+      {tab === 'feed' && (
+        <div className="space-y-5">
+          <PostComposer />
+
+          {/* Feed Controls */}
+          <div className="rounded-[24px] border border-[#e7e2ee] bg-white p-4 space-y-3 shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Scope */}
+              <div className="flex items-center gap-1.5 rounded-full bg-[#f3f1f6] p-1">
+                <button
+                  type="button"
+                  onClick={() => setFeedScope('all')}
+                  className={`rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                    feedScope === 'all' ? 'bg-white text-[#141218] shadow-xs' : 'text-[#625b6e]'
+                  }`}
+                >
+                  {t('အားလုံး', 'All')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFeedScope('my')}
+                  className={`rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                    feedScope === 'my' ? 'bg-white text-[#141218] shadow-xs' : 'text-[#625b6e]'
+                  }`}
+                >
+                  {t(`ကျွန်မပါဝင်ထားသော (${joinedCommunityIds.size})`, `Joined (${joinedCommunityIds.size})`)}
+                </button>
+              </div>
+
+              {/* Sort */}
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { key: 'hot', label: t('လူကြိုက်များ', 'Hot'), icon: Flame },
+                    { key: 'new', label: t('အသစ်ဆုံး', 'New'), icon: Clock },
+                    { key: 'top', label: t('ထိပ်တန်း', 'Top'), icon: TrendingUp },
+                  ] as const
+                ).map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setSort(item.key)}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        sort === item.key
+                          ? 'bg-[#5b34b4] text-white'
+                          : 'border border-[#e7e2ee] bg-white text-[#625b6e] hover:text-[#141218]'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{item.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Search + Flair Pills */}
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#625b6e]" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t('ခေါင်းစဉ်၊ အကြောင်းအရာ သို့မဟုတ် အမည်ဖြင့် ရှာဖွေရန်...', 'Search by title, content, or Worker name...')}
+                className="pl-10"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
-                key={item}
                 type="button"
-                onClick={() => setTag(item)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold leading-normal transition-colors cursor-pointer ${
-                  tag === item
+                onClick={() => setFlairFilter('All')}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                  flairFilter === 'All'
                     ? 'bg-[#141218] text-white'
                     : 'bg-[#f3f1f6] text-[#625b6e] hover:text-[#141218]'
                 }`}
               >
-                {TAG_LABELS[item]}
+                {t('Flair အားလုံး', 'All flairs')}
               </button>
-            ))}
-          </div>
-
-          <Textarea
-            required
-            maxLength={400}
-            placeholder="လက်မှုလေ့ကျင့်နည်း အကြံပြုချက်၊ အလုပ်ပြီးမြောက်မှု အောင်မြင်ခြင်း သို့မဟုတ် အားပေးစကားများ မျှဝေပါ..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold leading-relaxed text-[#625b6e] cursor-pointer">
-              <Upload className="h-3.5 w-3.5 text-[#5b34b4]" />
-              <span>{imageFile ? imageFile.name : 'လက်ရာဓာတ်ပုံ ထည့်သွင်းရန် (မထည့်လည်းရသည်)'}</span>
-              <Input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
-
-            <Button type="submit" variant="accent" disabled={busy}>
-              <Send className="h-3.5 w-3.5" />
-              အသိုင်းအဝိုင်းတွင် တင်ရန်
-            </Button>
-          </div>
-        </form>
-      </Card>
-
-      {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(['All', ...TAGS] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setSelectedFilter(item)}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold leading-normal transition-colors cursor-pointer ${
-              selectedFilter === item
-                ? 'bg-[#5b34b4] text-white'
-                : 'border border-[#e7e2ee] bg-white text-[#625b6e] hover:text-[#141218]'
-            }`}
-          >
-            {TAG_LABELS[item]}
-          </button>
-        ))}
-      </div>
-
-      {/* Feed */}
-      <div className="space-y-5">
-        {visiblePosts.map((post) => (
-          <Card key={post.id} className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="font-bold leading-relaxed text-[#141218]">
-                  {post.author_name || 'လုပ်သား'}
-                </span>
-                <Badge
-                  variant={
-                    post.tag === 'Wins'
-                      ? 'success'
-                      : post.tag === 'Tips'
-                        ? 'default'
-                        : 'warning'
-                  }
+              {CIRCLE_FLAIRS.map((flair) => (
+                <button
+                  key={flair.tag}
+                  type="button"
+                  onClick={() => setFlairFilter(flair.tag)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    flairFilter === flair.tag
+                      ? 'bg-[#141218] text-white'
+                      : 'bg-[#f3f1f6] text-[#625b6e] hover:text-[#141218]'
+                  }`}
                 >
-                  {TAG_LABELS[post.tag]}
-                </Badge>
-              </div>
-              <span className="text-xs text-[#625b6e]">
-                {formatDate(post.created_at)}
-              </span>
+                  {language === 'my' ? flair.labelMy : flair.tag}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <p className="text-sm leading-[1.9] text-[#292432]">
-              {post.content}
-            </p>
+          {loading ? (
+            <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-10 text-center text-sm text-[#625b6e]">
+              {t('စကားဝိုင်းပို့စ်များ ဖွင့်နေပါသည်...', 'Loading Circle Posts...')}
+            </div>
+          ) : visiblePosts.length === 0 ? (
+            <div className="rounded-[28px] border border-dashed border-[#dfd8ea] bg-white p-10 text-center space-y-3">
+              <p className="text-sm font-semibold text-[#141218]">
+                {t('ရွေးချယ်ထားသော စစ်ထုတ်မှုနှင့် ကိုက်ညီသော ပို့စ်မရှိသေးပါ။', 'No Circle Posts match this filter yet.')}
+              </p>
+              <p className="text-xs text-[#625b6e]">
+                {t('အသိုင်းအဝိုင်းအားလုံး ကြည့်ရှုရန် ပြောင်းလဲပါ သို့မဟုတ် ပထမဆုံး ပို့စ်တစ်ခု မျှဝေပါ။', 'Switch to All Communities or share the first post.')}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {visiblePosts.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
-            {post.image_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={post.image_url}
-                alt="အသိုင်းအဝိုင်း ပို့စ်ဓာတ်ပုံ"
-                className="max-h-72 w-full rounded-2xl object-cover border border-[#e7e2ee]"
-              />
-            )}
-
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => likeCirclePost(post.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e2ee] bg-[#faf9fb] px-3.5 py-1.5 text-xs font-semibold text-[#141218] hover:border-[#5b34b4] hover:text-[#5b34b4] transition-colors cursor-pointer"
+      {tab === 'communities' && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {communities.map((comm) => {
+            const joined = joinedCommunityIds.has(comm.id)
+            return (
+              <div
+                key={comm.id}
+                className="flex flex-col justify-between rounded-[28px] border border-[#e7e2ee] bg-white p-5 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-4"
               >
-                <Heart className="h-3.5 w-3.5 text-[#5b34b4]" />
-                {post.likes_count}
-              </button>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </div>
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Link
+                        href={`/circle/${comm.slug}` as Route}
+                        className="text-base font-black text-[#141218] hover:text-[#5b34b4] transition-colors"
+                      >
+                        {comm.name_my}
+                      </Link>
+                      <p className="text-xs font-medium text-[#625b6e]">
+                        c/{comm.slug} · {comm.name_en}
+                      </p>
+                    </div>
+                    <Badge variant={comm.category === 'craft' ? 'default' : 'neutral'}>
+                      {comm.category === 'craft' ? t('လက်မှုပညာ', 'Craft') : t('အတွေ့အကြုံ', 'Life & Support')}
+                    </Badge>
+                  </div>
+                  <p className="text-xs leading-[1.8] text-[#493b60]">{comm.description_my}</p>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#f3f1f6]">
+                  <div className="flex items-center gap-3 text-xs text-[#625b6e]">
+                    <span>{t(`အဖွဲ့ဝင် ${comm.member_count ?? 0}`, `${comm.member_count ?? 0} members`)}</span>
+                    <span>•</span>
+                    <span>{t(`ပို့စ် ${comm.post_count ?? 0}`, `${comm.post_count ?? 0} posts`)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/circle/${comm.slug}` as Route}
+                      className="text-xs font-bold text-[#5b34b4] hover:underline"
+                    >
+                      {t('ဖွင့်ကြည့်ရန်', 'Open')}
+                    </Link>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={joined ? 'outline' : 'accent'}
+                      disabled={busy}
+                      onClick={() =>
+                        void (joined ? leaveCommunity(comm.id) : joinCommunity(comm.id))
+                      }
+                    >
+                      {joined ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          {t('ပါဝင်ပြီး', 'Joined')}
+                        </>
+                      ) : (
+                        t('ပါဝင်ရန်', 'Join')
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {tab === 'peers' && <PeerMatchingPanel />}
+
+      {tab === 'messages' && <DirectChatWorkspace />}
+    </CircleShell>
   )
 }

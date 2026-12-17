@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
+import { useLanguage } from '@/lib/i18n/language-context'
 
 export function WorkerAvatar({ workerId, name, live }: { workerId: string; name: string; live: boolean }) {
+  const { t } = useLanguage()
   const input = useRef<HTMLInputElement>(null)
   const [url, setUrl] = useState('')
   const [message, setMessage] = useState('')
@@ -28,7 +30,7 @@ export function WorkerAvatar({ workerId, name, live }: { workerId: string; name:
 
   async function upload(file: File) {
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size < 1 || file.size > 2097152) {
-      setMessage('Choose a JPG, PNG or WebP image up to 2 MB.'); return
+      setMessage(t('2 MB အထိ JPG, PNG သို့မဟုတ် WebP ပုံကို ရွေးချယ်ပါ။', 'Choose a JPG, PNG or WebP image up to 2 MB.')); return
     }
     setBusy(true); setMessage('')
     try {
@@ -53,8 +55,8 @@ export function WorkerAvatar({ workerId, name, live }: { workerId: string; name:
         setUrl(data)
       }
       window.dispatchEvent(new Event('her-avatar-updated'))
-      setMessage('Profile picture updated.')
-    } catch { setMessage('Could not save the profile picture.') }
+      setMessage(t('ပရိုဖိုင်ပုံ ပြောင်းလဲပြီးပါပြီ။', 'Profile picture updated.'))
+    } catch { setMessage(t('ပရိုဖိုင်ပုံ သိမ်းဆည်း၍မရပါ။', 'Could not save the profile picture.')) }
     finally { setBusy(false); if (input.current) input.current.value = '' }
   }
 
@@ -65,20 +67,20 @@ export function WorkerAvatar({ workerId, name, live }: { workerId: string; name:
         const client = createBrowserSupabaseClient()
         if (!client || (await client.rpc('set_worker_avatar', { image: null })).error) throw new Error()
       } else sessionStorage.removeItem(key)
-      setUrl(''); window.dispatchEvent(new Event('her-avatar-updated')); setMessage('Profile picture removed.')
-    } catch { setMessage('Could not remove the profile picture.') }
+      setUrl(''); window.dispatchEvent(new Event('her-avatar-updated')); setMessage(t('ပရိုဖိုင်ပုံ ဖယ်ရှားပြီးပါပြီ။', 'Profile picture removed.'))
+    } catch { setMessage(t('ပရိုဖိုင်ပုံ ဖယ်ရှား၍မရပါ။', 'Could not remove the profile picture.')) }
     finally { setBusy(false) }
   }
   const initials = name.trim().split(/\s+/).slice(0,2).map(part => part[0]?.toUpperCase()).join('')
   return <div className="flex flex-col items-center gap-2">
     <div className="relative">
       <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#eee7fa] text-2xl font-medium text-[#5b34b4]">
-        {url ? <img src={url} alt="Your profile picture" className="h-full w-full object-cover" /> : <span aria-hidden="true">{initials || 'W'}</span>}
+        {url ? <img src={url} alt={t('သင့်ပရိုဖိုင်ပုံ', 'Your profile picture')} className="h-full w-full object-cover" /> : <span aria-hidden="true">{initials || 'W'}</span>}
       </div>
-      <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label="Upload profile picture" className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e2ee] bg-white text-[#5b34b4] hover:bg-[#f2ecfc]"><Camera size={16} /></button>
+      <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={t('ပရိုဖိုင်ပုံ တင်ရန်', 'Upload profile picture')} className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e2ee] bg-white text-[#5b34b4] hover:bg-[#f2ecfc]"><Camera size={16} /></button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file) }} />
     </div>
-    {url && <button type="button" disabled={busy} onClick={() => void remove()} className="text-xs text-[#625b6e] underline">Remove picture</button>}
+    {url && <button type="button" disabled={busy} onClick={() => void remove()} className="text-xs text-[#625b6e] underline">{t('ပုံဖယ်ရှားရန်', 'Remove picture')}</button>}
     {message && <p role="status" className="text-xs text-[#625b6e]">{message}</p>}
   </div>
 }

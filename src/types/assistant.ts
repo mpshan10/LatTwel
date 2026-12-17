@@ -183,6 +183,7 @@ export interface AssistantMessage {
   role: 'user' | 'assistant'
   text: string
   createdAt: string
+  imagePreviewUrl?: string
   response?: AssistantTurnResponse
   undoEntryId?: string
   mutationLabels?: string[]

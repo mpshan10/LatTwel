@@ -50,6 +50,13 @@ function base64ToInt16(base64: string): Int16Array {
   return new Int16Array(bytes.buffer)
 }
 
+export interface LiveCallContextPayload {
+  workerName?: string
+  pendingHousehold?: number
+  nextSession?: string
+  workReadySkills?: string[]
+}
+
 export class GeminiLiveCallClient {
   private ws: WebSocket | null = null
   private micCtx: AudioContext | null = null
@@ -60,6 +67,7 @@ export class GeminiLiveCallClient {
   private activeSources = new Set<AudioBufferSourceNode>()
   private nextPlayTime = 0
   private muted = false
+  private setupReady = false
   private onState: (state: LiveCallState, detail?: string) => void
 
   constructor(onState: (state: LiveCallState, detail?: string) => void) {
@@ -71,9 +79,14 @@ export class GeminiLiveCallClient {
     this.onState(muted ? 'muted' : 'listening')
   }
 
-  async connect(): Promise<void> {
+  async connect(context?: LiveCallContextPayload): Promise<void> {
     this.onState('connecting')
-    const tokenRes = await fetch('/api/ai/live-token', { method: 'POST' })
+    this.setupReady = false
+    const tokenRes = await fetch('/api/ai/live-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(context ?? {}),
+    })
     const tokenJson = await tokenRes.json()
     if (!tokenRes.ok || !tokenJson?.token || !tokenJson?.wsUrl) {
       throw new Error(tokenJson?.error || 'Live Voice Call unavailable.')
@@ -113,11 +126,10 @@ export class GeminiLiveCallClient {
           },
         })
       )
-      this.onState('listening')
     }
 
     workletNode.port.onmessage = (event) => {
-      if (this.muted || ws.readyState !== WebSocket.OPEN) return
+      if (this.muted || !this.setupReady || ws.readyState !== WebSocket.OPEN) return
       const b64 = arrayBufferToBase64(event.data as ArrayBuffer)
       ws.send(
         JSON.stringify({
@@ -137,6 +149,10 @@ export class GeminiLiveCallClient {
             ? event.data
             : await (event.data as Blob).text()
         const msg = JSON.parse(raw)
+        if (msg?.setupComplete !== undefined) {
+          this.setupReady = true
+          this.onState(this.muted ? 'muted' : 'listening')
+        }
         if (msg?.serverContent?.interrupted) {
           this.stopPlaybackNow()
           this.onState(this.muted ? 'muted' : 'listening')

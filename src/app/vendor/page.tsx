@@ -52,7 +52,7 @@ export default function VendorPortalPage() {
   const [deliveryNotes, setDelivery] = useState('')
   const [published, setPublished] = useState('')
 
-  const { language, t, switchLanguage } = useOpportunityLanguage()
+  const { language, t } = useOpportunityLanguage()
   const [category, setCategory] = useState('')
   const [productId, setProductId] = useState('')
   const selected = categoryFor(category)
@@ -79,11 +79,13 @@ export default function VendorPortalPage() {
   if (!currentUser || currentUser.role !== 'vendor') {
     return (
       <Card className="max-w-xl mx-auto text-center space-y-5 animate-fade-up">
-        <Badge>လုပ်ငန်းရှင် စာမျက်နှာ</Badge>
-        <CardTitle>ထုတ်လုပ်မှုများ စီမံရန် လုပ်ငန်းရှင်အကောင့်သို့ ပြောင်းပါ</CardTitle>
+        <Badge>{t('လုပ်ငန်းရှင် စာမျက်နှာ', 'Vendor Workspace')}</Badge>
+        <CardTitle>{t('ထုတ်လုပ်မှုများ စီမံရန် လုပ်ငန်းရှင်အကောင့်သို့ ပြောင်းပါ', 'Switch to a Vendor account to manage production')}</CardTitle>
         <CardDescription>
-          မြန်မာကျပ်ငွေ (MMK) ဖြင့် လက်မှုအလုပ်အခွင့်အလမ်းများ ထုတ်ပြန်ခြင်း၊ အလုပ်အသင့်ဖြစ်နေသော
-          လျှောက်ထားသူများကို စစ်ဆေးခြင်းနှင့် ပြီးစီးကြောင်းတင်ပြချက်များကို အတည်ပြုနိုင်ပါသည်။
+          {t(
+            'မြန်မာကျပ်ငွေ (MMK) ဖြင့် လက်မှုအလုပ်အခွင့်အလမ်းများ ထုတ်ပြန်ခြင်း၊ အလုပ်အသင့်ဖြစ်နေသော လျှောက်ထားသူများကို စစ်ဆေးခြင်းနှင့် ပြီးစီးကြောင်းတင်ပြချက်များကို အတည်ပြုနိုင်ပါသည်။',
+            'Publish handmade Opportunities in MMK, review Work-Ready applicants, and approve Work Submissions.'
+          )}
         </CardDescription>
         <div className="pt-2">
           <Button
@@ -91,7 +93,7 @@ export default function VendorPortalPage() {
             disabled={busy}
             onClick={() => switchDemoRole('vendor')}
           >
-            လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်
+            {t('လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်', 'Enter as Vendor')}
           </Button>
         </div>
       </Card>
@@ -181,7 +183,6 @@ export default function VendorPortalPage() {
           </p>
         </div>
 
-        {switchLanguage}
         <Link href="/impact">
           <Button variant="outline">
             <BarChart3 className="h-4 w-4" />
@@ -520,7 +521,7 @@ export default function VendorPortalPage() {
                   </div>
 
                   <p className="text-2xl font-black text-[#5b34b4]">
-                    {formatMmk(opp.pay_amount_mmk)}
+                    {formatMmk(opp.pay_amount_mmk, language)}
                   </p>
                 </div>
 
@@ -632,9 +633,9 @@ export default function VendorPortalPage() {
                         <details className="rounded-xl border border-[#e7e2ee] bg-white p-4">
                           <summary className="cursor-pointer font-semibold text-[#5433b9]">လုပ်သား၏ ကိုယ်ရေးအချက်အလက်</summary>
                           <div className="mt-4 space-y-4 text-sm">
-                            <div><h3 className="font-semibold">လက်မှုပညာကျွမ်းကျင်မှု</h3><p className="text-[#625b6e]">{mode === 'local-preview' ? 'Demo skills' : 'Administrator approved'} · {app.worker?.skills?.map(craftLabel).join(', ') || 'None yet'}</p></div>
+                            <div><h3 className="font-semibold">လက်မှုပညာကျွမ်းကျင်မှု</h3><p className="text-[#625b6e]">{mode === 'local-preview' ? 'Demo skills' : 'Administrator approved'} · {app.worker?.skills?.map((s) => craftLabel(s)).join(', ') || 'None yet'}</p></div>
                             <div><h3 className="mb-2 font-semibold">လက်မှုပညာလက်မှတ်များ</h3><CertificateList workerId={app.worker_id} live={mode === 'supabase-live'} demoSkills={app.worker?.skills ?? []} /></div>
-                            <div><h3 className="font-semibold">ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ</h3><p>Experience · {app.worker?.experienced ? 'Prior experience' : 'Learning the basics'}</p><p>Availability · {app.worker?.daily_minutes ?? 0} min/day</p><p>Interests · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map(craftLabel).join(', ')}</p></div>
+                            <div><h3 className="font-semibold">ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ</h3><p>Experience · {app.worker?.experienced ? 'Prior experience' : 'Learning the basics'}</p><p>Availability · {app.worker?.daily_minutes ?? 0} min/day</p><p>Interests · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map((s) => craftLabel(s)).join(', ')}</p></div>
                             <div><h3 className="font-semibold">သင်နှင့် ပြီးစီးခဲ့သော အလုပ်များ</h3>
                             {applications.filter(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)).map(a => <p key={a.id} className="text-[#625b6e]">{myOpportunities.find(o => o.id === a.opportunity_id)?.title}</p>)}
                             {!applications.some(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)) && <p className="text-[#625b6e]">No completed jobs with your business.</p>}</div>

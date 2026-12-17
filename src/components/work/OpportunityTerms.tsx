@@ -6,7 +6,7 @@ import type { Opportunity } from '@/types/domain'
 export function OpportunityTerms({
   opportunity: o,
   preview,
-  language = 'en',
+  language = 'my',
 }: {
   opportunity: Opportunity
   preview: boolean

@@ -14,11 +14,19 @@ export const learningStatusLabels: Record<LearningStatus, string> = {
   Completed: 'ပြီးမြောက်ပြီး',
 }
 
+export function getLearningStatusLabel(status: LearningStatus, lang: 'my' | 'en' = 'my'): string {
+  return lang === 'en' ? status : learningStatusLabels[status]
+}
+
 export const difficultyLabels: Record<string, string> = {
   Beginner: 'အခြေခံအဆင့်',
   'Beginner practice': 'အခြေခံ လေ့ကျင့်ခန်း',
   Intermediate: 'အလယ်အလတ်အဆင့်',
   Advanced: 'အဆင့်မြင့်',
+}
+
+export function getDifficultyLabel(difficulty: string, lang: 'my' | 'en' = 'my'): string {
+  return lang === 'en' ? difficulty : (difficultyLabels[difficulty] ?? difficulty)
 }
 
 export const statusColors: Record<LearningStatus,string> = {
@@ -49,7 +57,7 @@ export function filterModules(modules: LearningModule[], filters: typeof default
     if (filters.duration === 'short' && minutes >= 30) return false
     if (filters.duration === 'medium' && (minutes < 30 || minutes > 60)) return false
     if (filters.duration === 'long' && minutes <= 60) return false
-    const searchText = [module.title, craftLabel(module.skill),module.summary,...module.steps,...(tutorial?.skills ?? []),...(tutorial?.materials ?? []),...(tutorial?.outcomes ?? [])].join(' ').toLowerCase()
+    const searchText = [module.title, craftLabel(module.skill, 'my'), craftLabel(module.skill, 'en'), module.summary,...module.steps,...(tutorial?.skills ?? []),...(tutorial?.materials ?? []),...(tutorial?.outcomes ?? [])].join(' ').toLowerCase()
     return terms.every(term => searchText.includes(term))
   })
 }

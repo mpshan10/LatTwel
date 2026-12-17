@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Award } from 'lucide-react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import { craftLabel } from '@/lib/data/craft-catalog'
+import { useLanguage } from '@/lib/i18n/language-context'
 
 type Certificate = { skill: string; earned_at: string | null }
 
@@ -36,16 +37,17 @@ export function useWorkerCertificates(workerId: string, live: boolean, demoSkill
 }
 
 export function CertificateList({ workerId, live, demoSkills }: { workerId: string; live: boolean; demoSkills: string[] }) {
+  const { language, t } = useLanguage()
   const { certificates, error, loading } = useWorkerCertificates(workerId, live, demoSkills)
-  if (loading) return <p className="text-sm text-[#625b6e]">Loading certificates…</p>
-  if (error) return <p role="alert" className="text-sm text-[#625b6e]">Certificates could not be loaded.</p>
-  if (!certificates.length) return <p className="text-sm text-[#625b6e]">No craft certificates earned yet.</p>
+  if (loading) return <p className="text-sm text-[#625b6e]">{t('အောင်လက်မှတ်များ ဖွင့်နေပါသည်…', 'Loading certificates…')}</p>
+  if (error) return <p role="alert" className="text-sm text-[#625b6e]">{t('အောင်လက်မှတ်များ ဖွင့်၍မရပါ။', 'Certificates could not be loaded.')}</p>
+  if (!certificates.length) return <p className="text-sm text-[#625b6e]">{t('လက်မှုအောင်လက်မှတ် မရရှိသေးပါ။', 'No craft certificates earned yet.')}</p>
   return <div className="divide-y divide-[#eeeaf2]">
     {certificates.map(cert => <div key={cert.skill} className="flex items-center gap-3 py-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f2ecfc] text-[#5b34b4]"><Award size={18} /></span>
       <div>
-      <p className="text-sm font-medium text-[#201b28]">{craftLabel(cert.skill)} · Craft completion</p>
-      <p className="text-xs text-[#625b6e]">{live ? 'Admin approved' : 'Demo certificate'}{cert.earned_at ? ' · ' + new Date(cert.earned_at).toLocaleDateString() : ''}</p>
+      <p className="text-sm font-medium text-[#201b28]">{craftLabel(cert.skill, language)} · {t('လက်မှုပညာ ပြီးမြောက်မှု', 'Craft completion')}</p>
+      <p className="text-xs text-[#625b6e]">{live ? t('စီမံခန့်ခွဲသူ အတည်ပြုပြီး', 'Admin approved') : t('အစမ်း အောင်လက်မှတ်', 'Demo certificate')}{cert.earned_at ? ' · ' + new Date(cert.earned_at).toLocaleDateString() : ''}</p>
       </div>
     </div>)}
   </div>
