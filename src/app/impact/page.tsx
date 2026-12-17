@@ -11,11 +11,13 @@ import {
 } from 'recharts'
 import { BarChart3, CheckCircle2, Store, Users, Wallet } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { formatMmk } from '@/lib/utils'
 
 export default function ImpactPage() {
+  const { language, t } = useLanguage()
   const { impact, mode } = useHer()
 
   return (
@@ -24,20 +26,22 @@ export default function ImpactPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge>
             <BarChart3 className="h-3.5 w-3.5" />
-            HER အကျိုးသက်ရောက်မှု အစီရင်ခံစာ
+            {t('LatTwel အကျိုးသက်ရောက်မှု အစီရင်ခံစာ', 'LatTwel Impact Report')}
           </Badge>
           <Badge variant={mode === 'supabase-live' ? 'success' : 'neutral'}>
             {mode === 'supabase-live'
-              ? 'နမူနာဒေတာ · တိုက်ရိုက်ဒေတာဘေ့စ်'
-              : 'နမူနာဒေတာ · အစမ်းကြည့်ရှုမှု'}
+              ? t('တိုက်ရိုက်ဒေတာ · တိုက်ရိုက်ဒေတာဘေ့စ်', 'Live data · Live Database')
+              : t('နမူနာဒေတာ · အစမ်းကြည့်ရှုမှု', 'Sample data · Local Preview')}
           </Badge>
         </div>
         <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
-          ပွင့်လင်းမြင်သာသော လူမှုအကျိုးသက်ရောက်မှု
+          {t('ပွင့်လင်းမြင်သာသော လူမှုအကျိုးသက်ရောက်မှု', 'Transparent Social Impact')}
         </h1>
         <p className="text-sm md:text-base leading-[1.85] text-[#625b6e] max-w-2xl">
-          အောက်ပါ ကိန်းဂဏန်းများအားလုံးကို တိုက်ရိုက်မှတ်တမ်းများမှ တွက်ချက်ထားခြင်းဖြစ်ပါသည်။
-          လုပ်ငန်းရှင်စာမျက်နှာတွင် အလုပ်လက်ရာတစ်ခု အတည်ပြုလိုက်သည်နှင့် ဤကိန်းဂဏန်းများ ချက်ချင်းပြောင်းလဲပါသည်။
+          {t(
+            'အောက်ပါ ကိန်းဂဏန်းများအားလုံးကို တိုက်ရိုက်မှတ်တမ်းများမှ တွက်ချက်ထားခြင်းဖြစ်ပါသည်။ လုပ်ငန်းရှင်စာမျက်နှာတွင် အလုပ်လက်ရာတစ်ခု အတည်ပြုလိုက်သည်နှင့် ဤကိန်းဂဏန်းများ ချက်ချင်းပြောင်းလဲပါသည်။',
+            'All metrics below are computed from live platform records. Whenever a Vendor approves a Work Submission, these outcomes update immediately.'
+          )}
         </p>
       </div>
 
@@ -46,7 +50,7 @@ export default function ImpactPage() {
         <Card className="p-6 space-y-3">
           <div className="flex items-center justify-between gap-2 text-[#625b6e]">
             <span className="text-xs font-semibold leading-relaxed">
-              အလုပ်အသင့်ဖြစ် လုပ်သားများ
+              {t('အလုပ်အသင့်ဖြစ် လုပ်သားများ', 'Work-Ready Workers')}
             </span>
             <Users className="h-4 w-4 shrink-0 text-[#5b34b4]" />
           </div>
@@ -58,7 +62,7 @@ export default function ImpactPage() {
         <Card className="p-6 space-y-3">
           <div className="flex items-center justify-between gap-2 text-[#625b6e]">
             <span className="text-xs font-semibold leading-relaxed">
-              ပြီးမြောက်ပြီး အလုပ်အခွင့်အလမ်းများ
+              {t('ပြီးမြောက်ပြီး အလုပ်အခွင့်အလမ်းများ', 'Completed Opportunities')}
             </span>
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5b34b4]" />
           </div>
@@ -70,19 +74,19 @@ export default function ImpactPage() {
         <Card className="p-6 space-y-3">
           <div className="flex items-center justify-between gap-2 text-[#625b6e]">
             <span className="text-xs font-semibold leading-relaxed">
-              ပေးချေပြီး စုစုပေါင်းလုပ်ခ
+              {t('ပေးချေပြီး စုစုပေါင်းလုပ်ခ', 'Total Compensation Paid')}
             </span>
             <Wallet className="h-4 w-4 shrink-0 text-[#5b34b4]" />
           </div>
           <p className="text-2xl xl:text-3xl font-black tracking-normal text-[#5b34b4]">
-            {formatMmk(impact.total_compensation_mmk)}
+            {formatMmk(impact.total_compensation_mmk, language)}
           </p>
         </Card>
 
         <Card className="p-6 space-y-3">
           <div className="flex items-center justify-between gap-2 text-[#625b6e]">
             <span className="text-xs font-semibold leading-relaxed">
-              ပါဝင်နေသော လုပ်ငန်းရှင်များ
+              {t('ပါဝင်နေသော လုပ်ငန်းရှင်များ', 'Active Vendors')}
             </span>
             <Store className="h-4 w-4 shrink-0 text-[#5b34b4]" />
           </div>
@@ -96,9 +100,9 @@ export default function ImpactPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="space-y-5">
           <div>
-            <CardTitle>လုပ်ခပေးချေမှု မှတ်တမ်း (MMK)</CardTitle>
+            <CardTitle>{t('လုပ်ခပေးချေမှု မှတ်တမ်း (MMK)', 'Payout History (MMK)')}</CardTitle>
             <CardDescription className="mt-2.5">
-              ပြီးမြောက်သည့် လအလိုက် ငွေပေးချေပြီးသော လျှောက်လွှာများ။
+              {t('ပြီးမြောက်သည့် လအလိုက် ငွေပေးချေပြီးသော လျှောက်လွှာများ။', 'Paid Applications by completion month.')}
             </CardDescription>
           </div>
           <div className="h-64 w-full">
@@ -109,7 +113,7 @@ export default function ImpactPage() {
                   <XAxis dataKey="month" fontSize={12} stroke="#625b6e" />
                   <YAxis fontSize={12} stroke="#625b6e" />
                   <Tooltip
-                    formatter={(value) => [formatMmk(Number(value)), 'ပေးချေပြီးငွေ']}
+                    formatter={(value) => [formatMmk(Number(value), language), t('ပေးချေပြီးငွေ', 'Paid')]}
                   />
                   <Bar
                     dataKey="compensation_mmk"
@@ -120,7 +124,7 @@ export default function ImpactPage() {
               </ResponsiveContainer>
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-[#625b6e]">
-                အတည်ပြုပြီး ငွေပေးချေမှုများ ဤနေရာတွင် ပေါ်လာပါမည်။
+                {t('အတည်ပြုပြီး ငွေပေးချေမှုများ ဤနေရာတွင် ပေါ်လာပါမည်။', 'Approved payouts will appear here.')}
               </div>
             )}
           </div>
@@ -128,9 +132,9 @@ export default function ImpactPage() {
 
         <Card className="space-y-5">
           <div>
-            <CardTitle>အလုပ်အသင့်ဖြစ် ကျွမ်းကျင်မှုများ</CardTitle>
+            <CardTitle>{t('အလုပ်အသင့်ဖြစ် ကျွမ်းကျင်မှုများ', 'Work-Ready Skills')}</CardTitle>
             <CardDescription className="mt-2.5">
-              ကျွမ်းကျင်မှု အမျိုးအစားအလိုက် အလုပ်လက်ခံရန် အသင့်ဖြစ်နေသော လုပ်သားအရေအတွက်။
+              {t('ကျွမ်းကျင်မှု အမျိုးအစားအလိုက် အလုပ်လက်ခံရန် အသင့်ဖြစ်နေသော လုပ်သားအရေအတွက်။', 'Number of Work-Ready Workers by skill category.')}
             </CardDescription>
           </div>
           <div className="h-64 w-full">
@@ -142,7 +146,7 @@ export default function ImpactPage() {
                 <Tooltip />
                 <Bar
                   dataKey="ready_count"
-                  name="အလုပ်အသင့်ဖြစ် လုပ်သား"
+                  name={t('အလုပ်အသင့်ဖြစ် လုပ်သား', 'Work-Ready Workers')}
                   fill="#141218"
                   radius={[10, 10, 0, 0]}
                 />
@@ -155,25 +159,25 @@ export default function ImpactPage() {
       {/* Vendor Social-Impact Report */}
       <Card className="space-y-5">
         <div>
-          <CardTitle>လုပ်ငန်းရှင်အလိုက် လူမှုအကျိုးသက်ရောက်မှု အစီရင်ခံစာ</CardTitle>
+          <CardTitle>{t('လုပ်ငန်းရှင်အလိုက် လူမှုအကျိုးသက်ရောက်မှု အစီရင်ခံစာ', 'Vendor Social-Impact Breakdown')}</CardTitle>
           <CardDescription className="mt-2.5">
-            ပါဝင်သော လုပ်ငန်းရှင်တစ်ဦးချင်းစီမှ ပံ့ပိုးပေးခဲ့သော လုပ်သားအရေအတွက်နှင့် ပြီးမြောက်ပြီး အလုပ်အခွင့်အလမ်းများ အကျဉ်းချုပ်။
+            {t('ပါဝင်သော လုပ်ငန်းရှင်တစ်ဦးချင်းစီမှ ပံ့ပိုးပေးခဲ့သော လုပ်သားအရေအတွက်နှင့် ပြီးမြောက်ပြီး အလုပ်အခွင့်အလမ်းများ အကျဉ်းချုပ်။', 'Summary of Workers supported and completed Opportunities per participating Vendor.')}
           </CardDescription>
         </div>
 
         {impact.vendor_breakdown.length === 0 ? (
           <p className="text-sm leading-relaxed text-[#625b6e]">
-            ပြီးမြောက်ပြီး လုပ်ငန်းရှင် ငွေပေးချေမှု မှတ်တမ်း မရှိသေးပါ။
+            {t('ပြီးမြောက်ပြီး လုပ်ငန်းရှင် ငွေပေးချေမှု မှတ်တမ်း မရှိသေးပါ။', 'No completed Vendor payout records yet.')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#e7e2ee] text-xs font-bold leading-relaxed text-[#625b6e]">
-                  <th className="py-3.5 pr-4">လုပ်ငန်းရှင်</th>
-                  <th className="py-3.5 px-4">ပံ့ပိုးခဲ့သော လုပ်သား</th>
-                  <th className="py-3.5 px-4">ပြီးမြောက်ပြီး အလုပ်</th>
-                  <th className="py-3.5 pl-4 text-right">စုစုပေါင်း ပေးချေငွေ (MMK)</th>
+                  <th className="py-3.5 pr-4">{t('လုပ်ငန်းရှင်', 'Vendor')}</th>
+                  <th className="py-3.5 px-4">{t('ပံ့ပိုးခဲ့သော လုပ်သား', 'Workers Supported')}</th>
+                  <th className="py-3.5 px-4">{t('ပြီးမြောက်ပြီး အလုပ်', 'Completed Opportunities')}</th>
+                  <th className="py-3.5 pl-4 text-right">{t('စုစုပေါင်း ပေးချေငွေ (MMK)', 'Total Paid (MMK)')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e7e2ee]">
@@ -189,7 +193,7 @@ export default function ImpactPage() {
                       {row.completed_opportunities}
                     </td>
                     <td className="py-4 pl-4 text-right font-black text-[#5b34b4]">
-                      {formatMmk(row.total_paid_mmk)}
+                      {formatMmk(row.total_paid_mmk, language)}
                     </td>
                   </tr>
                 ))}

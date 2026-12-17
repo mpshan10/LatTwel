@@ -5,10 +5,17 @@ import {
   getGeminiModelCandidates,
   normalizeAudioMime,
   validateAudioMagicBytes,
+  validateImageMagicBytes,
 } from '@/lib/ai/gemini'
 import { runDeterministicAssistant } from '@/lib/ai/fallback-orchestrator'
 import { getAllGuidanceIds, getGuidanceById, retrieveVerifiedGuidance } from '@/lib/ai/retriever'
 import { detectSafetyAlerts } from '@/lib/ai/safety'
+import {
+  getMyanmarNow,
+  isAlarmRequest,
+  parseClockTime,
+  parseRelativeSeconds,
+} from '@/lib/ai/time-parser'
 import {
   AssistantAppliedMutationSchema,
   AssistantConfirmActionSchema,
@@ -88,8 +95,10 @@ async function callGeminiAssistant(params: {
   payload: z.infer<typeof ContextPayloadSchema>
   audioBase64?: string
   audioMime?: string
+  imageBase64?: string
+  imageMime?: string
 }): Promise<AssistantTurnResponse | null> {
-  const { payload, audioBase64, audioMime } = params
+  const { payload, audioBase64, audioMime, imageBase64, imageMime } = params
   const ragPreview = retrieveVerifiedGuidance(payload.text, 4)
 
   const systemPrompt = [
@@ -98,16 +107,21 @@ async function callGeminiAssistant(params: {
     'CONVERSATION & LANGUAGE RULES:',
     '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
     '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken Burmese into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
+    '- CRAFT PHOTO COACH (when an image is attached): Warmly inspect the Worker handmade craft photo (stitch neatness, flat edges, yarn ends woven in, visual quality, approximate count if multiple pieces). Praise her effort first in natural spoken Burmese, give 1-2 gentle polish tips, and clearly tell her whether it looks ready to submit as a Practice Sample or Work Submission.',
+    '- MMK BUDGET MEAL PLANNER (when MMK budget, family size, or ingredients on hand are mentioned): Suggest practical Myanmar home-cooked meals within that MMK budget using ingredients on hand, estimate total market cost in MMK, and add both a "meal" item and itemized "grocery" item into appliedMutations.add_household_items.',
+    '- RECURRING DAILY ROUTINES: If the Worker says a task repeats every day (e.g. "daily", "every day", "every morning", "နေ့စဉ်", "နေ့တိုင်း"), include "[daily]" inside the item notes field so it automatically repeats every day.',
     'STRICT SAFETY & TRUST RULES:',
     '1. Never invent legal citations. Only cite IDs from VERIFIED_GUIDANCE_DOCS. If a legal/tax/visa question is outside those docs, say so honestly and note it is not formal legal advice.',
     '2. Never auto-apply to an Opportunity. Only emit "confirm_apply_opportunity" in confirmActions if worker.is_work_ready is true AND worker.daily_minutes >= opportunity.daily_minutes_needed.',
     '3. Keep appliedMutations strictly to these exact shapes:',
-    '   - {"type":"add_household_items","items":[{"title":"...","category":"chore"|"meal"|"grocery"|"family","time_window":"...","estimated_minutes":20,"notes":""}]}',
+    '   - {"type":"add_household_items","items":[{"title":"...","category":"chore"|"meal"|"grocery"|"family","time_window":"05:00","estimated_minutes":20,"notes":""}]} (IMPORTANT: When the Worker asks for an alarm or reminder at a clock time like "5am", "2:40 PM", or "မနက် ၅ နာရီ", ALWAYS put the exact 24-hour HH:MM time like "05:00" or "14:40" in time_window so the automatic spoken alarm fires on time!)',
     '   - {"type":"toggle_household_item","itemId":"...","done":true}',
     '   - {"type":"remove_household_item","itemId":"..."}',
     '   - {"type":"update_daily_plan","summary":"...","sessions":[{"day":1,"timeWindow":"...","moduleId":"..."|null,"title":"...","durationMinutes":30,"focus":"..."}]}',
     '   - {"type":"update_preferences","daily_minutes":30,"busy_hours":"...","location":"...","work_mode":"remote"|"pickup"|"hybrid"}',
+    '    (NOTE: Always emit exact 24-hour HH:MM in time_window when an alarm or reminder is requested, using CURRENT_MYANMAR_TIME to resolve relative times like "in 1 minute".)',
     '',
+    `CURRENT_MYANMAR_TIME: ${getMyanmarNow().dateKey} ${getMyanmarNow().hhmmss} (Asia/Yangon)`,
     'WORKER_PROFILE:',
     JSON.stringify({
       id: payload.worker.id,
@@ -174,6 +188,14 @@ async function callGeminiAssistant(params: {
   ].join('\n')
 
   const parts: Array<Record<string, unknown>> = [{ text: systemPrompt }]
+  if (imageBase64 && imageMime) {
+    parts.push({
+      inlineData: {
+        mimeType: imageMime,
+        data: imageBase64,
+      },
+    })
+  }
   if (audioBase64 && audioMime) {
     parts.push({
       inlineData: {
@@ -185,6 +207,12 @@ async function callGeminiAssistant(params: {
       text: payload.text.trim()
         ? `Spoken audio plus note: ${payload.text}`
         : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the same language.',
+    })
+  } else if (imageBase64 && imageMime) {
+    parts.push({
+      text: payload.text.trim()
+        ? `Worker attached a craft photo and asks: ${payload.text}`
+        : 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in natural spoken Burmese.',
     })
   } else {
     parts.push({ text: `Worker message: ${payload.text}` })
@@ -230,6 +258,59 @@ async function callGeminiAssistant(params: {
     const effectiveText = [payload.text, parsedCore.data.transcript ?? '']
       .join(' ')
       .trim()
+
+    // Deterministic alarm safety net:
+    // 1) Relative seconds ("after 5 sec") always emit time_window: "in Xs" so client starts exact countdown.
+    // 2) Clock/minute alarms guarantee an add_household_items mutation with HH:MM.
+    const relSecs = isAlarmRequest(effectiveText)
+      ? parseRelativeSeconds(effectiveText)
+      : null
+    const parsedAlarmTime = isAlarmRequest(effectiveText)
+      ? parseClockTime(effectiveText)
+      : null
+
+    if (relSecs !== null) {
+      const hasRelAdd = validMutations.some(
+        (m) =>
+          m.type === 'add_household_items' &&
+          m.items.some((it) => parseRelativeSeconds(it.time_window) !== null)
+      )
+      if (!hasRelAdd) {
+        validMutations.push({
+          type: 'add_household_items',
+          items: [
+            {
+              title: effectiveText.slice(0, 120),
+              category: 'chore',
+              time_window: `in ${relSecs}s`,
+              estimated_minutes: 10,
+              notes: '',
+            },
+          ],
+        })
+      }
+    } else if (parsedAlarmTime) {
+      const hasTimedAdd = validMutations.some(
+        (m) =>
+          m.type === 'add_household_items' &&
+          m.items.some((it) => parseClockTime(it.time_window) !== null)
+      )
+      if (!hasTimedAdd) {
+        const isDaily = /daily|every\s*day|နေ့စဉ်|နေ့တိုင်း/i.test(effectiveText)
+        validMutations.push({
+          type: 'add_household_items',
+          items: [
+            {
+              title: effectiveText.slice(0, 120),
+              category: 'chore',
+              time_window: parsedAlarmTime.label,
+              estimated_minutes: 15,
+              notes: isDaily ? '[daily]' : '',
+            },
+          ],
+        })
+      }
+    }
 
     // Deterministic safety & RAG grounding ALWAYS run outside the LLM
     const safetyAlerts = detectSafetyAlerts(effectiveText)
@@ -322,11 +403,13 @@ export async function POST(request: Request) {
     let rawPayload: unknown
     let audioBase64: string | undefined
     let audioMime: string | undefined
+    let imageBase64: string | undefined
+    let imageMime: string | undefined
 
     if (contentType.includes('multipart/form-data')) {
       const declaredLen = Number(request.headers.get('content-length') || '0')
       if (declaredLen > MAX_MULTIPART_BYTES) {
-        return Response.json({ error: 'Audio upload exceeds 5 MB limit.' }, { status: 413 })
+        return Response.json({ error: 'Upload exceeds 5 MB limit.' }, { status: 413 })
       }
       const stream = request.body?.getReader()
       if (!stream) {
@@ -340,7 +423,7 @@ export async function POST(request: Request) {
         total += value.byteLength
         if (total > MAX_MULTIPART_BYTES) {
           await stream.cancel()
-          return Response.json({ error: 'Audio upload exceeds 5 MB limit.' }, { status: 413 })
+          return Response.json({ error: 'Upload exceeds 5 MB limit.' }, { status: 413 })
         }
         chunks.push(new Uint8Array(value))
       }
@@ -367,6 +450,22 @@ export async function POST(request: Request) {
         audioBase64 = Buffer.from(bytes).toString('base64')
         audioMime = normalizeAudioMime(audioFile.type)
       }
+
+      const imageFile = form.get('image')
+      if (imageFile instanceof File) {
+        if (imageFile.size > MAX_AUDIO_BYTES) {
+          return Response.json({ error: 'Photo exceeds 5 MB limit.' }, { status: 413 })
+        }
+        const bytes = new Uint8Array(await imageFile.arrayBuffer())
+        if (!validateImageMagicBytes(bytes, imageFile.type)) {
+          return Response.json(
+            { error: 'Please upload a valid JPG, PNG, or WebP craft photo.' },
+            { status: 400 }
+          )
+        }
+        imageBase64 = Buffer.from(bytes).toString('base64')
+        imageMime = normalizeAudioMime(imageFile.type)
+      }
     } else {
       rawPayload = await request.json()
     }
@@ -383,6 +482,8 @@ export async function POST(request: Request) {
       payload: parsed.data,
       audioBase64,
       audioMime,
+      imageBase64,
+      imageMime,
     })
 
     if (geminiResult) {
@@ -391,9 +492,11 @@ export async function POST(request: Request) {
 
     const fallbackText =
       parsed.data.text.trim() ||
-      (audioBase64
-        ? 'အသံဖိုင်ကို အစမ်းစနစ်တွင် စာသားပြောင်းရန် Gemini API Key လိုအပ်ပါသည်။'
-        : '')
+      (imageBase64
+        ? 'လက်မှုလက်ရာ ဓာတ်ပုံ စစ်ဆေးရန်'
+        : audioBase64
+          ? 'အသံဖိုင်ကို အစမ်းစနစ်တွင် စာသားပြောင်းရန် Gemini API Key လိုအပ်ပါသည်။'
+          : '')
 
     const fallbackResult = runDeterministicAssistant({
       text: fallbackText,

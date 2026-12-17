@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { checkPhoto } from '@/lib/data/work-photos'
+import { useLanguage } from '@/lib/i18n/language-context'
 import type { Application } from '@/types/domain'
 
 export function PhotoPreview({ file }: { file: File }) {
@@ -48,32 +49,33 @@ export function WorkSubmission({
   approve?: () => void
   busy?: boolean
 }) {
+  const { t } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [loaded, setLoaded] = useState('')
   const [failed, setFailed] = useState('')
   const image = app.submission_image_url
   const title = app.opportunity?.title
-  const name = app.worker?.name || 'Worker'
+  const name = app.worker?.name || t('လုပ်သား', 'Worker')
   const date =
     app.submitted_at || (app.status === 'submitted' ? app.updated_at : null)
   const demo = image?.startsWith('/demo/submissions/')
-  if (app.status === 'assigned') return <p>Awaiting worker submission.</p>
+  if (app.status === 'assigned') return <p>{t('လုပ်သား တင်ပြချက်ကို စောင့်ဆိုင်းနေပါသည်။', 'Awaiting worker submission.')}</p>
   return (
     <section className="space-y-3 rounded-2xl border border-border bg-white p-4 text-sm [overflow-wrap:anywhere]">
-      <h3 className="font-bold">Work Submission</h3>
+      <h3 className="font-bold">{t('ပြီးစီးကြောင်း တင်ပြချက်', 'Work Submission')}</h3>
       <p>
-        {title} · {app.opportunity?.quantity} pieces · {name}
+        {title} · {app.opportunity?.quantity} {t('ခု', 'pieces')} · {name}
       </p>
       {date && (
         <p className="text-xs text-muted-foreground">
-          Submitted{' '}
+          {t('တင်ပြသည့်အချိန်', 'Submitted')}{' '}
           <time dateTime={date}>{new Date(date).toLocaleString()}</time>
         </p>
       )}
       {demo && (
         <p className="text-xs font-semibold text-accent">
-          Demo submission · AI-generated product image
+          {t('အစမ်းတင်ပြချက် · နမူနာထုတ်ကုန်ပုံ', 'Demo submission · Sample product image')}
         </p>
       )}
       {image && failed !== image ? (
@@ -90,7 +92,7 @@ export function WorkSubmission({
               onLoad={() => setLoaded(image)}
               onError={() => setFailed(image)}
             />
-            View Finished Product
+            {t('ပြီးစီးသွားသော ထုတ်ကုန်ကြည့်ရန်', 'View Finished Product')}
           </button>
           <dialog
             ref={dialog}
@@ -100,7 +102,7 @@ export function WorkSubmission({
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 id={heading} className="font-bold">
                 {title} · {name}
-                {demo ? ' · Demo' : ''}
+                {demo ? t(' · အစမ်း', ' · Demo') : ''}
               </h3>
               <Button
                 type="button"
@@ -108,7 +110,7 @@ export function WorkSubmission({
                 size="sm"
                 onClick={() => dialog.current?.close()}
               >
-                Close
+                {t('ပိတ်ရန်', 'Close')}
               </Button>
             </div>
             <img
@@ -121,8 +123,8 @@ export function WorkSubmission({
       ) : (
         <p className="text-muted-foreground">
           {image
-            ? 'Photo unavailable. Refresh to try again.'
-            : 'No finished product photo available.'}
+            ? t('ဓာတ်ပုံ ဖွင့်၍မရပါ။ ပြန်လည်ကြိုးစားရန် စာမျက်နှာကို Refresh လုပ်ပါ။', 'Photo unavailable. Refresh to try again.')
+            : t('ပြီးစီးသွားသော ထုတ်ကုန်ဓာတ်ပုံ မရှိသေးပါ။', 'No finished product photo available.')}
         </p>
       )}
       {app.submission_notes && (
@@ -135,7 +137,7 @@ export function WorkSubmission({
         failed !== image &&
         app.submission_notes?.trim() && (
           <Button variant="accent" size="sm" disabled={busy} onClick={approve}>
-            Approve Work &amp; Mark Paid
+            {t('လက်ရာအတည်ပြုပြီး ငွေပေးချေပြီးဟု မှတ်သားမည်', 'Approve Work & Mark Paid')}
           </Button>
         )}
     </section>

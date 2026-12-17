@@ -23,7 +23,7 @@ import { itemRate, rankOpenOpportunities } from './summary'
 
 export default function OpportunitiesPage() {
   const [category, setCategory] = useState('')
-  const { language, t, switchLanguage } = useOpportunityLanguage()
+  const { language, t } = useOpportunityLanguage()
   const {
     mode,
     currentUser,
@@ -37,10 +37,13 @@ export default function OpportunitiesPage() {
   if (!currentUser || currentUser.role !== 'worker') {
     return (
       <Card className="max-w-xl mx-auto text-center space-y-5 animate-fade-up">
-        <Badge>LatTwel အလုပ်အခွင့်အလမ်းများ</Badge>
-        <CardTitle>ကိုက်ညီသော အလုပ်များကြည့်ရှုရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ</CardTitle>
+        <Badge>{t('LatTwel အလုပ်အခွင့်အလမ်းများ', 'LatTwel Opportunities')}</Badge>
+        <CardTitle>{t('ကိုက်ညီသော အလုပ်များကြည့်ရှုရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ', 'Switch to a Worker account to browse Opportunities')}</CardTitle>
         <CardDescription>
-          အလုပ်အခွင့်အလမ်းများကို သင့်အလုပ်အသင့်ဖြစ်မှုနှင့် နေ့စဉ်အားလပ်ချိန်ပေါ် မူတည်၍ ကိုက်ညီမှုစစ်ဆေးပေးပါသည်။
+          {t(
+            'အလုပ်အခွင့်အလမ်းများကို သင့်အလုပ်အသင့်ဖြစ်မှုနှင့် နေ့စဉ်အားလပ်ချိန်ပေါ် မူတည်၍ ကိုက်ညီမှုစစ်ဆေးပေးပါသည်။',
+            'Opportunities are matched based on your Work-Ready status and daily available minutes.'
+          )}
         </CardDescription>
         <div className="pt-2">
           <Button
@@ -48,7 +51,7 @@ export default function OpportunitiesPage() {
             disabled={busy}
             onClick={() => switchDemoRole('worker')}
           >
-            လုပ်သားအဖြစ် ဝင်ရောက်ရန်
+            {t('လုပ်သားအဖြစ် ဝင်ရောက်ရန်', 'Enter as Worker')}
           </Button>
         </div>
       </Card>
@@ -71,7 +74,7 @@ export default function OpportunitiesPage() {
   )
 
   const lockedCount = openOpportunities.filter(
-    ({ opp }) => !evaluateOpportunityMatch(currentUser, opp).eligible
+    ({ opp }) => !evaluateOpportunityMatch(currentUser, opp, language).eligible
   ).length
 
   return (
@@ -106,7 +109,6 @@ export default function OpportunitiesPage() {
           </p>
         </div>
 
-        {switchLanguage}
         <Link href="/assignments">
           <Button variant="outline">
             {t('ကျွန်မ၏ အလုပ်များကြည့်ရန်', 'View My Work')}
@@ -131,8 +133,10 @@ export default function OpportunitiesPage() {
               openAssistant({
                 page: 'opportunities',
                 focusTopic: 'matching',
-                presetPrompt:
+                presetPrompt: t(
                   'ကျွန်မနဲ့ ကိုက်ညီတဲ့ အလုပ်တွေနဲ့ လော့ခ်ဖွင့်ဖို့ လိုအပ်တဲ့ သင်ခန်းစာတွေကို စစ်ဆေးပေးပါ။',
+                  'Check which Opportunities match me and what Learning Modules I need to unlock them.'
+                ),
               })
             }
           >

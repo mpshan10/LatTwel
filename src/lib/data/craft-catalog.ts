@@ -13,11 +13,13 @@ const MYANMAR_CRAFT_LABELS: Record<string, string> = {
 export const craftCategories = catalog.map(({ key, label }) => ({
   key,
   label: MYANMAR_CRAFT_LABELS[key] ?? label,
+  labelEn: label,
 }))
-export const craftLabel = (key: string) =>
-  MYANMAR_CRAFT_LABELS[key] ??
-  craftCategories.find(category => category.key === key)?.label ??
-  key
+export const craftLabel = (key: string, lang: 'my' | 'en' = 'my') => {
+  const entry = craftCategories.find((category) => category.key === key)
+  if (lang === 'en') return entry?.labelEn ?? key
+  return MYANMAR_CRAFT_LABELS[key] ?? entry?.label ?? key
+}
 export const craftModules: LearningModule[] = catalog.flatMap(category => category.modules.map((module, index) => ({
   id: module.id,
   skill: category.key,

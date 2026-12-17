@@ -17,6 +17,7 @@ import { buildReadinessBridge, evaluateOpportunityFit } from '../domain/matching
 import { buildFallbackDailyPlan } from '../domain/schedule.ts'
 import { getGuidanceById, retrieveVerifiedGuidance } from './retriever.ts'
 import { detectSafetyAlerts } from './safety.ts'
+import { isAlarmRequest, parseClockTime, parseRelativeSeconds } from './time-parser.ts'
 
 export interface OrchestratorInput {
   text: string
@@ -106,29 +107,43 @@ export function runDeterministicAssistant(
     /\b(dinner|lunch|meal|cook|food|grocery|groceries|shopping|market)\b|ညစာ|နေ့လယ်စာ|ချက်|ဟင်း|ဈေးဝယ်/i.test(
       lower
     )
+  const wantsAlarm = isAlarmRequest(query)
+  const relAlarmSecs = wantsAlarm ? parseRelativeSeconds(query) : null
+  const parsedAlarm = wantsAlarm && relAlarmSecs === null ? parseClockTime(query) : null
   const wantsHousehold =
     wantsMealOrGrocery ||
+    wantsAlarm ||
     /\b(chore|clean|laundry|household|task|routine|family|kid|child)\b|အိမ်မှု|သန့်ရှင်း|ကလေး|မိသားစု/i.test(
       lower
     )
 
   if (wantsMealOrGrocery) {
+    const normalizedQuery = query.replace(/[၀-၉]/g, (c) =>
+      String('၀၁၂၃၄၅၆၇၈၉'.indexOf(c))
+    )
+    const budgetMatch = normalizedQuery.match(/(\d{3,6})\s*(mmk|ks|ကျပ်)/i)
+    const budgetLabel = budgetMatch
+      ? `${Number(budgetMatch[1]).toLocaleString()} MMK`
+      : '၅,၀၀၀ MMK'
+    const isDaily = /daily|every\s*day|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
     const itemsToAdd = [
       {
         title: isEnglishOnly
-          ? 'Quick family dinner: Egg & tomato stir-fry + soup'
-          : 'လွယ်ကူမြန်ဆန် ညစာ — ကြက်ဥခရမ်းချဉ်သီးချက်နှင့် ဟင်းရည်',
+          ? `Budget family meal (${budgetLabel}): Egg & tomato stir-fry + greens soup`
+          : `မိသားစုညစာ (${budgetLabel} ဘတ်ဂျက်) — ကြက်ဥခရမ်းချဉ်သီးချက်နှင့် ဟင်းရွက်ဟင်းရည်`,
         category: 'meal' as const,
-        time_window: 'ညနေ ၅:၃၀–၆:၁၅',
+        time_window: '17:30',
         estimated_minutes: 30,
-        notes: 'LatTwel Intelligence မှ အကြံပြုထားသည်',
+        notes: isDaily
+          ? '[daily] LatTwel Intelligence မှ အကြံပြုထားသည်'
+          : 'LatTwel Intelligence မှ အကြံပြုထားသည်',
       },
       {
         title: isEnglishOnly
-          ? 'Quick grocery list: Eggs, tomatoes, garlic, greens'
-          : 'ဈေးဝယ်စာရင်း — ကြက်ဥ၊ ခရမ်းချဉ်သီး၊ ကြက်သွန်ဖြူ၊ အစိမ်းရွက်',
+          ? `Market list (${budgetLabel}): Eggs, tomatoes, cabbage, garlic`
+          : `ဈေးဝယ်စာရင်း (${budgetLabel} အတွင်း) — ကြက်ဥ၊ ခရမ်းချဉ်သီး၊ ဂေါ်ဖီထုပ်၊ ကြက်သွန်ဖြူ`,
         category: 'grocery' as const,
-        time_window: 'ညနေ ၄:၃၀–၅:၀၀',
+        time_window: '16:30',
         estimated_minutes: 20,
         notes: '',
       },
@@ -139,26 +154,39 @@ export function runDeterministicAssistant(
     })
     replyParts.push(
       isEnglishOnly
-        ? 'I added a quick 30-minute dinner idea and matching grocery list to your Household Routine.'
-        : 'လွယ်ကူမြန်ဆန်သော ညစာအစီအစဉ်နှင့် ဈေးဝယ်စာရင်းကို သင့်အိမ်မှုလုပ်ငန်းစဉ်ထဲသို့ ထည့်သွင်းပေးပြီးပါပြီ။'
+        ? `I planned a quick 30-minute meal within ${budgetLabel} and added the itemized market list to your Household Routine.`
+        : `${budgetLabel} ဘတ်ဂျက်အတွင်း လွယ်ကူမြန်ဆန်သော ညစာအစီအစဉ်နှင့် ဈေးဝယ်စာရင်းကို သင့်အိမ်မှုလုပ်ငန်းစဉ်ထဲသို့ ထည့်သွင်းပေးပြီးပါပြီ။`
     )
   } else if (wantsHousehold && !isEmergencyOrBusy) {
+    const isDaily = /daily|every\s*day|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
+    const timeWin =
+      relAlarmSecs !== null
+        ? `in ${relAlarmSecs}s`
+        : parsedAlarm?.label ?? '09:30'
     appliedMutations.push({
       type: 'add_household_items',
       items: [
         {
           title: query.slice(0, 120),
           category: 'chore',
-          time_window: 'မနက် ၉:၃၀–၁၀:၀၀',
+          time_window: timeWin,
           estimated_minutes: 25,
-          notes: '',
+          notes: isDaily ? '[daily]' : '',
         },
       ],
     })
     replyParts.push(
-      isEnglishOnly
-        ? 'Added that task to your Household Routine and kept your learning slots clear.'
-        : 'ထိုအိမ်မှုတာဝန်ကို သင့်အိမ်မှုလုပ်ငန်းစဉ်ထဲသို့ မှတ်သားပေးပြီးပါပြီ။'
+      relAlarmSecs !== null
+        ? isEnglishOnly
+          ? `Alarm set for ${relAlarmSecs} seconds from now. I will speak aloud automatically!`
+          : `${relAlarmSecs} စက္ကန့်ကြာလျှင် အလိုအလျောက် အသံဖြင့် သတိပေးပါမည်။`
+        : parsedAlarm
+          ? isEnglishOnly
+            ? `Alarm set for ${parsedAlarm.label}. I will speak aloud and remind you automatically at ${parsedAlarm.label}.`
+            : `${parsedAlarm.label} အတွက် အသံနှိုးစက် မှတ်သားပြီးပါပြီ။ အချိန်ရောက်လျှင် အလိုအလျောက် အသံဖြင့် သတိပေးပါမည်။`
+          : isEnglishOnly
+            ? `Added that ${isDaily ? 'daily recurring ' : ''}task to your Household Routine and kept your learning slots clear.`
+            : `ထို${isDaily ? 'နေ့စဉ် ' : ''}အိမ်မှုတာဝန်ကို သင့်အိမ်မှုလုပ်ငန်းစဉ်ထဲသို့ မှတ်သားပေးပြီးပါပြီ။`
     )
   }
 
@@ -309,7 +337,19 @@ export function runDeterministicAssistant(
     }
   }
 
-  // 6. Verified Guidance summary when relevant docs matched
+  // 6. Craft Photo Coach fallback when photo/quality check requested offline
+  if (
+    /(\bphoto\b|\bcraft\b|\bstitch\b|ဓာတ်ပုံ|လက်ရာ|စစ်ဆေး)/i.test(lower) &&
+    replyParts.length === 0
+  ) {
+    replyParts.push(
+      isEnglishOnly
+        ? 'Nice work! Before submitting your craft photo, check that lighting is bright, all yarn ends are woven in cleanly, edges sit flat, and every piece in the set is clearly visible.'
+        : 'အရမ်းတော်ပါတယ်ရှင်။ လက်ရာဓာတ်ပုံမတင်မီ နေ့အလင်းရောင်ကောင်းကောင်းရသောနေရာတွင် ရိုက်ပါ၊ ချည်စများ သေသပ်စွာ ဖွက်ထားပြီး အနားသားများ ညီညာပြားချပ်နေကြောင်း စစ်ဆေးပါ။'
+    )
+  }
+
+  // 7. Verified Guidance summary when relevant docs matched
   if (citations.length > 0 && !rag.outOfCorpusLegal && safetyAlerts.length === 0) {
     const top = citations[0]
     replyParts.push(

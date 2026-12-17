@@ -12,6 +12,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -19,6 +20,7 @@ import { formatMmk } from '@/lib/utils'
 
 export default function LandingPage() {
   const router = useRouter()
+  const { language, t } = useLanguage()
   const { mode, switchDemoRole, busy, impact, opportunities } = useHer()
 
   const openOpportunitiesCount = opportunities.filter(
@@ -43,17 +45,24 @@ export default function LandingPage() {
         <div className="max-w-3xl space-y-7">
           <Badge>
             <Sparkles className="h-3.5 w-3.5" />
-            လိုအပ်ချက်အခြေပြု အချိန်ညှိလုပ်ငန်း · လက်မှုပညာ ပလက်ဖောင်း
+            {t(
+              'လိုအပ်ချက်အခြေပြု အချိန်ညှိလုပ်ငန်း · လက်မှုပညာ ပလက်ဖောင်း',
+              'Demand-driven flexible work · Handmade craft platform'
+            )}
           </Badge>
 
           <h1 className="text-3xl md:text-5xl font-black tracking-normal leading-[1.45] text-[#141218]">
-            သင့်နေ့စဉ်အချိန်နှင့် ကိုက်ညီစွာ အလားအလာမှ ဝင်ငွေရ အခွင့်အလမ်းဆီသို့။
+            {t(
+              'သင့်နေ့စဉ်အချိန်နှင့် ကိုက်ညီစွာ အလားအလာမှ ဝင်ငွေရ အခွင့်အလမ်းဆီသို့။',
+              'From potential to paid Opportunity—built around your daily schedule.'
+            )}
           </h1>
 
           <p className="text-base md:text-lg leading-[1.9] text-[#625b6e] max-w-2xl">
-            LatTwel သည် လက်မှုထုတ်ကုန်များ လိုအပ်နေသော ပြည်တွင်းလုပ်ငန်းရှင်များနှင့်
-            မိသားစုတာဝန်များကြားမှ အချိန်တိုအတွင်း ကျွမ်းကျင်မှုလေ့လာနေသူများကို
-            ပွင့်လင်းမြင်သာသော မြန်မာကျပ်ငွေ (MMK) လုပ်ခလစာဖြင့် တိုက်ရိုက်ချိတ်ဆက်ပေးပါသည်။
+            {t(
+              'LatTwel သည် လက်မှုထုတ်ကုန်များ လိုအပ်နေသော ပြည်တွင်းလုပ်ငန်းရှင်များနှင့် မိသားစုတာဝန်များကြားမှ အချိန်တိုအတွင်း ကျွမ်းကျင်မှုလေ့လာနေသူများကို ပွင့်လင်းမြင်သာသော မြန်မာကျပ်ငွေ (MMK) လုပ်ခလစာဖြင့် တိုက်ရိုက်ချိတ်ဆက်ပေးပါသည်။',
+              'LatTwel directly connects local Vendors who need handmade production with Workers building marketable craft skills around caregiving schedules—with transparent MMK compensation.'
+            )}
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5 pt-3">
@@ -64,7 +73,7 @@ export default function LandingPage() {
               onClick={enterAsWorker}
             >
               <UserRound className="h-4 w-4" />
-              လုပ်သားအဖြစ် ဝင်ရောက်ရန်
+              {t('လုပ်သားအဖြစ် ဝင်ရောက်ရန်', 'Enter as Worker')}
               <ArrowRight className="h-4 w-4" />
             </Button>
 
@@ -75,7 +84,7 @@ export default function LandingPage() {
               onClick={enterAsVendor}
             >
               <Store className="h-4 w-4" />
-              လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်
+              {t('လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်', 'Enter as Vendor')}
             </Button>
 
             <Link
@@ -83,7 +92,7 @@ export default function LandingPage() {
               className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-[#5b34b4] hover:underline"
             >
               <BarChart3 className="h-4 w-4" />
-              တိုက်ရိုက် အကျိုးသက်ရောက်မှု ကြည့်ရန်
+              {t('တိုက်ရိုက် အကျိုးသက်ရောက်မှု ကြည့်ရန်', 'View live Impact Report')}
             </Link>
           </div>
         </div>
@@ -91,7 +100,7 @@ export default function LandingPage() {
         <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#e7e2ee] pt-9 sm:grid-cols-3">
           <div>
             <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-              အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများ
+              {t('အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများ', 'Work-Ready Workers')}
             </p>
             <p className="mt-2.5 text-3xl font-black tracking-normal text-[#141218]">
               {impact.work_ready_workers}
@@ -99,7 +108,7 @@ export default function LandingPage() {
           </div>
           <div>
             <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-              ဖွင့်လှစ်ထားသော အလုပ်အခွင့်အလမ်းများ
+              {t('ဖွင့်လှစ်ထားသော အလုပ်အခွင့်အလမ်းများ', 'Open Opportunities')}
             </p>
             <p className="mt-2.5 text-3xl font-black tracking-normal text-[#141218]">
               {openOpportunitiesCount}
@@ -107,10 +116,10 @@ export default function LandingPage() {
           </div>
           <div>
             <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-              ပေးချေပြီးသော စုစုပေါင်းလုပ်ခ
+              {t('ပေးချေပြီးသော စုစုပေါင်းလုပ်ခ', 'Total Compensation Paid')}
             </p>
             <p className="mt-2.5 text-3xl font-black tracking-normal text-[#5b34b4]">
-              {formatMmk(impact.total_compensation_mmk)}
+              {formatMmk(impact.total_compensation_mmk, language)}
             </p>
           </div>
         </div>
@@ -120,14 +129,20 @@ export default function LandingPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2.5">
             <p className="text-xs font-bold leading-relaxed text-[#5b34b4]">
-              LatTwel လုပ်ဆောင်ပုံ
+              {t('LatTwel လုပ်ဆောင်ပုံ', 'How LatTwel works')}
             </p>
             <h2 className="text-2xl md:text-3xl font-black tracking-normal leading-[1.45] text-[#141218]">
-              လေ့ကျင့်မှုမှ တရားမျှတသော ဝင်ငွေဆီသို့ အဆင့် (၃) ဆင့်
+              {t(
+                'လေ့ကျင့်မှုမှ တရားမျှတသော ဝင်ငွေဆီသို့ အဆင့် (၃) ဆင့်',
+                'Three steps from training to fair income'
+              )}
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-[#625b6e]">
-            အပေါ်ဘားရှိ လုပ်သား / လုပ်ငန်းရှင် ခလုတ်ဖြင့် အချိန်မရွေး ပြောင်းလဲကြည့်ရှုနိုင်ပါသည်။
+            {t(
+              'အပေါ်ဘားရှိ လုပ်သား / လုပ်ငန်းရှင် ခလုတ်ဖြင့် အချိန်မရွေး ပြောင်းလဲကြည့်ရှုနိုင်ပါသည်။',
+              'Switch between Worker and Vendor anytime using the header controls.'
+            )}
           </p>
         </div>
 
@@ -136,10 +151,12 @@ export default function LandingPage() {
             <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
               <BookOpen className="h-5 w-5" />
             </div>
-            <CardTitle>၀၁။ ကိုယ်ပိုင် နေ့စဉ်အစီအစဉ်</CardTitle>
+            <CardTitle>{t('၀၁။ ကိုယ်ပိုင် နေ့စဉ်အစီအစဉ်', '01. Personalized Daily Plan')}</CardTitle>
             <CardDescription className="mt-3.5">
-              သင့်အိမ်မှုကိစ္စ အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်ကို ထည့်သွင်းပါ။
-              LatTwel မှ လက်တွေ့ကျသော သင်ယူမှုလမ်းကြောင်းနှင့် လေ့ကျင့်နမူနာ အဆင့်များကို စီစဉ်ပေးပါမည်။
+              {t(
+                'သင့်အိမ်မှုကိစ္စ အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်ကို ထည့်သွင်းပါ။ LatTwel မှ လက်တွေ့ကျသော သင်ယူမှုလမ်းကြောင်းနှင့် လေ့ကျင့်နမူနာ အဆင့်များကို စီစဉ်ပေးပါမည်။',
+                'Enter your busy caregiving hours and daily available minutes. LatTwel builds a practical Learning Path and Practice Sample plan around your schedule.'
+              )}
             </CardDescription>
           </Card>
 
@@ -147,10 +164,12 @@ export default function LandingPage() {
             <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
               <Briefcase className="h-5 w-5" />
             </div>
-            <CardTitle>၀၂။ ကျွမ်းကျင်မှုနှင့် အချိန် ကိုက်ညီမှု</CardTitle>
+            <CardTitle>{t('၀၂။ ကျွမ်းကျင်မှုနှင့် အချိန် ကိုက်ညီမှု', '02. Skill & Schedule Matching')}</CardTitle>
             <CardDescription className="mt-3.5">
-              အလုပ်အသင့်ဖြစ်သည်နှင့် သင့်ကျွမ်းကျင်မှုနှင့် နေ့စဉ်အားလပ်ချိန် နှစ်မျိုးလုံးကိုက်ညီသော
-              လုပ်ငန်းရှင်အလုပ်အခွင့်အလမ်းများကို လျှောက်ထားပြီး ပြီးစီးကြောင်း တင်ပြနိုင်ပါသည်။
+              {t(
+                'အလုပ်အသင့်ဖြစ်သည်နှင့် သင့်ကျွမ်းကျင်မှုနှင့် နေ့စဉ်အားလပ်ချိန် နှစ်မျိုးလုံးကိုက်ညီသော လုပ်ငန်းရှင်အလုပ်အခွင့်အလမ်းများကို လျှောက်ထားပြီး ပြီးစီးကြောင်း တင်ပြနိုင်ပါသည်။',
+                'Once Work-Ready, apply to Vendor Opportunities that match both your verified skill and daily available minutes, then submit finished goods.'
+              )}
             </CardDescription>
           </Card>
 
@@ -158,10 +177,12 @@ export default function LandingPage() {
             <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
               <BarChart3 className="h-5 w-5" />
             </div>
-            <CardTitle>၀၃။ ပွင့်လင်းမြင်သာသော အကျိုးသက်ရောက်မှု</CardTitle>
+            <CardTitle>{t('၀၃။ ပွင့်လင်းမြင်သာသော အကျိုးသက်ရောက်မှု', '03. Transparent Impact')}</CardTitle>
             <CardDescription className="mt-3.5">
-              လုပ်ငန်းရှင်က အတည်ပြုပေးသည့် လုပ်ခတိုင်းကို တိုက်ရိုက် အကျိုးသက်ရောက်မှု
-              အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီး လုပ်သားအချင်းချင်း အားပေးရာ LatTwel အသိုင်းအဝိုင်းကို အားဖြည့်ပေးပါသည်။
+              {t(
+                'လုပ်ငန်းရှင်က အတည်ပြုပေးသည့် လုပ်ခတိုင်းကို တိုက်ရိုက် အကျိုးသက်ရောက်မှု အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီး လုပ်သားအချင်းချင်း အားပေးရာ LatTwel အသိုင်းအဝိုင်းကို အားဖြည့်ပေးပါသည်။',
+                'Every Vendor-approved payout is recorded in the live Impact Report and strengthens the Worker-only LatTwel Circle community.'
+              )}
             </CardDescription>
           </Card>
         </div>

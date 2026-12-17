@@ -70,9 +70,29 @@ _Avoid_: Gap report, upsell, career roadmap
 
 ### Community & Impact
 
+**Community**:
+An interest- or craft-based space inside LatTwel Circle—strictly for Workers—that organizes discussions around a shared skill or life topic.
+_Avoid_: Subreddit, group, channel, forum, club
+
 **Circle Post**:
-A peer-support message shared inside LatTwel Circle—a Worker-only community—tagged as Tips, Wins, or Support with an optional photo and likes.
-_Avoid_: Thread, comment, feed item, status update
+A titled discussion entry shared by a Worker inside a Community—tagged as Tips, Wins, Support, Question, or Progress with an optional photo—that other Workers can upvote and discuss.
+_Avoid_: Thread, feed item, status update, community post
+
+**Circle Comment**:
+A Worker's response to a Circle Post, or a direct reply to another Circle Comment, within LatTwel Circle.
+_Avoid_: Note, message, annotation
+
+**Circle Message**:
+A private 1-to-1 text message sent directly between any two Workers inside LatTwel Circle.
+_Avoid_: DM, private email, ticket
+
+**Learning Partner**:
+Another Worker with whom a Worker has formed an accepted peer-support connection around shared craft interests and learning goals.
+_Avoid_: Study buddy, friend, follower, contact
+
+**Peer Match**:
+A personalized recommendation pairing a Worker with a compatible potential Learning Partner or relevant Community based on craft interests, learning goals, and schedule.
+_Avoid_: Friend suggestion, matchmaking, AI buddy
 
 **Impact Report**:
 A live summary of social-impact outcomes—Work-Ready Workers, completed Opportunities, and total MMK compensation paid—presented platform-wide and per Vendor.
