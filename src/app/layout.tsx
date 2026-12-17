@@ -1,25 +1,30 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { AppShell } from '@/components/layout/AppShell'
 import { HerProvider } from '@/lib/data/her-store'
 import './globals.css'
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  title: 'HER | From Potential to Opportunity',
+  title: 'LatTwel | အလားအလာမှ အခွင့်အလမ်းဆီသို့',
   description:
-    'Demand-driven flexible work connecting Vendors with skilled Workers developing marketable skills around caregiving schedules.',
+    'မိသားစုတာဝန်များနှင့် ဟန်ချက်ညီစွာ ကျွမ်းကျင်မှုလေ့လာရင်း လက်မှုအလုပ်အကိုင်အခွင့်အလမ်းများနှင့် ချိတ်ဆက်ပေးသည့် ပလက်ဖောင်း။',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="my">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+Myanmar:wght@100..900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="font-sans antialiased">
         <HerProvider>
           <AppShell>{children}</AppShell>

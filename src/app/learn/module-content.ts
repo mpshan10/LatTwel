@@ -1,3 +1,4 @@
+import type { Route } from 'next'
 import assessments from '@/lib/data/craft-assessments.json'
 import { craftContent } from '@/lib/data/craft-catalog'
 import type { LearningModule } from '@/types/domain'
@@ -57,7 +58,7 @@ const crochet: Record<number, Tutorial> = {
     video: { url: 'https://www.youtube.com/embed/CzfDFltvkCU', title: 'Como hacer un POSAVASOS cuadrado a CROCHET', creator: 'Danyprinn digitalcrochet' },
     about: [
       'Danyprinn demonstrates making a square crochet coaster and shows the single crochet stitch used for the piece. Watch how repeated rows form a flat square.',
-      'Use the technique for HER’s separate 10 cm Practice Sample. Measure your piece and weave in the ends. A clear photo of a flat, neat coaster demonstrates the sizing and finish Vendors look for in a matching production Opportunity.',
+      'Use the technique for LatTwel’s separate 10 cm Practice Sample. Measure your piece and weave in the ends. A clear photo of a flat, neat coaster demonstrates the sizing and finish Vendors look for in a matching production Opportunity.',
     ],
     materials: ['Cotton yarn', '4.0 mm crochet hook', 'Tapestry needle', 'Scissors', 'Measuring tape'],
     steps: [
@@ -66,7 +67,7 @@ const crochet: Record<number, Tutorial> = {
       ['Photograph the result', 'Lay the coaster flat and capture all four edges in natural light.'],
     ],
     checklist: ['Measure the finished coaster', 'Check that the square lies flat', 'Photograph all four edges clearly'],
-    outcomes: ['Produce a neat cotton coaster to a target size', 'Prepare a clear Practice Sample photo for HER'],
+    outcomes: ['Produce a neat cotton coaster to a target size', 'Prepare a clear Practice Sample photo for LatTwel'],
     sample: {
       description: 'Make a cotton coaster approximately 10 × 10 cm and submit a clear photo of the entire piece.',
       quality: ['Flat square with straight edges', 'Consistent stitches and no loose ends', 'Well-lit photo showing the full coaster'],
@@ -87,6 +88,6 @@ export function moduleTutorial(module: LearningModule): Tutorial | undefined {
     ? crochet[module.order_index]
     : undefined
 }
-export function moduleHref(id: string): `/learn/${string}` {
-  return `/learn/${encodeURIComponent(id)}`
+export function moduleHref(id: string): Route {
+  return `/learn/${encodeURIComponent(id)}` as Route
 }

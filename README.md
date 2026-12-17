@@ -1,4 +1,4 @@
-# HER — From Potential to Opportunity
+# LatTwel — From Potential to Opportunity
 
 Demand-driven flexible-work platform connecting **Vendors** who need handmade production with **Workers** developing marketable skills around caregiving schedules (MMK · Crochet MVP).
 
@@ -27,7 +27,7 @@ See [CONTEXT.md](./CONTEXT.md) for the canonical domain glossary and [docs/adr/]
    - Run `npm run seed:demo` to create the pre-seeded Worker & Vendor Auth accounts and demo MMK dataset.
 
 ## Routes (8 Role-Aware Screens)
-- **Shared:** `/` (Landing + 1-click Demo Switcher), `/impact` (HER Impact Report & Vendor Impact Report)
+- **Shared:** `/` (Landing + 1-click Demo Switcher), `/impact` (LatTwel Impact Report & Vendor Impact Report)
 - **Worker:** `/onboarding`, `/learn` (Daily Plan + Learning Path + Practice Sample), `/opportunities`, `/assignments`, `/circle` (Worker-only)
 - **Vendor:** `/vendor` (Publish Opportunities, Assign Workers, Approve Work Submissions)
 

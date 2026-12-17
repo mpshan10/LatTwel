@@ -10,11 +10,11 @@ export default async function AssessmentsPage() {
   const client = await createServerSupabaseClient()
   const { data } = client ? await client.auth.getUser() : { data: null }
   if (!client || data?.user?.app_metadata?.learning_assessor !== true) {
-    return <Card className="space-y-3">
-      <h1 className="text-2xl font-semibold">Learning Assessments</h1>
-      <p className="text-[#625b6e]">This page requires a signed-in learning administrator.</p>
+    return <Card className="space-y-4">
+      <h1 className="text-2xl font-semibold leading-[1.45]">သင်ယူမှု အကဲဖြတ်စစ်ဆေးခြင်း</h1>
+      <p className="text-[#625b6e] leading-[1.85]">ဤစာမျက်နှာကို ဝင်ရောက်ရန် သင်ယူမှု စီမံခန့်ခွဲသူအကောင့်ဖြင့် ဝင်ရောက်ရန် လိုအပ်ပါသည်။</p>
       {client && <ReviewerSignIn />}
-      <Link href="/" className="font-medium text-[#5b34b4] underline">Return to HER</Link>
+      <Link href="/" className="font-medium text-[#5b34b4] underline">ပင်မစာမျက်နှာသို့ ပြန်သွားရန်</Link>
     </Card>
   }
   const [assessments, modules, workers] = await Promise.all([

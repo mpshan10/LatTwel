@@ -1,4 +1,4 @@
-# HER
+# LatTwel
 
 A demand-driven flexible-work platform connecting Vendors who need handmade production with Workers who develop marketable skills around caregiving schedules.
 
@@ -53,7 +53,7 @@ _Avoid_: AI schedule, timetable, calendar
 ### Community & Impact
 
 **Circle Post**:
-A peer-support message shared inside HER Circle—a Worker-only community—tagged as Tips, Wins, or Support with an optional photo and likes.
+A peer-support message shared inside LatTwel Circle—a Worker-only community—tagged as Tips, Wins, or Support with an optional photo and likes.
 _Avoid_: Thread, comment, feed item, status update
 
 **Impact Report**:

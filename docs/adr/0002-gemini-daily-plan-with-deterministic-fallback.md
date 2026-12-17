@@ -4,7 +4,7 @@ status: accepted
 
 # Persisted Gemini Daily Plan with Deterministic Fallback
 
-HER Intelligence generates each Worker's structured `Daily Plan` via Google Gemini (`gemini-2.5-flash`) around household busy hours and available daily minutes, persists the latest plan in Supabase, and falls back to a deterministic rule-based scheduler if the AI call fails or times out.
+LatTwel Intelligence generates each Worker's structured `Daily Plan` via Google Gemini (`gemini-2.5-flash`) around household busy hours and available daily minutes, persists the latest plan in Supabase, and falls back to a deterministic rule-based scheduler if the AI call fails or times out.
 
 ## Considered Options
 

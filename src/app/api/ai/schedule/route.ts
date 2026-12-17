@@ -36,7 +36,7 @@ async function generateWithGemini(input: {
   }
 
   const prompt = [
-    'You are HER Intelligence, a compassionate, practical daily learning planner for women balancing caregiving and flexible skill building.',
+    'You are LatTwel Intelligence, a compassionate, practical daily learning planner for women balancing caregiving and flexible skill building.',
     `Create a concise multi-day Daily Plan for the skill "${input.skillGoal}".`,
     `Constraints:`,
     `- Worker's busy household hours to AVOID: "${input.busyHours || 'None specified'}"`,
@@ -51,6 +51,7 @@ async function generateWithGemini(input: {
         requiresPracticeSample: m.requires_practice_sample,
       }))
     ),
+    'Write all user-facing strings (summary, timeWindow, title, focus) in natural, polite Burmese (Myanmar Unicode).',
     'Return strictly JSON matching: { "summary": string, "sessions": [{ "day": number, "timeWindow": string, "moduleId": string | null, "title": string, "durationMinutes": number, "focus": string }] }.',
   ].join('\n')
 

@@ -1,4 +1,4 @@
-# HER — Easy Workflow & Step-by-Step Guide for All 4 Members
+# LatTwel — Easy Workflow & Step-by-Step Guide for All 4 Members
 
 This guide gives every team member a simple, zero-confusion flow from **Hour 0 to Demo Time**, showing what to build, what data to read/write, and how all 4 parts connect.
 
@@ -37,7 +37,7 @@ Do this together before anyone starts coding:
 **Goal:** Let a Vendor post crochet production requests and approve completed work.
 
 1. **Build Landing Page (`/`)**
-   - Hero section explaining **HER** (*From Potential to Opportunity*).
+   - Hero section explaining **LatTwel** (*From Potential to Opportunity*).
    - Add two prominent demo buttons:
      - **"Try as Woman (Mother)"** → logs in as seeded Woman account → redirects to `/onboarding` or `/learn`.
      - **"Try as Vendor (Business)"** → logs in as seeded Vendor account → redirects to `/vendor`.
@@ -54,7 +54,7 @@ Do this together before anyone starts coding:
 
 ---
 
-### Member 2 — HER Intelligence (AI) & HER Learn
+### Member 2 — LatTwel Intelligence (AI) & LatTwel Learn
 **Goal:** Generate an AI daily schedule and let a woman become "Work-Ready" in Crochet.
 
 1. **Build Woman Onboarding (`/onboarding`)**
@@ -67,7 +67,7 @@ Do this together before anyone starts coding:
    - Sends the woman's free time + skill goal to **Gemini (`gemini-2.5-flash`)**.
    - Returns clean JSON: `[{ time: "10:00 AM", task: "Watch Chain Stitch video", duration: "15m" }, ...]`.
    - Saves to `profiles.ai_schedule_json` and displays it as a neat daily checklist card on `/learn`.
-3. **Build HER Learn — Crochet Path (`/learn`)**
+3. **Build LatTwel Learn — Crochet Path (`/learn`)**
    - Show 3 short modules from `learning_modules` (e.g., *1. Basic Chain Stitch*, *2. Single Crochet*, *3. Coaster Practice*).
    - Each module has a **"Mark Complete"** button → updates `user_progress`.
    - Final module has a **Photo Upload** (Supabase Storage) for the practice assignment.
@@ -76,7 +76,7 @@ Do this together before anyone starts coding:
 
 ---
 
-### Member 3 — HER Opportunities (Marketplace & Work Fulfillment)
+### Member 3 — LatTwel Opportunities (Marketplace & Work Fulfillment)
 **Goal:** Match work-ready women to vendor orders and track work from Apply → Paid.
 
 1. **Build Opportunity Feed (`/opportunities`)**
@@ -97,14 +97,14 @@ Do this together before anyone starts coding:
 
 ---
 
-### Member 4 — HER Circle (Community), HER Impact (Dashboard) & Demo Prep
+### Member 4 — LatTwel Circle (Community), LatTwel Impact (Dashboard) & Demo Prep
 **Goal:** Build community connection, live social-impact numbers, and run the final pitch/demo.
 
-1. **Build HER Circle (`/circle`)**
+1. **Build LatTwel Circle (`/circle`)**
    - Simple community feed reading from `community_posts`.
    - **New Post Box:** Text + optional photo upload + tag selector (`Tips`, `Wins`, `Support`).
    - **Post Cards:** Author name, tag pill, content/photo, and a working **Like** button (`likes_count + 1`).
-2. **Build HER Impact Dashboard (`/impact`)**
+2. **Build LatTwel Impact Dashboard (`/impact`)**
    - Add a clear badge at the top: **"Demo Baseline + Live Platform Activity"**.
    - Query live counts from Supabase and add them to a realistic seeded baseline:
      - **Women Work-Ready** (`count(profiles where is_work_ready = true)`)
@@ -115,7 +115,7 @@ Do this together before anyone starts coding:
 3. **Own the Demo & Pitch**
    - Prepare 5–6 concise pitch slides (Problem → Demand-Driven Solution → Live Demo → Business Model → Impact).
    - Coordinate the 3-minute live demo script with the team.
-4. **Done When:** A user can post in HER Circle, and approving a job in `/vendor` immediately increments the numbers on `/impact`.
+4. **Done When:** A user can post in LatTwel Circle, and approving a job in `/vendor` immediately increments the numbers on `/impact`.
 
 ---
 
@@ -131,7 +131,7 @@ Do this together before anyone starts coding:
 ## 5. The 3-Minute Live Demo Script (All 4 Parts Together)
 
 1. **[0:00–0:30] Member 1 (Vendor):** Click **"Demo as Vendor"** → Create a new order: *"20 Handmade Crochet Coasters ($160)"*.
-2. **[0:30–1:15] Member 2 (Woman + AI + Learn):** Switch to **"Demo as Woman"** → Show personalized **HER Intelligence** daily schedule → Upload final crochet practice photo → Profile becomes **Work-Ready**.
+2. **[0:30–1:15] Member 2 (Woman + AI + Learn):** Switch to **"Demo as Woman"** → Show personalized **LatTwel Intelligence** daily schedule → Upload final crochet practice photo → Profile becomes **Work-Ready**.
 3. **[1:15–2:00] Member 3 (Opportunities):** Go to `/opportunities` → New coaster order shows **"Matched: Crochet"** → Click **Apply** → Submit finished crochet photo.
 4. **[2:00–2:30] Member 1 (Approval):** Switch to Vendor → View submitted photo → Click **Approve & Pay**.
-5. **[2:30–3:00] Member 4 (Circle & Impact):** Show the woman sharing her first win on **HER Circle** → Open **HER Impact** to show **Completed Assignments** and **Total Earnings** updated live.
+5. **[2:30–3:00] Member 4 (Circle & Impact):** Show the woman sharing her first win on **LatTwel Circle** → Open **LatTwel Impact** to show **Completed Assignments** and **Total Earnings** updated live.

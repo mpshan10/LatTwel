@@ -4,7 +4,7 @@ import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import type { Assessment } from '../assessment-data'
 
 export function useAssessment(workerId: string, moduleId: string, live: boolean) {
-  const key = 'her-practice:' + workerId + ':' + moduleId
+  const key = 'lattwel-practice:' + workerId + ':' + moduleId
   const client = useMemo(() => live ? createBrowserSupabaseClient() : null,[live])
   const [checked,setChecked] = useState<number[]>([])
   const [attempts,setAttempts] = useState<Assessment[]>([])

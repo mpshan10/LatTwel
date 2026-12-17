@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Select } from '@/components/ui/input'
 import type { Assessment } from './assessment-data'
-import { defaultFilters, filterModules, learningStatus, learningStatuses, statusColors } from './catalog-filters'
+import { defaultFilters, difficultyLabels, filterModules, learningStatus, learningStatuses, learningStatusLabels, statusColors } from './catalog-filters'
 import { moduleHref, moduleTutorial } from './module-content'
 import styles from './learn.module.css'
 
@@ -41,7 +41,7 @@ export default function LearnPage() {
       } else {
         for (const module of modules) {
           try {
-            const saved: unknown = JSON.parse(localStorage.getItem('her-practice:' + id + ':' + module.id) ?? '[]')
+            const saved: unknown = JSON.parse(localStorage.getItem('lattwel-practice:' + id + ':' + module.id) ?? '[]')
             if (Array.isArray(saved) && saved.length) byId[module.id] = 'practice'
           } catch {}
         }
@@ -67,44 +67,44 @@ export default function LearnPage() {
   return (
     <div className={styles.page}>
       <header className={styles.catalogHeader}>
-        <div className="space-y-2">
-          <h1 className={styles.pageTitle}>Learn &amp; Plan</h1>
-          <p>Build practical skills in six handmade crafts and submit practical work for review in every module.</p>
+        <div className="space-y-3">
+          <h1 className={styles.pageTitle}>သင်ယူမှုနှင့် နေ့စဉ်အစီအစဉ်</h1>
+          <p>လက်မှုပညာ (၆) မျိုးတွင် လက်တွေ့ကျွမ်းကျင်မှုများ လေ့လာပြီး သင်ခန်းစာတိုင်းအတွက် လက်တွေ့လက်ရာကို စစ်ဆေးမှုခံယူပါ။</p>
         </div>
-        {worker ? <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="neutral">{completedCount}/{ordered.length} modules complete</Badge>
-          <a className={styles.outlineLink} href="#daily-plan">View Daily Plan <ArrowRight size={15} /></a>
-        </div> : <Button variant="accent" disabled={busy} onClick={() => switchDemoRole('worker')}>Continue as Worker</Button>}
+        {worker ? <div className="flex flex-wrap items-center gap-2.5">
+          <Badge variant="neutral">သင်ခန်းစာ {completedCount}/{ordered.length} ပြီးမြောက်ပြီး</Badge>
+          <a className={styles.outlineLink} href="#daily-plan">နေ့စဉ်အစီအစဉ် ကြည့်ရန် <ArrowRight size={15} /></a>
+        </div> : <Button variant="accent" disabled={busy} onClick={() => switchDemoRole('worker')}>လုပ်သားအဖြစ် ဝင်ရောက်ရန်</Button>}
       </header>
 
-      <section className="space-y-4" aria-label="Learning modules">
+      <section className="space-y-5" aria-label="သင်ယူမှု သင်ခန်းစာများ">
         <div className={styles.catalogControls}>
           <label className={styles.catalogSearch}>
             <Search size={18} aria-hidden="true" />
-            <Input type="search" aria-label="Search craft modules" placeholder="Search crafts, skills, or modules" value={filters.query} onChange={event => setFilters({...filters,query:event.target.value})} />
+            <Input type="search" aria-label="လက်မှုသင်ခန်းစာများ ရှာဖွေရန်" placeholder="လက်မှုပညာ၊ ကျွမ်းကျင်မှု သို့မဟုတ် သင်ခန်းစာ ရှာဖွေပါ" value={filters.query} onChange={event => setFilters({...filters,query:event.target.value})} />
           </label>
           <fieldset className={styles.categories}>
-            <legend className="sr-only">Craft category</legend>
-            {[{key:'',label:'All'},...craftCategories].map(category => <button key={category.key} type="button" aria-pressed={filters.category === category.key} onClick={() => setFilters({...filters,category:category.key})}>{category.label}</button>)}
+            <legend className="sr-only">လက်မှုအမျိုးအစား</legend>
+            {[{key:'',label:'အားလုံး'},...craftCategories].map(category => <button key={category.key} type="button" aria-pressed={filters.category === category.key} onClick={() => setFilters({...filters,category:category.key})}>{category.label}</button>)}
           </fieldset>
           <div className={styles.facets}>
-            <label>Difficulty<Select aria-label="Difficulty" value={filters.difficulty} onChange={event => setFilters({...filters,difficulty:event.target.value})}>
-              <option value="">Any difficulty</option>{['Beginner','Intermediate','Advanced'].map(value => <option key={value}>{value}</option>)}
+            <label>အဆင့်<Select aria-label="အဆင့်" value={filters.difficulty} onChange={event => setFilters({...filters,difficulty:event.target.value})}>
+              <option value="">အဆင့်အားလုံး</option>{['Beginner','Intermediate','Advanced'].map(value => <option key={value} value={value}>{difficultyLabels[value] ?? value}</option>)}
             </Select></label>
-            <label>Learning status<Select aria-label="Learning status" value={filters.status} onChange={event => setFilters({...filters,status:event.target.value})}>
-              <option value="">Any status</option>{learningStatuses.map(value => <option key={value}>{value}</option>)}
+            <label>သင်ယူမှု အခြေအနေ<Select aria-label="သင်ယူမှု အခြေအနေ" value={filters.status} onChange={event => setFilters({...filters,status:event.target.value})}>
+              <option value="">အခြေအနေအားလုံး</option>{learningStatuses.map(value => <option key={value} value={value}>{learningStatusLabels[value]}</option>)}
             </Select></label>
-            <label>Duration<Select aria-label="Duration" value={filters.duration} onChange={event => setFilters({...filters,duration:event.target.value})}>
-              <option value="">Any duration</option><option value="short">Under 30 minutes</option><option value="medium">30–60 minutes</option><option value="long">Over 60 minutes</option>
+            <label>ကြာချိန်<Select aria-label="ကြာချိန်" value={filters.duration} onChange={event => setFilters({...filters,duration:event.target.value})}>
+              <option value="">ကြာချိန်အားလုံး</option><option value="short">မိနစ် ၃၀ အောက်</option><option value="medium">၃၀–၆၀ မိနစ်</option><option value="long">မိနစ် ၆၀ အထက်</option>
             </Select></label>
-            <Button variant="ghost" size="sm" type="button" onClick={() => setFilters(defaultFilters)}>Clear All</Button>
+            <Button variant="ghost" size="sm" type="button" onClick={() => setFilters(defaultFilters)}>အားလုံးရှင်းရန်</Button>
           </div>
         </div>
-        <p className={styles.resultCount} role="status">{visible.length} {visible.length === 1 ? 'module' : 'modules'} found</p>
+        <p className={styles.resultCount} role="status">သင်ခန်းစာ {visible.length} ခု တွေ့ရှိသည်</p>
 
         {!visible.length ? <Card className={styles.emptyCatalog}>
-          <CardTitle className={styles.overviewTitle}>No matching modules</CardTitle>
-          <CardDescription>Try a different skill or clear your filters to see all craft modules.</CardDescription>
+          <CardTitle className={styles.overviewTitle}>ကိုက်ညီသော သင်ခန်းစာ မတွေ့ပါ</CardTitle>
+          <CardDescription>အခြားကျွမ်းကျင်မှုတစ်ခုကို စမ်းကြည့်ပါ သို့မဟုတ် စစ်ထုတ်မှုများကို ရှင်းလင်း၍ သင်ခန်းစာအားလုံး ကြည့်ရှုပါ။</CardDescription>
         </Card> : <div className={styles.modules}>
           {visible.map(module => {
             const tutorial = moduleTutorial(module)
@@ -114,16 +114,16 @@ export default function LearnPage() {
               <Card className={styles.module}>
                 {image && <img className={styles.craftThumbnail} src={image} alt="" loading="lazy" />}
                 <div className={styles.moduleBody}>
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap gap-2"><Badge variant="neutral">Module {module.order_index}</Badge><Badge>{craftLabel(module.skill)}</Badge></div>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-2"><Badge variant="neutral">သင်ခန်းစာ {module.order_index}</Badge><Badge>{craftLabel(module.skill)}</Badge></div>
                     <h3 className={styles.courseTitle}>{module.title}</h3>
-                    <p className="line-clamp-2 text-sm leading-relaxed text-[#625b6e]">{module.summary}</p>
-                    <p className="flex items-center gap-2 text-xs text-[#625b6e]"><Clock size={14} aria-hidden="true" />{module.duration_minutes} min · {tutorial?.difficulty ?? 'Difficulty unlisted'}</p>
+                    <p className="line-clamp-2 text-sm leading-[1.8] text-[#625b6e]">{module.summary}</p>
+                    <p className="flex items-center gap-2 text-xs leading-relaxed text-[#625b6e]"><Clock size={14} aria-hidden="true" />{module.duration_minutes} မိနစ် · {tutorial?.difficulty ? (difficultyLabels[tutorial.difficulty] ?? tutorial.difficulty) : 'အဆင့် မသတ်မှတ်ထားပါ'}</p>
                     <div className="flex flex-wrap gap-1.5">{tutorial?.skills.slice(0,3).map(skill => <Badge key={skill} variant="neutral" className="font-medium">{skill}</Badge>)}</div>
                   </div>
                   <div className={styles.courseFooter}>
-                    <span className={styles.status + ' ' + statusColors[status]}>{status}</span>
-                    <span className={styles.cardAction}>{status === 'Completed' || status === 'Pending Review' ? 'Review Module' : status === 'Not Started' ? 'Start Learning' : 'Continue Learning'} <ArrowRight size={15} aria-hidden="true" /></span>
+                    <span className={styles.status + ' ' + statusColors[status]}>{learningStatusLabels[status]}</span>
+                    <span className={styles.cardAction}>{status === 'Completed' || status === 'Pending Review' ? 'သင်ခန်းစာ ပြန်ကြည့်ရန်' : status === 'Not Started' ? 'စတင်လေ့လာရန်' : 'ဆက်လက်လေ့လာရန်'} <ArrowRight size={15} aria-hidden="true" /></span>
                   </div>
                 </div>
               </Card>
@@ -133,22 +133,22 @@ export default function LearnPage() {
       </section>
 
       {worker && <section id="daily-plan" className={styles.anchor} aria-labelledby="plan-heading">
-        <Card className="space-y-4 !rounded-xl !p-5">
+        <Card className="space-y-5 !rounded-2xl !p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <CardTitle id="plan-heading" className={styles.overviewTitle}>Daily Plan · {craftLabel(worker.skill_goal)}</CardTitle>
-              <CardDescription>{plan?.summary || 'Build a daily practice schedule around your available time.'}</CardDescription>
-              <Link href="/onboarding" className={styles.textLink}>Edit routine and craft goal</Link>
+            <div className="space-y-2.5">
+              <CardTitle id="plan-heading" className={styles.overviewTitle}>နေ့စဉ်အစီအစဉ် · {craftLabel(worker.skill_goal)}</CardTitle>
+              <CardDescription>{plan?.summary || 'သင့်အားလပ်ချိန်နှင့် ကိုက်ညီသော နေ့စဉ်လေ့ကျင့်မှု အစီအစဉ်ကို ဖန်တီးပါ။'}</CardDescription>
+              <Link href="/onboarding" className={styles.textLink}>အချိန်ဇယားနှင့် လက်မှုရည်မှန်းချက် ပြင်ဆင်ရန်</Link>
             </div>
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => regenerateDailyPlan()}><RefreshCw size={14} className={busy ? 'animate-spin' : ''} />{plan ? 'Regenerate Plan' : 'Generate Daily Plan'}</Button>
+            <Button variant="outline" size="sm" disabled={busy} onClick={() => regenerateDailyPlan()}><RefreshCw size={14} className={busy ? 'animate-spin' : ''} />{plan ? 'အစီအစဉ် အသစ်ပြန်ထုတ်ရန်' : 'နေ့စဉ်အစီအစဉ် ဖန်တီးရန်'}</Button>
           </div>
-          {plan?.sessions.length ? <div className="grid gap-3 md:grid-cols-2">
+          {plan?.sessions.length ? <div className="grid gap-3.5 md:grid-cols-2">
             {plan.sessions.map((session,index) => <div key={index} className={styles.notice}>
-              <p className="text-xs text-[#625b6e]">Day {session.day} · {session.timeWindow} · {session.durationMinutes} min</p>
-              <p className="mt-1 text-sm font-medium">{session.title}</p>
-              <p className="text-sm text-[#625b6e]">{session.focus}</p>
+              <p className="text-xs leading-relaxed text-[#625b6e]">နေ့ {session.day} · {session.timeWindow} · {session.durationMinutes} မိနစ်</p>
+              <p className="mt-1 text-sm font-semibold leading-relaxed">{session.title}</p>
+              <p className="text-sm leading-[1.8] text-[#625b6e]">{session.focus}</p>
             </div>)}
-          </div> : plan ? <p className="text-sm text-[#625b6e]">There are no sessions in this Daily Plan.</p> : null}
+          </div> : plan ? <p className="text-sm leading-relaxed text-[#625b6e]">ဤနေ့စဉ်အစီအစဉ်တွင် သင်ခန်းစာအပိုင်းများ မရှိသေးပါ။</p> : null}
         </Card>
       </section>}
     </div>

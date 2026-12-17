@@ -1,8 +1,23 @@
 import catalog from './craft-catalog.json'
 import type { LearningModule } from '@/types/domain'
 
-export const craftCategories = catalog.map(({ key, label }) => ({ key, label }))
-export const craftLabel = (key: string) => craftCategories.find(category => category.key === key)?.label ?? key
+const MYANMAR_CRAFT_LABELS: Record<string, string> = {
+  crochet: 'ဇာထိုးပညာ',
+  tatting: 'တက်တင်း ဇာထိုး',
+  'needle felting': 'သိုးမွှေးအပ်ထိုး',
+  'pipe cleaner crafts': 'ပိုက်သန့်စင်တံ လက်မှု',
+  embroidery: 'ပန်းထိုးပညာ',
+  'flower boutique': 'ပန်းစည်းပြုလုပ်ခြင်း',
+}
+
+export const craftCategories = catalog.map(({ key, label }) => ({
+  key,
+  label: MYANMAR_CRAFT_LABELS[key] ?? label,
+}))
+export const craftLabel = (key: string) =>
+  MYANMAR_CRAFT_LABELS[key] ??
+  craftCategories.find(category => category.key === key)?.label ??
+  key
 export const craftModules: LearningModule[] = catalog.flatMap(category => category.modules.map((module, index) => ({
   id: module.id,
   skill: category.key,
