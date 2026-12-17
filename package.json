@@ -18,7 +18,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "seed:demo": "node scripts/seed-demo.mjs"
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "test:craft": "node scripts/test-craft-assessments.mjs"
   },
   "private": true,
   "devDependencies": {
