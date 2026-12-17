@@ -25,8 +25,9 @@ import { formatDate, formatMmk } from '@/lib/utils'
 
 export default function VendorPortalPage() {
   const {
-    mode,
     currentUser,
+    mode,
+    profiles,
     opportunities,
     applications,
     busy,
@@ -119,6 +120,18 @@ export default function VendorPortalPage() {
             <Store className="h-3.5 w-3.5" />
             Vendor Portal · {currentUser.business_name || currentUser.name}
           </Badge>
+          {mode === 'local-preview' && (
+            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              Preview as Vendor
+              <select className="rounded-xl border border-[#e7e2ee] bg-white px-3 py-2"
+                value={currentUser.id} disabled={busy}
+                onChange={event => switchDemoRole('vendor', event.target.value)}>
+                {profiles.filter(p => p.role === 'vendor').map(p => (
+                  <option key={p.id} value={p.id}>{p.business_name || p.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
             Publish Demand &amp; Approve Work
           </h1>
@@ -461,6 +474,19 @@ export default function VendorPortalPage() {
                           </div>
                         </div>
 
+                        {(app.worker_message || app.deadline_confirmed) && (
+                          <div className="rounded-xl bg-[#f2ecfc] p-4 text-sm space-y-2">
+                            {app.worker_message && <>
+                              <h4 className="font-bold text-[#5b34b4]">Message from {app.worker?.name || 'Worker'}</h4>
+                              <p className="whitespace-pre-wrap break-words">{app.worker_message}</p>
+                            </>}
+                            {app.deadline_confirmed && (
+                              <p className="flex items-center gap-2 text-emerald-800 font-semibold">
+                                <CheckCircle2 size={16}/> Deadline confirmed · {formatDate(opp.deadline_date)}
+                              </p>
+                            )}
+                          </div>
+                        )}
                         <details className="rounded-lg border border-[#e7e2ee] bg-white p-3 text-sm">
                           <summary className="cursor-pointer py-2 font-semibold text-[#5433b9]">Review Worker profile</summary>
                           <div className="mt-2 grid gap-2 text-[#453f50] sm:grid-cols-2">
@@ -471,8 +497,22 @@ export default function VendorPortalPage() {
                             <p><strong>Experience · self-reported</strong><br />{app.worker?.experienced ? 'Prior experience reported' : 'No prior experience reported'}</p>
                             <p><strong>Completed assignments with you</strong><br />{applications.filter(previous => previous.worker_id === app.worker_id && previous.status === 'paid' && myOpportunities.some(item => item.id === previous.opportunity_id)).length}</p>
                           </div>
-                          <p className="mt-3 text-xs text-[#625b6e]">{mode === 'supabase-live' ? 'Approved craft skills require administrator review.' : 'This profile uses preview data.'} Private schedules, contact details, and learning photographs are not shown.</p>
+                          <p className="mt-3 text-xs text-[#625b6e]">{mode === 'supabase-live' ? 'Approved craft skills require administrator review.' : 'This profile uses preview data.'} Private schedules, contact details, and private learning photographs are not shown.</p>
                         </details>
+                        {app.worker?.practice_sample_url &&
+                          app.status === 'applied' && (
+                            <div className="space-y-1.5">
+                              <p className="text-xs font-semibold text-[#625b6e]">
+                                Practice Sample portfolio proof
+                              </p>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={app.worker.practice_sample_url}
+                                alt="Worker practice sample"
+                                className="h-32 w-48 rounded-xl object-cover border border-[#e7e2ee]"
+                              />
+                            </div>
+                          )}
 
                         {(app.submission_notes || app.submission_image_url) && (
                           <div className="rounded-xl bg-white border border-[#e7e2ee] p-4 space-y-2.5">

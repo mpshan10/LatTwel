@@ -55,7 +55,8 @@ interface HerContextValue {
   impact: ImpactReportData
   clearError: () => void
   refresh: () => Promise<void>
-  switchDemoRole: (role: Role) => Promise<boolean>
+  submitReviewedApplication: (opportunityId: string, message: string, confirmed: boolean) => Promise<boolean>
+  switchDemoRole: (role: Role, previewVendorId?: string) => Promise<boolean>
   signOut: () => Promise<void>
   saveOnboarding: (input: {
     name: string
@@ -443,16 +444,19 @@ export function HerProvider({ children }: { children: ReactNode }) {
   )
 
   const switchDemoRole = useCallback(
-    async (role: Role): Promise<boolean> => {
+    async (role: Role, previewVendorId?: string): Promise<boolean> => {
       setBusy(true)
       setError(null)
       try {
         if (mode === 'local-preview') {
+          const vendor = dataset.profiles.find(p => p.role === 'vendor' && p.id === previewVendorId)
           const targetId = role === 'worker'
             ? dataset.selectedWorker ?? PREVIEW_WORKER_ID
-            : dataset.selectedVendor ?? PREVIEW_VENDOR_ID
+            : vendor?.id ?? dataset.selectedVendor ?? PREVIEW_VENDOR_ID
           setActiveUserId(targetId)
-          persistPreview(dataset, targetId)
+          const next = vendor ? { ...dataset, selectedVendor: vendor.id } : dataset
+          if (vendor) setDataset(next)
+          persistPreview(next, targetId)
           return true
         }
 
@@ -654,8 +658,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
   ])
 
   const applyToOpportunity = useCallback(
-    async (opportunityId: string): Promise<boolean> => {
+    async (opportunityId: string, message = '', confirmed = false): Promise<boolean> => {
       if (!currentUser || currentUser.role !== 'worker') return false
+      if (message.length > 500 || busy) return false
       setBusy(true)
       setError(null)
       try {
@@ -673,31 +678,25 @@ export function HerProvider({ children }: { children: ReactNode }) {
           return true
         }
 
-        setDataset((prev) => {
-          const exists = prev.applications.some(
-            (a) => a.opportunity_id === opportunityId && a.worker_id === currentUser.id
-          )
-          if (exists) return prev
-          const now = new Date().toISOString()
-          const next: PreviewDataset = {
-            ...prev,
-            applications: [
-              {
-                id: crypto.randomUUID(),
-                opportunity_id: opportunityId,
-                worker_id: currentUser.id,
-                status: 'applied',
-                submission_image_url: null,
-                submission_notes: null,
-                created_at: now,
-                updated_at: now,
-              },
-              ...prev.applications,
-            ],
-          }
-          persistPreview(next)
-          return next
-        })
+        if (dataset.applications.some(a => a.opportunity_id === opportunityId && a.worker_id === currentUser.id)) {
+          throw new Error('You already applied for this Opportunity.')
+        }
+        const now = new Date().toISOString()
+        const application: Application = {
+          id: crypto.randomUUID(),
+          opportunity_id: opportunityId,
+          worker_id: currentUser.id,
+          status: 'applied',
+          worker_message: message.trim(),
+          deadline_confirmed: confirmed,
+          submission_image_url: null,
+          submission_notes: null,
+          created_at: now,
+          updated_at: now,
+        }
+        const next = { ...dataset, applications: [application, ...dataset.applications] }
+        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+        setDataset(next)
         return true
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to apply.')
@@ -706,7 +705,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         setBusy(false)
       }
     },
-    [currentUser, mode, loadFromSupabase, persistPreview]
+    [currentUser, mode, loadFromSupabase, dataset, busy]
   )
 
   const submitting = useRef(false)
@@ -1094,6 +1093,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
     regenerateDailyPlan,
     applyToOpportunity,
     submitApplicationWork,
+    submitReviewedApplication: applyToOpportunity,
     createOpportunity,
     rejectApplication,
     assignApplication,
