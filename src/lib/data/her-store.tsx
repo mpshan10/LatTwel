@@ -144,9 +144,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const loadFromSupabase = useCallback(async () => {
+  const loadFromSupabase = useCallback(async (expectedUserId?: string): Promise<boolean> => {
     const supabase = createBrowserSupabaseClient()
-    if (!supabase) return
+    if (!supabase) return false
 
     const request = ++requestId.current
     setLoading(true)
@@ -154,7 +154,14 @@ export function HerProvider({ children }: { children: ReactNode }) {
     try {
       const {
         data: { user },
+        error: authError,
       } = await supabase.auth.getUser()
+      if (expectedUserId && user?.id !== expectedUserId) {
+        throw new Error('Could not verify the selected account. Please sign in again.')
+      }
+      if (authError && authError.name !== 'AuthSessionMissingError') {
+        throw new Error('Could not verify your session. Please sign in again.')
+      }
 
       const [profilesRes, modulesRes, oppsRes, appsRes, report] = await Promise.all([
         supabase.rpc('her_directory'),
@@ -166,10 +173,13 @@ export function HerProvider({ children }: { children: ReactNode }) {
           .from('opportunities')
           .select('*')
           .order('created_at', { ascending: false }),
-        supabase
-          .from('applications')
-          .select('*')
-          .order('created_at', { ascending: false }),
+        // Public pages also use this loader. Applications require a verified session.
+        user
+          ? supabase
+              .from('applications')
+              .select('*')
+              .order('created_at', { ascending: false })
+          : { data: [], error: null },
         supabase.rpc('her_impact'),
       ])
       for (const result of [profilesRes, modulesRes, oppsRes, appsRes, report]) {
@@ -271,7 +281,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         author_name: profileMap.get(post.author_id)?.name || 'Worker',
       }))
 
-      if (request !== requestId.current) return
+      if (request !== requestId.current) return false
       setLiveImpact(report.data as ImpactReportData)
       setDataset({
         profiles: profiles.map(p => ({ ...p, practice_sample_url: display(p.practice_sample_url) })),
@@ -283,10 +293,14 @@ export function HerProvider({ children }: { children: ReactNode }) {
         householdItems,
       })
       setActiveUserId(user?.id ?? null)
+      return true
     } catch (err) {
-      if (request !== requestId.current) return
+      if (request !== requestId.current) return false
       setActiveUserId(null)
+      setDataset({ profiles: [], modules: [], progress: [], opportunities: [], applications: [], posts: [], householdItems: [] })
+      setLiveImpact(null)
       setError(err instanceof Error ? err.message : 'Unable to load Supabase data.')
+      return false
     } finally {
       if (request === requestId.current) setLoading(false)
     }
@@ -498,8 +512,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
           setError(data.error || 'Unable to switch demo role.')
           return false
         }
-        await loadFromSupabase()
-        return true
+        if (!data.userId) throw new Error('No account returned by demo login.')
+        return await loadFromSupabase(data.userId)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to switch role.')
         return false
@@ -509,6 +523,10 @@ export function HerProvider({ children }: { children: ReactNode }) {
     },
     [mode, dataset, persistPreview, loadFromSupabase]
   )
+
+  const refresh = useCallback(async () => {
+    await loadFromSupabase()
+  }, [loadFromSupabase])
 
   const signOut = useCallback(async () => {
     setBusy(true)
@@ -1265,7 +1283,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       householdItems: workerHouseholdItems,
       impact: liveImpact ?? impact,
       clearError,
-      refresh: loadFromSupabase,
+      refresh,
       commitPersonalSnapshot,
       switchDemoRole,
       signOut,
@@ -1299,7 +1317,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       liveImpact,
       impact,
       clearError,
-      loadFromSupabase,
+      refresh,
       commitPersonalSnapshot,
       switchDemoRole,
       signOut,
