@@ -7,6 +7,7 @@ import { ArrowRight, Briefcase, Clock, Sparkles } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { useAssistant } from '@/components/assistant/assistant-store'
 import { evaluateOpportunityMatch } from '@/lib/domain/matching'
+import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -14,6 +15,7 @@ import { itemRate, rankOpenOpportunities } from './summary'
 
 export default function OpportunitiesPage() {
   const {
+    mode,
     currentUser,
     opportunities,
     applications,
@@ -144,6 +146,7 @@ export default function OpportunitiesPage() {
                   <p className="truncate text-sm leading-[1.8] text-[#625b6e]">
                     {opp.description}
                   </p>
+                  <OpportunityTerms opportunity={opp} preview={mode === 'local-preview'} />
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
                     <strong className="text-[#5b34b4]">{itemRate(opp)}</strong>
                     <span className="flex items-center gap-1 text-xs leading-relaxed text-[#625b6e]">

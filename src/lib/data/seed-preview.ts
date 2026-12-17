@@ -1,3 +1,4 @@
+import { crochetProducts, deadlineIn } from '@/lib/domain/products'
 import { craftModules } from './craft-catalog'
 import type {
   Application,
@@ -18,6 +19,9 @@ export const PREVIEW_VENDOR_2_ID = '33333333-3333-4333-8333-333333333302'
 export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
+  connectedVersion?: number
+  selectedWorker?: string
+  selectedVendor?: string
   profiles: Profile[]
   modules: LearningModule[]
   progress: WorkerModuleProgress[]
@@ -25,6 +29,139 @@ export interface PreviewDataset {
   applications: Application[]
   posts: CirclePost[]
   householdItems: HouseholdItem[]
+}
+
+// Illustrative orders only. Never used by the Supabase seeder.
+const sampleTerms: [
+  number,
+  number,
+  number,
+  number,
+  'vendor' | 'worker',
+  'vendor_pickup' | 'worker_delivery',
+  string,
+][] = [
+  [
+    30,
+    90000,
+    7,
+    30,
+    'vendor',
+    'vendor_pickup',
+    'Make matching 10 cm cotton coasters with flat edges.',
+  ],
+  [
+    20,
+    50000,
+    5,
+    30,
+    'vendor',
+    'worker_delivery',
+    'Make small star charms with reinforced key rings.',
+  ],
+  [
+    15,
+    60000,
+    5,
+    30,
+    'worker',
+    'vendor_pickup',
+    'Crochet five flowers in each of three pastel shades.',
+  ],
+  [
+    5,
+    100000,
+    14,
+    60,
+    'vendor',
+    'vendor_pickup',
+    'Use sturdy cotton and double-stitch the handles.',
+  ],
+  [
+    12,
+    48000,
+    7,
+    20,
+    'worker',
+    'worker_delivery',
+    'Make soft stretch headbands in two sizes.',
+  ],
+  [
+    10,
+    60000,
+    10,
+    30,
+    'vendor',
+    'worker_delivery',
+    'Make 9 × 17 cm phone pouches with a loop closure.',
+  ],
+  [
+    20,
+    50000,
+    7,
+    30,
+    'vendor',
+    'vendor_pickup',
+    'Use ribbed stitches for reusable café cup sleeves.',
+  ],
+  [
+    8,
+    80000,
+    14,
+    45,
+    'worker',
+    'vendor_pickup',
+    'Make two sets of four round 30 cm table mats.',
+  ],
+  [
+    25,
+    50000,
+    7,
+    20,
+    'vendor',
+    'worker_delivery',
+    'Cover elastic bands fully with soft ruffled stitches.',
+  ],
+  [
+    5,
+    75000,
+    14,
+    45,
+    'vendor',
+    'vendor_pickup',
+    'Make five stuffed bears with embroidered faces.',
+  ],
+]
+
+export function previewProducts(): Opportunity[] {
+  return sampleTerms.map(
+    (
+      [
+        quantity,
+        pay_amount_mmk,
+        days,
+        daily_minutes_needed,
+        material_provider,
+        delivery_method,
+        description,
+      ],
+      i
+    ) => ({
+      id: '44444444-4444-4444-8444-55555555' + String(i + 1).padStart(4, '0'),
+      vendor_id: i % 2 ? PREVIEW_VENDOR_2_ID : PREVIEW_VENDOR_ID,
+      title: crochetProducts[i],
+      skill_required: 'crochet',
+      description,
+      quantity,
+      pay_amount_mmk,
+      daily_minutes_needed,
+      material_provider,
+      delivery_method,
+      deadline_date: deadlineIn(days),
+      status: 'open',
+      created_at: new Date().toISOString(),
+    })
+  )
 }
 
 export function createInitialPreviewDataset(): PreviewDataset {
@@ -323,7 +460,7 @@ export function createInitialPreviewDataset(): PreviewDataset {
     },
   ]
 
-  return {
+  return connectPreview({
     profiles,
     modules: SEED_LEARNING_MODULES,
     progress: [],
@@ -331,7 +468,310 @@ export function createInitialPreviewDataset(): PreviewDataset {
     applications,
     posts,
     householdItems,
+  })
+}
+
+// Fixed IDs let existing preview tabs upgrade once without replaying decisions.
+const workers: [string, number, string][] = [
+  [
+    'May Thiri',
+    45,
+    'I make flat cotton coasters with neat borders and consistent sizing.',
+  ],
+  [
+    'Su Mon',
+    60,
+    'I work in small batches of matching hair accessories and homeware.',
+  ],
+  [
+    'Hnin Wai',
+    90,
+    'I enjoy detailed motifs, reinforced key rings and patterned table linens.',
+  ],
+  [
+    'Ei Phyu',
+    30,
+    'I crochet miniature animals with hand-embroidered features.',
+  ],
+  [
+    'Khin Yadanar',
+    60,
+    'I make layered flowers and coordinate colours for gift sets.',
+  ],
+  [
+    'Thandar Win',
+    45,
+    'I specialise in dense cotton bags and reinforced handles.',
+  ],
+  [
+    'Nwe Ni',
+    90,
+    'I make ribbed headbands and matching sets of cotton coasters.',
+  ],
+  ['Aye Chan', 60, 'I crochet fitted phone cases and soft fabric accessories.'],
+]
+
+export function connectPreview(data: PreviewDataset): PreviewDataset {
+  if (!data.householdItems) {
+    data.householdItems = []
   }
+  if (data.connectedVersion) return seedSubmissionPhotos(data)
+  const ago = (days: number) =>
+    new Date(Date.now() - days * 86400000).toISOString()
+  const people = workers.map(
+    ([name, daily_minutes, previewBio], index): Profile => ({
+      id: '22222222-2222-4222-8222-22222222221' + index,
+      name,
+      daily_minutes,
+      previewBio,
+      role: 'worker',
+      business_name: null,
+      skills: ['crochet'],
+      is_work_ready: true,
+      experienced: false,
+      skill_goal: 'crochet',
+      busy_hours: '',
+      practice_sample_url: null,
+      daily_plan_json: null,
+      created_at: ago(65 + index),
+    })
+  )
+  data.profiles.push(...people)
+  const thiri = data.profiles.find((p) => p.id === PREVIEW_WORKER_ID)!
+  // Keep saved onboarding answers and existing learning progress intact.
+  if (
+    !thiri.daily_plan_json &&
+    !data.progress.some((p) => p.worker_id === thiri.id)
+  ) {
+    thiri.skills = Array.from(new Set([...thiri.skills, 'crochet']))
+    thiri.is_work_ready = true
+    thiri.created_at = ago(55)
+    people.push(thiri)
+  }
+  for (const person of people) {
+    data.modules
+      .filter((m) => m.skill === 'crochet')
+      .forEach((m) =>
+        data.progress.push({
+          worker_id: person.id,
+          module_id: m.id,
+          completed: true,
+          completed_at: ago(48 - m.order_index),
+          practice_sample_url: null,
+        })
+      )
+  }
+
+  const products = previewProducts().map((product, index) => {
+    const existing = data.opportunities.find((o) => o.id === product.id)
+    // Never move an existing application to a different vendor or reopen assigned work.
+    const occupied =
+      existing &&
+      (existing.status !== 'open' ||
+        data.applications.some((a) => a.opportunity_id === existing.id))
+    const row: Opportunity = {
+      ...product,
+      vendor_id: PREVIEW_VENDOR_ID,
+      daily_minutes_needed:
+        index === 3 ? 45 : index === 9 ? 30 : product.daily_minutes_needed,
+      created_at: ago(index === 7 || index === 9 ? 12 : 4),
+    }
+    if (existing && !occupied) Object.assign(existing, row)
+    else {
+      if (occupied) row.id = row.id.replace('55555555', '66666666')
+      data.opportunities.push(row)
+    }
+    return existing && !occupied ? existing : row
+  })
+
+  function order(
+    index: number,
+    key: number,
+    title: string,
+    days: number,
+    vendor = PREVIEW_VENDOR_ID
+  ) {
+    const row: Opportunity = {
+      ...products[index],
+      id: '44444444-4444-4444-8444-77777777770' + key,
+      title,
+      vendor_id: vendor,
+      created_at: ago(14 - days),
+      deadline_date: deadlineIn(days),
+    }
+    data.opportunities.push(row)
+    return row
+  }
+  function apply(
+    worker: Profile,
+    opportunity: Opportunity,
+    status: Application['status'],
+    days: number,
+    notes: string | null = null
+  ) {
+    if (status === 'paid') opportunity.status = 'completed'
+    if (status === 'assigned' || status === 'submitted')
+      opportunity.status = 'assigned'
+    data.applications.push({
+      id:
+        '55555555-5555-4555-8555-77777777' +
+        String(++sequence).padStart(4, '0'),
+      worker_id: worker.id,
+      opportunity_id: opportunity.id,
+      status,
+      submission_notes: notes,
+      submission_image_url: null,
+      created_at: ago(
+        days +
+          (status === 'applied'
+            ? 0
+            : status === 'paid'
+              ? 9
+              : status === 'submitted'
+                ? 6
+                : 1)
+      ),
+      updated_at: ago(days),
+    })
+  }
+  let sequence = 0
+  const [may, su, hnin, ei, khin, thandar, nwe, aye] = people
+  apply(may, products[0], 'applied', 1)
+  apply(su, products[0], 'applied', 2)
+  apply(hnin, products[1], 'applied', 1)
+  apply(ei, products[1], 'not_selected', 2)
+  apply(khin, products[2], 'assigned', 1)
+  apply(thandar, products[3], 'assigned', 2)
+  apply(nwe, products[4], 'applied', 1)
+  apply(aye, products[5], 'applied', 2)
+  apply(may, products[6], 'not_selected', 1)
+  apply(su, products[8], 'applied', 1)
+  apply(
+    hnin,
+    products[7],
+    'submitted',
+    1,
+    'Eight 30 cm mats blocked flat and bundled in two sets of four.'
+  )
+  apply(
+    ei,
+    products[9],
+    'submitted',
+    2,
+    'All five bears finished with embroidered faces. Seams checked and ends secured.'
+  )
+  apply(
+    nwe,
+    order(0, 1, 'Crochet Coasters — Previous Order', -15),
+    'paid',
+    16,
+    'Thirty cotton coasters packed in sets of six.'
+  )
+  apply(
+    aye,
+    order(8, 2, 'Crochet Scrunchies — Previous Order', -28),
+    'paid',
+    29,
+    'Packed 25 scrunchies in five matching colours.'
+  )
+
+  // Existing demo worker also has a history with the second vendor.
+  if (
+    thiri.is_work_ready &&
+    thiri.skills.includes('crochet') &&
+    thiri.daily_minutes >= 30
+  ) {
+    apply(
+      thiri,
+      order(
+        4,
+        3,
+        'Cotton Headbands for the Weekend Market',
+        7,
+        PREVIEW_VENDOR_2_ID
+      ),
+      'assigned',
+      2
+    )
+    apply(
+      thiri,
+      order(6, 4, 'Reusable Café Cup Sleeves', 3, PREVIEW_VENDOR_2_ID),
+      'submitted',
+      1,
+      'Twenty sleeves finished and checked against the sample cup.'
+    )
+    apply(
+      thiri,
+      order(1, 5, 'Star Keychains — Previous Order', -10, PREVIEW_VENDOR_2_ID),
+      'paid',
+      11,
+      'All twenty rings attached and checked.'
+    )
+  }
+  return seedSubmissionPhotos(data)
+}
+
+function seedSubmissionPhotos(data: PreviewDataset) {
+  if (data.connectedVersion === 2) return data
+  const examples = [
+    [
+      '0005',
+      'flowers',
+      'All 15 crochet flowers have been completed in three pastel colours. Each flower has been checked for consistent size and stitching.',
+    ],
+    [
+      '0006',
+      'tote-bags',
+      'All five crochet tote bags are completed. Handles, stitching, and bag dimensions have been checked.',
+    ],
+    [
+      '0013',
+      'coasters',
+      'All 30 crochet coasters have been completed, counted, and inspected for quality.',
+    ],
+  ]
+  for (const [suffix, product, notes] of examples) {
+    const app = data.applications.find(
+      (a) => a.id === '55555555-5555-4555-8555-77777777' + suffix
+    )
+    if (!app || app.submission_image_url) continue
+    const historical = product === 'coasters'
+    if (
+      historical
+        ? app.status !== 'paid' ||
+          app.submission_notes !==
+            'Thirty cotton coasters packed in sets of six.'
+        : app.status !== 'assigned' || app.submission_notes
+    )
+      continue
+    if (!historical) {
+      app.status = 'submitted'
+      app.updated_at = new Date().toISOString()
+    }
+    app.submitted_at = historical
+      ? new Date(Date.parse(app.updated_at) - 86400000).toISOString()
+      : app.updated_at
+    app.submission_image_url = '/demo/submissions/crochet-' + product + '.webp'
+    app.submission_notes = notes
+  }
+  // The previous examples contained notes alone. Let those workers supply real photos.
+  for (const app of data.applications) {
+    if (
+      app.status === 'submitted' &&
+      !app.submission_image_url &&
+      /^55555555-5555-4555-8555-7777777700(11|12|16)$/.test(app.id) &&
+      [
+        'Eight 30 cm mats blocked flat and bundled in two sets of four.',
+        'All five bears finished with embroidered faces. Seams checked and ends secured.',
+        'Twenty sleeves finished and checked against the sample cup.',
+      ].includes(app.submission_notes ?? '')
+    ) {
+      app.status = 'assigned'
+      app.submission_notes = null
+    }
+  }
+  data.connectedVersion = 2
+  return data
 }
 
 export function computeImpactReport(
@@ -379,7 +819,10 @@ export function computeImpactReport(
 
     const vendorProfile = profileMap.get(opp.vendor_id)
     const vendorName =
-      vendorProfile?.business_name || vendorProfile?.name || opp.vendor_name || 'Vendor'
+      vendorProfile?.business_name ||
+      vendorProfile?.name ||
+      opp.vendor_name ||
+      'Vendor'
 
     const existingVendor = vendorTotals.get(opp.vendor_id) ?? {
       vendor_id: opp.vendor_id,
@@ -414,7 +857,8 @@ export function computeImpactReport(
   const skillCounts = new Map<string, number>()
   for (const worker of workReadyWorkers) {
     for (const skill of worker.skills) {
-      const normalized = skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase()
+      const normalized =
+        skill.charAt(0).toUpperCase() + skill.slice(1).toLowerCase()
       skillCounts.set(normalized, (skillCounts.get(normalized) ?? 0) + 1)
     }
   }
@@ -422,7 +866,9 @@ export function computeImpactReport(
     skillCounts.set('Crochet', 0)
   }
 
-  const vendorIdsWithOpportunities = new Set(opportunities.map((o) => o.vendor_id))
+  const vendorIdsWithOpportunities = new Set(
+    opportunities.map((o) => o.vendor_id)
+  )
 
   return {
     work_ready_workers: workReadyWorkers.length,
@@ -445,9 +891,11 @@ export function computeImpactReport(
         compensation_mmk,
         completed_opportunities,
       })),
-    skill_breakdown: Array.from(skillCounts.entries()).map(([skill, ready_count]) => ({
-      skill,
-      ready_count,
-    })),
+    skill_breakdown: Array.from(skillCounts.entries()).map(
+      ([skill, ready_count]) => ({
+        skill,
+        ready_count,
+      })
+    ),
   }
 }

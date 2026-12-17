@@ -45,6 +45,7 @@ export interface DailyPlan {
 }
 
 export interface Profile {
+  previewBio?: string
   id: string
   name: string
   role: Role
@@ -97,6 +98,10 @@ export interface Opportunity {
   location?: string | null
   work_mode?: WorkMode
   deadline_date: string
+  material_provider?: 'vendor' | 'worker' | null
+  material_notes?: string | null
+  delivery_method?: 'vendor_pickup' | 'worker_delivery' | null
+  delivery_notes?: string | null
   status: OpportunityStatus
   created_at: string
 }
@@ -110,12 +115,14 @@ export interface Application {
   deadline_confirmed?: boolean
   submission_image_url: string | null
   submission_notes: string | null
+  submitted_at?: string | null
   created_at: string
   updated_at: string
   opportunity?: Opportunity
   worker?: Pick<
     Profile,
-    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests' | 'practice_sample_url'
+    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
+    | 'practice_sample_url' | 'previewBio'
   >
 }
 
