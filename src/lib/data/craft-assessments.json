@@ -1,0 +1,182 @@
+{
+  "72a00000-0000-4000-8000-000000000001": {
+    "activity": "Foundation chain sample",
+    "photoGuidance": "Show all 15 chains in one flat view.",
+    "criteria": [
+      "15 countable chains",
+      "Even loop size and tension",
+      "No tangled or twisted chain"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000002": {
+    "activity": "Single crochet row sample",
+    "photoGuidance": "Photograph the flat swatch with both edges visible.",
+    "criteria": [
+      "Three single crochet rows",
+      "14 stitches per row",
+      "Straight edges and even tension"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000003": {
+    "activity": "Completed crochet bag",
+    "photoGuidance": "Show the full bag and a close view of the handle and seams.",
+    "criteria": [
+      "Matching panels joined securely",
+      "Handle attached at both ends",
+      "Neatly finished yarn ends"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000004": {
+    "activity": "Basic tatting knot and stitch sample",
+    "photoGuidance": "Show the row of double stitches close up.",
+    "criteria": [
+      "Six double stitches visible",
+      "Both half stitches formed correctly",
+      "Stitches slide evenly along the thread"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000005": {
+    "activity": "Rings and chains lace sample",
+    "photoGuidance": "Show the ring, chain and picot join in one view.",
+    "criteria": [
+      "Closed ring without gaps",
+      "Even chain tension",
+      "Secure picot join"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000006": {
+    "activity": "Completed tatting lace accessory",
+    "photoGuidance": "Show the full accessory and a close-up of a join.",
+    "criteria": [
+      "Three consistent lace repeats",
+      "Secure joins and hidden ends",
+      "Accessory lies flat"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000007": {
+    "activity": "Basic felted shapes",
+    "photoGuidance": "Show the shapes on a work mat and the protected handling setup.",
+    "criteria": [
+      "Firm basic shapes",
+      "Smooth, intentional shaping",
+      "Safe needle handling setup visible"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000008": {
+    "activity": "Textured felted sample",
+    "photoGuidance": "Show the overall shape and a close-up of the texture.",
+    "criteria": [
+      "Stable base shape",
+      "Securely attached raised detail",
+      "Clean contrasting surface layer"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000009": {
+    "activity": "Completed felted animal",
+    "photoGuidance": "Show the whole animal and a second angle of its features.",
+    "criteria": [
+      "Head and body securely joined",
+      "Balanced shape and matching features",
+      "Tidy felt surface"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000010": {
+    "activity": "Folded and twisted shapes",
+    "photoGuidance": "Show the shapes and tucked wire ends.",
+    "criteria": [
+      "Evenly sized loops",
+      "Secure twists at the base",
+      "No exposed sharp tips"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000011": {
+    "activity": "Handmade pipe cleaner flowers",
+    "photoGuidance": "Show the petals and stem from the front and side.",
+    "criteria": [
+      "Consistent petals",
+      "Secure center and stem",
+      "Tucked wire ends"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000012": {
+    "activity": "Completed pipe cleaner bouquet",
+    "photoGuidance": "Show the full wrapped bouquet.",
+    "criteria": [
+      "At least five flowers",
+      "Balanced color and height",
+      "Secure wrap and tucked tips"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000013": {
+    "activity": "Basic embroidery sampler",
+    "photoGuidance": "Show both stitch lines in a close view.",
+    "criteria": [
+      "Running stitch line",
+      "Continuous backstitch line",
+      "Even fabric tension"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000014": {
+    "activity": "Floral embroidery sample",
+    "photoGuidance": "Show the motif and a close-up of the flower center.",
+    "criteria": [
+      "Recognizable stem and petals",
+      "Secure flower center",
+      "Neat stitch spacing"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000015": {
+    "activity": "Completed floral embroidery hoop",
+    "photoGuidance": "Show the full hoop and finished backing.",
+    "criteria": [
+      "Complete botanical motif",
+      "Secure thread ends",
+      "Tidy backing and evenly tensioned fabric"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000016": {
+    "activity": "Flower preparation exercise",
+    "photoGuidance": "Show selected stems and their prepared condition.",
+    "criteria": [
+      "Focal, filler and foliage stems identified",
+      "Leaves below waterline removed",
+      "Prepared and hydrated stems"
+    ],
+    "requiredPhotos": 1
+  },
+  "72a00000-0000-4000-8000-000000000017": {
+    "activity": "Small flower arrangement",
+    "photoGuidance": "Show the arrangement from front and top.",
+    "criteria": [
+      "Cohesive color palette",
+      "Balanced spiral stem placement",
+      "Secure tie without crushed blooms"
+    ],
+    "requiredPhotos": 2
+  },
+  "72a00000-0000-4000-8000-000000000018": {
+    "activity": "Completed premium flower bouquet",
+    "photoGuidance": "Show the full wrapped bouquet and binding.",
+    "criteria": [
+      "Clear focal group and balanced shape",
+      "Secure binding",
+      "Clean wrap and presentation"
+    ],
+    "requiredPhotos": 1
+  }
+}

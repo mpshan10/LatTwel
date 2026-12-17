@@ -1,0 +1,27 @@
+export type Assessment = {
+  id: string
+  worker_id: string
+  module_id: string
+  checked: number[]
+  photographs: string[]
+  notes: string
+  status: 'pending' | 'approved' | 'revision'
+  submitted_at: string
+  reviewed_at: string | null
+  feedback: string
+}
+
+export const assessmentLabels = {
+  pending: 'Pending Review',
+  approved: 'Completed',
+  revision: 'Revision Required',
+} as const
+
+export const assessmentColors = {
+  pending: 'bg-amber-50 text-amber-900',
+  approved: 'bg-emerald-50 text-emerald-900',
+  revision: 'bg-orange-50 text-orange-900',
+} as const
+
+export const evidenceTypes = ['image/jpeg','image/png','image/webp']
+export const maxEvidenceSize = 5 * 1024 * 1024
