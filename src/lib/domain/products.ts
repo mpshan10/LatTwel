@@ -1,4 +1,26 @@
-export const crochetProducts = [
+import catalog from './handmade-products.json'
+
+export type ProductLanguage = 'my' | 'en'
+export const productCategories = catalog
+
+export function categoryFor(skill: string) {
+  return catalog.find((category) => category.key === skill.trim().toLowerCase())
+}
+
+export function productLabel(
+  skill: string,
+  title: string,
+  language: ProductLanguage
+) {
+  return (
+    categoryFor(skill)?.products.find((product) => product.en === title)?.[
+      language
+    ] ?? title
+  )
+}
+
+// Keep the original preview order names stable for their linked applications.
+export const legacyCrochetProducts = [
   'Handmade Crochet Coasters',
   'Crochet Keychains',
   'Crochet Flowers',
@@ -19,7 +41,8 @@ export function deadlineIn(days: number) {
 }
 
 export interface OpportunityDraft {
-  title: string
+  category: string
+  productId: string
   description: string
   quantity: number
   payAmountMmk: number
@@ -32,10 +55,18 @@ export interface OpportunityDraft {
 }
 
 export function validateDraft(draft: OpportunityDraft) {
-  const { title, quantity, payAmountMmk, dailyMinutesNeeded, deadlineDate } =
-    draft
-  if (!crochetProducts.some((product) => product === title))
-    return 'Select a crochet product.'
+  const {
+    category,
+    productId,
+    quantity,
+    payAmountMmk,
+    dailyMinutesNeeded,
+    deadlineDate,
+  } = draft
+  if (
+    !categoryFor(category)?.products.some((product) => product.id === productId)
+  )
+    return 'Select a product from the chosen category.'
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999)
     return 'Enter 1 to 999 pieces.'
   if (

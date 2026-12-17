@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { validateDraft, type OpportunityDraft } from '@/lib/domain/products'
+import { categoryFor, validateDraft, type OpportunityDraft } from '@/lib/domain/products'
 import { checkPhoto, previewPhoto } from './work-photos'
 import { usePathname } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
@@ -309,7 +309,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
           const restored = JSON.parse(saved) as PreviewDataset
           const catalogChanged = restored.modules.length !== SEED_LEARNING_MODULES.length ||
             restored.modules.some(module => !SEED_LEARNING_MODULES.some(current => current.id === module.id))
-          const needsUpgrade = restored.connectedVersion !== 2 || catalogChanged
+          const needsUpgrade = restored.connectedVersion !== 3 || catalogChanged
           restored.modules = SEED_LEARNING_MODULES
           if (!restored.householdItems) {
             restored.householdItems = createInitialPreviewDataset().householdItems
@@ -924,7 +924,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
         return false
       }
       const problem = validateDraft(input)
-      if (problem || !input.materialProvider || !input.deliveryMethod) {
+      const category = categoryFor(input.category)
+      const product = category?.products.find(item => item.id === input.productId)
+      if (problem || !category || !product || !input.materialProvider || !input.deliveryMethod) {
         setError(problem || 'Choose materials and delivery options.')
         return false
       }
@@ -934,9 +936,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
       try {
         const row = {
           vendor_id: currentUser.id,
-          title: input.title,
+          title: product.en,
           description: input.description.trim(),
-          skill_required: 'crochet',
+          skill_required: category.key,
           quantity: input.quantity,
           pay_amount_mmk: input.payAmountMmk,
           daily_minutes_needed: input.dailyMinutesNeeded,
