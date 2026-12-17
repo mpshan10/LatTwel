@@ -23,6 +23,7 @@ import type { HouseholdItem } from '@/types/domain'
 interface AssistantContextValue {
   isOpen: boolean
   busy: boolean
+  lastError: string | null
   privateMode: boolean
   autoSpeak: boolean
   liveVoiceAvailable: boolean
@@ -32,11 +33,13 @@ interface AssistantContextValue {
   activeHint: AssistantContextHint | null
   openAssistant: (hint?: AssistantContextHint) => void
   closeAssistant: () => void
+  clearAssistantError: () => void
   togglePrivateMode: () => void
   toggleAutoSpeak: () => void
   clearChat: () => void
   sendText: (text: string, hint?: AssistantContextHint) => Promise<void>
   sendAudio: (blob: Blob, mimeType: string, hint?: AssistantContextHint) => Promise<void>
+  replaySpeech: (text: string) => Promise<void>
   undoLast: (entryId?: string) => Promise<void>
   toggleHouseholdDone: (itemId: string) => Promise<void>
 }
@@ -145,6 +148,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   const [isOpen, setIsOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [lastError, setLastError] = useState<string | null>(null)
   const [privateMode, setPrivateMode] = useState(false)
   const [autoSpeak, setAutoSpeak] = useState(true)
   const [geminiConfigured, setGeminiConfigured] = useState(false)
@@ -188,6 +192,11 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const clearChat = useCallback(() => {
     setMessages([])
     setUndoStack([])
+    setLastError(null)
+  }, [])
+
+  const clearAssistantError = useCallback(() => {
+    setLastError(null)
   }, [])
 
   const togglePrivateMode = useCallback(() => {
@@ -295,6 +304,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const clean = text.trim()
       if (!clean || !currentUser || currentUser.role !== 'worker' || busy) return
       setBusy(true)
+      setLastError(null)
       try {
         const effectiveHint = hint ?? activeHint ?? undefined
         const res = await fetch('/api/ai/assistant', {
@@ -312,9 +322,17 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             contextHint: effectiveHint,
           }),
         })
-        if (!res.ok) return
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null)
+          setLastError(
+            errJson?.error || 'လက်ထောက်နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+          )
+          return
+        }
         const data = (await res.json()) as AssistantTurnResponse
         await processResponse(clean, data)
+      } catch {
+        setLastError('ကွန်ရက်ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။')
       } finally {
         setBusy(false)
       }
@@ -337,10 +355,18 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     async (blob: Blob, mimeType: string, hint?: AssistantContextHint) => {
       if (!currentUser || currentUser.role !== 'worker' || busy) return
       setBusy(true)
+      setLastError(null)
       try {
         const effectiveHint = hint ?? activeHint ?? undefined
+        const ext = mimeType.includes('mp4')
+          ? 'm4a'
+          : mimeType.includes('ogg')
+            ? 'ogg'
+            : mimeType.includes('wav')
+              ? 'wav'
+              : 'webm'
         const form = new FormData()
-        form.append('audio', blob, 'voice-input.webm')
+        form.append('audio', blob, `voice-input.${ext}`)
         form.append(
           'payload',
           JSON.stringify({
@@ -359,9 +385,17 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           method: 'POST',
           body: form,
         })
-        if (!res.ok) return
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null)
+          setLastError(
+            errJson?.error || 'အသံဖိုင် ပေးပို့ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+          )
+          return
+        }
         const data = (await res.json()) as AssistantTurnResponse
         await processResponse('🎤 (အသံဖြင့် မေးမြန်းချက်)', data)
+      } catch {
+        setLastError('အသံဖိုင် ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
       } finally {
         setBusy(false)
       }
@@ -378,6 +412,16 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       applications,
       processResponse,
     ]
+  )
+
+  const replaySpeech = useCallback(
+    async (text: string) => {
+      const voiceMod = await import('@/lib/voice/turn-audio')
+      await voiceMod.speakBurmeseReply(text, {
+        useGeminiTts: geminiConfigured,
+      })
+    },
+    [geminiConfigured]
   )
 
   const undoLast = useCallback(
@@ -414,6 +458,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     () => ({
       isOpen,
       busy,
+      lastError,
       privateMode,
       autoSpeak,
       liveVoiceAvailable: geminiConfigured,
@@ -423,17 +468,20 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       activeHint,
       openAssistant,
       closeAssistant,
+      clearAssistantError,
       togglePrivateMode,
       toggleAutoSpeak,
       clearChat,
       sendText,
       sendAudio,
+      replaySpeech,
       undoLast,
       toggleHouseholdDone,
     }),
     [
       isOpen,
       busy,
+      lastError,
       privateMode,
       autoSpeak,
       geminiConfigured,
@@ -442,11 +490,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       activeHint,
       openAssistant,
       closeAssistant,
+      clearAssistantError,
       togglePrivateMode,
       toggleAutoSpeak,
       clearChat,
       sendText,
       sendAudio,
+      replaySpeech,
       undoLast,
       toggleHouseholdDone,
     ]

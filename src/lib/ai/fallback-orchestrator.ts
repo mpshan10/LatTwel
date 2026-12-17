@@ -321,11 +321,23 @@ export function runDeterministicAssistant(
 
   if (replyParts.length === 0) {
     const pendingCount = input.householdItems.filter((i) => !i.done).length
-    replyParts.push(
-      isEnglishOnly
-        ? `I'm ready to help with your Household Routine (${pendingCount} pending), Daily Plan, verified worker rights, or matching Opportunities. Tell me what your day looks like!`
-        : `သင့်အိမ်မှုလုပ်ငန်းစဉ် (${pendingCount} ခုကျန်ရှိ)၊ နေ့စဉ်သင်ယူမှုအစီအစဉ်၊ ဘေးကင်းရေးနှင့် အခွင့်အရေးလမ်းညွှန်များ သို့မဟုတ် ကိုက်ညီသောအလုပ်များအတွက် ကူညီပေးရန် အသင့်ရှိပါသည်။`
-    )
+    const isGreeting =
+      /^(hi|hello|hey|good\s*(morning|afternoon|evening)|mingalaba|မင်္ဂလာပါ|ဟယ်လို)[!.\s]*$/i.test(
+        query
+      )
+    if (isGreeting) {
+      replyParts.push(
+        isEnglishOnly
+          ? `Hello ${input.worker.name}! I'm LatTwel Intelligence. You have ${pendingCount} pending Household Routine item(s) today—tell me if you want help planning dinner, adjusting your Daily Plan, checking verified rights, or finding matching Opportunities.`
+          : `မင်္ဂလာပါ ${input.worker.name} ရှင်။ ယနေ့ အိမ်မှုလုပ်ငန်းစဉ် ${pendingCount} ခု ကျန်ရှိပါတယ်။ ညစာစီစဉ်ဖို့၊ သင်ယူမှုအစီအစဉ်ညှိဖို့၊ ဘေးကင်းရေးမေးဖို့ သို့မဟုတ် ကိုက်ညီတဲ့အလုပ်ရှာဖို့ ဘာကူညီပေးရမလဲရှင်။`
+      )
+    } else {
+      replyParts.push(
+        isEnglishOnly
+          ? `I'm ready to help with your Household Routine (${pendingCount} pending), Daily Plan, verified worker rights, or matching Opportunities. Tell me what your day looks like!`
+          : `သင့်အိမ်မှုလုပ်ငန်းစဉ် (${pendingCount} ခုကျန်ရှိ)၊ နေ့စဉ်သင်ယူမှုအစီအစဉ်၊ ဘေးကင်းရေးနှင့် အခွင့်အရေးလမ်းညွှန်များ သို့မဟုတ် ကိုက်ညီသောအလုပ်များအတွက် ကူညီပေးရန် အသင့်ရှိပါသည်။`
+      )
+    }
   }
 
   return {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mic, MicOff, PhoneOff, Radio } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useHer } from '@/lib/data/her-store'
 import type { GeminiLiveCallClient, LiveCallState } from '@/lib/voice/live-client'
 
 const STATUS_LABELS: Record<LiveCallState, string> = {
@@ -15,6 +16,7 @@ const STATUS_LABELS: Record<LiveCallState, string> = {
 }
 
 export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
+  const { currentUser, householdItems } = useHer()
   const clientRef = useRef<GeminiLiveCallClient | null>(null)
   const [state, setState] = useState<LiveCallState>('connecting')
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -32,7 +34,15 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
           if (detail) setErrorMsg(detail)
         })
         clientRef.current = client
-        await client.connect()
+        const nextSess = currentUser?.daily_plan_json?.sessions?.[0]
+        await client.connect({
+          workerName: currentUser?.name,
+          pendingHousehold: householdItems.filter((i) => !i.done).length,
+          nextSession: nextSess
+            ? `${nextSess.title} (${nextSess.timeWindow})`
+            : undefined,
+          workReadySkills: currentUser?.is_work_ready ? currentUser.skills : [],
+        })
       } catch (err) {
         if (!mounted) return
         setState('error')
@@ -49,6 +59,7 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
       clientRef.current?.disconnect()
       clientRef.current = null
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const toggleMute = () => {

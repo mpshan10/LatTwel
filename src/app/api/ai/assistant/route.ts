@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import {
-  getGeminiApiKey,
-  getGeminiModel,
+  callGeminiGenerateContentWithFallback,
+  getGeminiModelCandidates,
   normalizeAudioMime,
   validateAudioMagicBytes,
 } from '@/lib/ai/gemini'
@@ -13,6 +13,8 @@ import {
   AssistantAppliedMutationSchema,
   AssistantConfirmActionSchema,
   AssistantTurnResponseSchema,
+  type AssistantAppliedMutation,
+  type AssistantConfirmAction,
   type AssistantTurnResponse,
 } from '@/types/assistant'
 import type {
@@ -64,35 +66,47 @@ const ContextPayloadSchema = z.object({
     .optional(),
 })
 
-const GeminiAssistantRawSchema = z.object({
+const GeminiCoreSchema = z.object({
   reply: z.string().min(1),
   language: z.enum(['my', 'en', 'mixed']).default('my'),
   transcript: z.string().optional(),
   citationIds: z.array(z.string()).default([]),
-  appliedMutations: z.array(AssistantAppliedMutationSchema).default([]),
-  confirmActions: z.array(AssistantConfirmActionSchema).default([]),
+  appliedMutations: z.array(z.unknown()).default([]),
+  confirmActions: z.array(z.unknown()).default([]),
 })
+
+function extractJsonText(rawText: string): unknown {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
+  return JSON.parse(cleaned)
+}
 
 async function callGeminiAssistant(params: {
   payload: z.infer<typeof ContextPayloadSchema>
   audioBase64?: string
   audioMime?: string
 }): Promise<AssistantTurnResponse | null> {
-  const apiKey = getGeminiApiKey()
-  if (!apiKey) return null
-
   const { payload, audioBase64, audioMime } = params
   const ragPreview = retrieveVerifiedGuidance(payload.text, 4)
 
   const systemPrompt = [
-    'You are LatTwel Intelligence, a warm, practical, Burmese-first personal assistant for Workers balancing caregiving and handmade craft production.',
-    'Follow canonical terms: Worker (not woman/mother), Vendor, Opportunity, Application, Daily Plan, Household Routine, Verified Guidance.',
-    'Mirror the Worker language (Burmese, English, or mixed).',
+    'You are LatTwel Intelligence, a warm, empathetic, practical personal assistant for Workers in Myanmar balancing caregiving, household routines, skill learning, and handmade craft production.',
+    'Follow canonical terms: Worker (never say woman/mother/housewife), Vendor, Opportunity, Application, Daily Plan, Household Routine, Verified Guidance.',
+    'CONVERSATION & LANGUAGE RULES:',
+    '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
+    '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken Burmese into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
     'STRICT SAFETY & TRUST RULES:',
-    '1. Never invent legal citations. Only cite IDs from the provided VERIFIED_GUIDANCE list. If a legal/tax/visa question is outside those docs, say so honestly and mark it as non-legal-advice.',
-    '2. Never auto-apply to an Opportunity. Only emit confirm_apply_opportunity in confirmActions if worker.is_work_ready is true and daily_minutes >= opportunity.daily_minutes_needed.',
-    '3. Keep appliedMutations strictly to household items, daily plan updates, or profile preferences (location, work_mode, daily_minutes, busy_hours).',
-    '4. If audio is provided, transcribe what the Worker said into "transcript".',
+    '1. Never invent legal citations. Only cite IDs from VERIFIED_GUIDANCE_DOCS. If a legal/tax/visa question is outside those docs, say so honestly and note it is not formal legal advice.',
+    '2. Never auto-apply to an Opportunity. Only emit "confirm_apply_opportunity" in confirmActions if worker.is_work_ready is true AND worker.daily_minutes >= opportunity.daily_minutes_needed.',
+    '3. Keep appliedMutations strictly to these exact shapes:',
+    '   - {"type":"add_household_items","items":[{"title":"...","category":"chore"|"meal"|"grocery"|"family","time_window":"...","estimated_minutes":20,"notes":""}]}',
+    '   - {"type":"toggle_household_item","itemId":"...","done":true}',
+    '   - {"type":"remove_household_item","itemId":"..."}',
+    '   - {"type":"update_daily_plan","summary":"...","sessions":[{"day":1,"timeWindow":"...","moduleId":"..."|null,"title":"...","durationMinutes":30,"focus":"..."}]}',
+    '   - {"type":"update_preferences","daily_minutes":30,"busy_hours":"...","location":"...","work_mode":"remote"|"pickup"|"hybrid"}',
     '',
     'WORKER_PROFILE:',
     JSON.stringify({
@@ -117,7 +131,7 @@ async function callGeminiAssistant(params: {
         done: i.done,
       }))
     ),
-    'LEARNING_MODULES (incomplete first):',
+    'LEARNING_MODULES:',
     JSON.stringify(
       payload.modules.slice(0, 18).map((m) => ({
         id: m.id,
@@ -170,42 +184,50 @@ async function callGeminiAssistant(params: {
     parts.push({
       text: payload.text.trim()
         ? `Spoken audio plus note: ${payload.text}`
-        : 'Listen to the Worker audio and respond helpfully in the same language.',
+        : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the same language.',
     })
   } else {
     parts.push({ text: `Worker message: ${payload.text}` })
   }
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 15000)
+  const result = await callGeminiGenerateContentWithFallback(
+    getGeminiModelCandidates(),
+    {
+      contents: [{ parts }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.35,
+      },
+    },
+    18000
+  )
+
+  if (!result.ok) return null
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getGeminiModel())}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.35,
-          },
-        }),
-      }
-    )
-
-    if (!res.ok) return null
-    const data = await res.json()
-    const rawText: string | undefined =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text
+    const data = result.data as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
+    }
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
     if (!rawText) return null
 
-    const parsed = GeminiAssistantRawSchema.safeParse(JSON.parse(rawText))
-    if (!parsed.success) return null
+    const parsedCore = GeminiCoreSchema.safeParse(extractJsonText(rawText))
+    if (!parsedCore.success) return null
 
-    const effectiveText = [payload.text, parsed.data.transcript ?? '']
+    // Validate mutations and confirmActions individually so one minor mismatch never discards the turn
+    const validMutations: AssistantAppliedMutation[] = []
+    for (const item of parsedCore.data.appliedMutations) {
+      const m = AssistantAppliedMutationSchema.safeParse(item)
+      if (m.success) validMutations.push(m.data)
+    }
+
+    const validConfirms: AssistantConfirmAction[] = []
+    for (const item of parsedCore.data.confirmActions) {
+      const c = AssistantConfirmActionSchema.safeParse(item)
+      if (c.success) validConfirms.push(c.data)
+    }
+
+    const effectiveText = [payload.text, parsedCore.data.transcript ?? '']
       .join(' ')
       .trim()
 
@@ -217,7 +239,7 @@ async function callGeminiAssistant(params: {
     const citationMap = new Map(
       deterministicRag.matches.map((doc) => [doc.id, doc])
     )
-    for (const id of parsed.data.citationIds) {
+    for (const id of parsedCore.data.citationIds) {
       if (validIds.has(id) && !citationMap.has(id)) {
         const doc = getGuidanceById(id)
         if (doc) citationMap.set(id, doc)
@@ -231,7 +253,7 @@ async function callGeminiAssistant(params: {
     }
 
     // Filter confirm_apply_opportunity so LLM can never bypass Work-Ready gate
-    const filteredConfirm = parsed.data.confirmActions.filter((action) => {
+    const filteredConfirm = validConfirms.filter((action) => {
       if (action.type !== 'confirm_apply_opportunity') return true
       const opp = payload.opportunities.find((o) => o.id === action.opportunityId)
       if (!opp) return false
@@ -244,18 +266,18 @@ async function callGeminiAssistant(params: {
       )
     })
 
-    const planMutation = parsed.data.appliedMutations.find(
+    const planMutation = validMutations.find(
       (m) => m.type === 'update_daily_plan'
     )
 
     return AssistantTurnResponseSchema.parse({
-      reply: parsed.data.reply,
-      language: parsed.data.language,
-      transcript: parsed.data.transcript,
+      reply: parsedCore.data.reply,
+      language: parsedCore.data.language,
+      transcript: parsedCore.data.transcript,
       safetyAlerts,
       citations: Array.from(citationMap.values()).slice(0, 3),
       outOfCorpusLegal: deterministicRag.outOfCorpusLegal,
-      appliedMutations: parsed.data.appliedMutations,
+      appliedMutations: validMutations,
       confirmActions: filteredConfirm,
       updatedDailyPlan:
         planMutation && planMutation.type === 'update_daily_plan'
@@ -270,8 +292,6 @@ async function callGeminiAssistant(params: {
     })
   } catch {
     return null
-  } finally {
-    clearTimeout(timeout)
   }
 }
 

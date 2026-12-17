@@ -1,9 +1,19 @@
+import { z } from 'zod'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import {
   checkRateLimit,
   getGeminiApiKey,
   getGeminiLiveModel,
 } from '@/lib/ai/gemini'
+
+const LiveContextSchema = z
+  .object({
+    workerName: z.string().max(60).optional(),
+    pendingHousehold: z.number().int().min(0).max(100).optional(),
+    nextSession: z.string().max(160).optional(),
+    workReadySkills: z.array(z.string().max(40)).max(6).optional(),
+  })
+  .optional()
 
 export async function POST(request: Request) {
   try {
@@ -45,10 +55,27 @@ export async function POST(request: Request) {
       )
     }
 
+    const rawBody = await request.json().catch(() => undefined)
+    const parsedCtx = LiveContextSchema.safeParse(rawBody)
+    const ctx = parsedCtx.success ? parsedCtx.data : undefined
+
     const now = Date.now()
     const newSessionExpireTime = new Date(now + 60_000).toISOString()
     const expireTime = new Date(now + 5 * 60_000).toISOString()
     const model = getGeminiLiveModel()
+
+    const contextLines = [
+      ctx?.workerName ? `Worker name: ${ctx.workerName}.` : '',
+      ctx?.pendingHousehold !== undefined
+        ? `Pending household routine items today: ${ctx.pendingHousehold}.`
+        : '',
+      ctx?.nextSession ? `Next Daily Plan session: ${ctx.nextSession}.` : '',
+      ctx?.workReadySkills?.length
+        ? `Work-Ready skills: ${ctx.workReadySkills.join(', ')}.`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
 
     const tokenBody = {
       uses: 1,
@@ -58,11 +85,18 @@ export async function POST(request: Request) {
         model: `models/${model}`,
         generationConfig: {
           responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: 'Kore',
+              },
+            },
+          },
         },
         systemInstruction: {
           parts: [
             {
-              text: 'You are LatTwel Intelligence, a warm, empathetic Burmese-first voice assistant for Workers balancing caregiving and handmade craft production. Speak concise natural Burmese (or English if the Worker speaks English). Never give formal legal advice or invent citations, and remind Workers never to share OTPs/PINs or pay upfront job deposits.',
+              text: `You are LatTwel Intelligence, a warm, empathetic Burmese-first voice assistant for Workers balancing caregiving and handmade craft production. Speak concise natural spoken Burmese (or English if the Worker speaks English). Never give formal legal advice or invent citations, and remind Workers never to share OTPs/PINs or pay upfront job deposits. ${contextLines}`,
             },
           ],
         },
@@ -73,8 +107,8 @@ export async function POST(request: Request) {
     const timeout = setTimeout(() => controller.abort(), 10000)
 
     try {
-      let res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/auth_tokens?key=${encodeURIComponent(apiKey)}`,
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=${encodeURIComponent(apiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -82,18 +116,6 @@ export async function POST(request: Request) {
           body: JSON.stringify(tokenBody),
         }
       )
-
-      if (res.status === 404) {
-        res = await fetch(
-          `https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify(tokenBody),
-          }
-        )
-      }
 
       if (!res.ok) {
         return Response.json(
@@ -116,7 +138,7 @@ export async function POST(request: Request) {
         token,
         model: `models/${model}`,
         wsUrl:
-          'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained',
+          'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained',
       })
     } finally {
       clearTimeout(timeout)

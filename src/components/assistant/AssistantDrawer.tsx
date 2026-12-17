@@ -101,6 +101,7 @@ export function AssistantDrawer() {
   const {
     isOpen,
     busy,
+    lastError,
     privateMode,
     autoSpeak,
     liveVoiceAvailable,
@@ -109,17 +110,20 @@ export function AssistantDrawer() {
     activeHint,
     openAssistant,
     closeAssistant,
+    clearAssistantError,
     togglePrivateMode,
     toggleAutoSpeak,
     clearChat,
     sendText,
     sendAudio,
+    replaySpeech,
     undoLast,
     toggleHouseholdDone,
   } = useAssistant()
 
   const [input, setInput] = useState('')
   const [recording, setRecording] = useState(false)
+  const [recordSeconds, setRecordSeconds] = useState(0)
   const [voiceNote, setVoiceNote] = useState<string | null>(null)
   const [hasOpenedOnce, setHasOpenedOnce] = useState(false)
   const [liveCallOpen, setLiveCallOpen] = useState(false)
@@ -141,6 +145,17 @@ export function AssistantDrawer() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages.length, busy])
+
+  useEffect(() => {
+    if (!recording) {
+      setRecordSeconds(0)
+      return
+    }
+    const interval = setInterval(() => {
+      setRecordSeconds((s) => s + 1)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [recording])
 
   useEffect(() => {
     if (undoStack.length === 0) {
@@ -429,8 +444,21 @@ export function AssistantDrawer() {
                       </div>
                     ))}
 
-                    <div className="rounded-2xl border border-[#e7e2ee] bg-white px-4 py-3 text-xs leading-[1.8] text-[#141218] whitespace-pre-line">
-                      {msg.text}
+                    <div className="rounded-2xl border border-[#e7e2ee] bg-white px-4 py-3 text-xs leading-[1.8] text-[#141218] space-y-2">
+                      <p className="whitespace-pre-line">{msg.text}</p>
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#f3f1f6]">
+                        <span className="text-[10px] font-semibold text-[#8c8498]">
+                          {resp?.source === 'gemini' ? 'Gemini AI' : 'အခြေခံစနစ်'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void replaySpeech(msg.text)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold text-[#5b34b4] hover:bg-[#f2ecfc] cursor-pointer"
+                        >
+                          <Volume2 className="h-3 w-3" />
+                          နားထောင်ရန်
+                        </button>
+                      </div>
                     </div>
 
                     {msg.mutationLabels && msg.mutationLabels.length > 0 && (
@@ -604,6 +632,25 @@ export function AssistantDrawer() {
             တိုက်ရိုက်ဖုန်းခေါ်မေးရန်
           </button>
         </div>
+
+        {lastError && (
+          <div className="flex items-center justify-between gap-2 text-[11px] leading-relaxed text-rose-800 bg-rose-50 rounded-xl px-3 py-1.5">
+            <span>{lastError}</span>
+            <button
+              type="button"
+              onClick={clearAssistantError}
+              className="font-bold underline cursor-pointer shrink-0"
+            >
+              ပိတ်
+            </button>
+          </div>
+        )}
+
+        {recording && (
+          <p className="text-[11px] font-semibold text-rose-700 bg-rose-50 rounded-xl px-3 py-1.5">
+            ● အသံဖမ်းနေသည် · 0:{String(recordSeconds).padStart(2, '0')} — ပြီးလျှင် အနီရောင်ခလုတ်ကို ထပ်နှိပ်ပါ
+          </p>
+        )}
 
         {voiceNote && (
           <p className="text-[11px] leading-relaxed text-amber-800 bg-amber-50 rounded-xl px-3 py-1.5">
