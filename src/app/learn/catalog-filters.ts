@@ -6,6 +6,21 @@ import type { Assessment } from './assessment-data'
 export const learningStatuses = ['Not Started', 'In Progress', 'Pending Review', 'Revision Required', 'Completed'] as const
 export type LearningStatus = typeof learningStatuses[number]
 
+export const learningStatusLabels: Record<LearningStatus, string> = {
+  'Not Started': 'မစတင်ရသေးပါ',
+  'In Progress': 'လေ့လာနေဆဲ',
+  'Pending Review': 'စစ်ဆေးရန် စောင့်ဆိုင်းနေသည်',
+  'Revision Required': 'ပြန်လည်ပြင်ဆင်ရန် လိုအပ်သည်',
+  Completed: 'ပြီးမြောက်ပြီး',
+}
+
+export const difficultyLabels: Record<string, string> = {
+  Beginner: 'အခြေခံအဆင့်',
+  'Beginner practice': 'အခြေခံ လေ့ကျင့်ခန်း',
+  Intermediate: 'အလယ်အလတ်အဆင့်',
+  Advanced: 'အဆင့်မြင့်',
+}
+
 export const statusColors: Record<LearningStatus,string> = {
   'Not Started': 'bg-[#f3f1f6] text-[#625b6e]',
   'In Progress': 'bg-[#f2ecfc] text-[#4a2898]',

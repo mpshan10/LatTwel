@@ -11,7 +11,7 @@ export function YouTubeVideoPlayer({ video }: {
   const [playing,setPlaying] = useState(false)
   const [thumbnailMissing,setThumbnailMissing] = useState(false)
   const id = youtubeVideoId(video.url)
-  if (!id) return <p>This tutorial is unavailable. Follow the written instructions below.</p>
+  if (!id) return <p>ဤဗီဒီယို သင်ခန်းစာကို ကြည့်ရှု၍မရပါ။ အောက်ပါ အဆင့်ဆင့် လမ်းညွှန်ချက်အတိုင်း လေ့ကျင့်ပါ။</p>
   const start = Math.max(0,Math.floor(video.startSeconds ?? 0))
   return <>
     <div className={styles.player}>
@@ -29,8 +29,8 @@ export function YouTubeVideoPlayer({ video }: {
     </div>
     <div className={styles.videoCaption}>
       <div><h3>{video.title}</h3><p>{video.creator}{video.duration && ' · ' + video.duration}</p></div>
-      <a className={styles.outlineLink} href={'https://www.youtube.com/watch?v=' + id + (start ? '&t=' + start + 's' : '')} target="_blank" rel="noreferrer">Watch on YouTube <ExternalLink size={14} /></a>
+      <a className={styles.outlineLink} href={'https://www.youtube.com/watch?v=' + id + (start ? '&t=' + start + 's' : '')} target="_blank" rel="noreferrer">YouTube တွင် ကြည့်ရန် <ExternalLink size={14} /></a>
     </div>
-    {playing && <p className="text-sm">If playback is restricted, use Watch on YouTube or follow the written instructions.</p>}
+    {playing && <p className="text-sm">ဗီဒီယို ဖွင့်၍မရပါက YouTube တွင် ကြည့်ရန် ခလုတ်ကို နှိပ်ပါ သို့မဟုတ် အောက်ပါစာသား လမ်းညွှန်ချက်အတိုင်း လေ့ကျင့်ပါ။</p>}
   </>
 }

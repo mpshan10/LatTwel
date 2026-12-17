@@ -22,7 +22,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: false,
-      reason: 'Sign in as a Worker and complete onboarding to check match.',
+      reason: 'ကိုက်ညီမှုစစ်ဆေးရန် လုပ်သားအဖြစ် ဝင်ရောက်ပြီး စတင်သတ်မှတ်မှုကို ဖြည့်သွင်းပါ။',
     }
   }
 
@@ -36,7 +36,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: false,
-      reason: `Complete the ${opportunity.skill_required} Learning Path and get your evidence approved and allow at least ${opportunity.daily_minutes_needed} min/day.`,
+      reason: `${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်၍ အထောက်အထား အတည်ပြုချက်ရယူပြီး တစ်နေ့အနည်းဆုံး ${opportunity.daily_minutes_needed} မိနစ် အားလပ်ချိန်သတ်မှတ်ပါ။`,
     }
   }
 
@@ -45,7 +45,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: true,
-      reason: `Complete the ${opportunity.skill_required} Learning Path and have your evidence approved to become Work-Ready.`,
+      reason: `အလုပ်အသင့်ဖြစ်ရန် ${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်ပြီး အထောက်အထား အတည်ပြုချက် ရယူပါ။`,
     }
   }
 
@@ -54,7 +54,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: true,
       timeFit: false,
-      reason: `Requires ${opportunity.daily_minutes_needed} min/day (your profile is set to ${worker.daily_minutes} min/day).`,
+      reason: `တစ်နေ့ ${opportunity.daily_minutes_needed} မိနစ် လိုအပ်ပါသည် (သင့်ပရိုဖိုင်တွင် တစ်နေ့ ${worker.daily_minutes} မိနစ် သတ်မှတ်ထားသည်)။`,
     }
   }
 
@@ -62,6 +62,6 @@ export function evaluateOpportunityMatch(
     eligible: true,
     skillReady: true,
     timeFit: true,
-    reason: `Matched: Work-Ready in ${opportunity.skill_required} and fits your ${worker.daily_minutes} min/day schedule.`,
+    reason: `ကိုက်ညီသည် - ${opportunity.skill_required} ကျွမ်းကျင်မှု အလုပ်အသင့်ဖြစ်ပြီး သင့်တစ်နေ့ ${worker.daily_minutes} မိနစ် အချိန်ဇယားနှင့် ကိုက်ညီပါသည်။`,
   }
 }

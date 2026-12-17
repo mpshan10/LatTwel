@@ -1,6 +1,6 @@
-# HER — Project User Journey & System Flow
+# LatTwel — Project User Journey & System Flow
 
-A simple, easy-to-read user journey for the whole team so everyone understands how **Women (Mothers)** and **Vendors (Businesses)** move through **HER** from start to finish.
+A simple, easy-to-read user journey for the whole team so everyone understands how **Women (Mothers)** and **Vendors (Businesses)** move through **LatTwel** from start to finish.
 
 ---
 
@@ -8,17 +8,17 @@ A simple, easy-to-read user journey for the whole team so everyone understands h
 
 1. **Vendor posts demand** — A business submits a production request (e.g., *30 handmade crochet coasters*).
 2. **Woman joins & sets her schedule** — A mother shares her household routine, free time, and skill goal.
-3. **HER Intelligence builds her daily plan** — AI creates a realistic daily learning schedule around her family duties.
+3. **LatTwel Intelligence builds her daily plan** — AI creates a realistic daily learning schedule around her family duties.
 4. **Woman learns & becomes Work-Ready** — She finishes the practical Crochet learning path and uploads a practice photo.
 5. **Woman matches, works & gets paid** — She unlocks the matching order, applies, submits her finished product photo, and the vendor approves & pays.
-6. **Community & Impact grow** — She shares her win in **HER Circle**, and **HER Impact** updates live with real employment and earnings data.
+6. **Community & Impact grow** — She shares her win in **LatTwel Circle**, and **LatTwel Impact** updates live with real employment and earnings data.
 
 ---
 
 ## 2. User Journey A — Woman / Mother (Primary User)
 
 ### Step 1: Landing & Sign In (`/`)
-- Sees HER's mission: *"Learn a skill around your schedule and earn from real business orders."*
+- Sees LatTwel's mission: *"Learn a skill around your schedule and earn from real business orders."*
 - Clicks **"Continue as Woman"** (or logs in).
 
 ### Step 2: Personal Onboarding (`/onboarding`)
@@ -28,18 +28,18 @@ A simple, easy-to-read user journey for the whole team so everyone understands h
   - What skill do you want to learn? (e.g., *Crochet*)
 - Submits profile.
 
-### Step 3: HER Intelligence — AI Daily Schedule (`/learn`)
+### Step 3: LatTwel Intelligence — AI Daily Schedule (`/learn`)
 - Immediately receives a personalized daily plan that fits her free windows:
   - *10:00 AM – 10:20 AM:* Watch Basic Chain Stitch lesson
   - *2:00 PM – 2:25 PM:* Practice 10 rows of Single Crochet
 - Can click **"Regenerate Plan"** anytime if her day changes.
 
-### Step 4: HER Learn — Skill Development (`/learn`)
+### Step 4: LatTwel Learn — Skill Development (`/learn`)
 - Completes short, practical **Crochet** modules (step-by-step guide + checklist).
 - Uploads a photo of her final practice piece (e.g., a sample crochet coaster).
 - **Result:** Her profile updates to **"Work-Ready: Crochet"**.
 
-### Step 5: HER Opportunities — Matching & Applying (`/opportunities`)
+### Step 5: LatTwel Opportunities — Matching & Applying (`/opportunities`)
 - Opens the marketplace and sees real vendor orders.
 - Orders matching Crochet now show **"Matched — Ready to Apply"** (instead of locked).
 - Clicks **"Apply Now"** on a vendor's crochet coaster order.
@@ -51,7 +51,7 @@ A simple, easy-to-read user journey for the whole team so everyone understands h
   - **Submitted** → she uploads a photo of the finished items + short note
   - **Completed & Paid** → vendor approves, and her earnings total updates
 
-### Step 7: HER Circle — Community Support (`/circle`)
+### Step 7: LatTwel Circle — Community Support (`/circle`)
 - Shares a photo of her first completed order or asks a question.
 - Connects with other mothers through tags (**Tips**, **Wins**, **Support**), likes, and comments.
 
@@ -68,7 +68,7 @@ A simple, easy-to-read user journey for the whole team so everyone understands h
   - **Required Skill:** *Crochet*
   - **Quantity & Pay:** *20 units — $160 total*
   - **Deadline:** *7 days*
-- Publishes the order — it immediately appears in **HER Opportunities**.
+- Publishes the order — it immediately appears in **LatTwel Opportunities**.
 
 ### Step 3: Review & Assign Applicants (`/vendor`)
 - Sees work-ready women who applied, along with their verified Crochet skill badge and practice portfolio photo.
@@ -79,7 +79,7 @@ A simple, easy-to-read user journey for the whole team so everyone understands h
 - Clicks **"Approve & Mark Paid"**.
 
 ### Step 5: View Social Impact Report (`/impact`)
-- Opens **HER Impact** to see the transparent impact of their orders:
+- Opens **LatTwel Impact** to see the transparent impact of their orders:
   - Number of women supported
   - Completed assignments
   - Total compensation paid to women
@@ -109,4 +109,4 @@ Every feature should smoothly lead the user to the **next step** with a clear bu
 - After **Onboarding** → button to **View My AI Schedule & Lessons** (`/learn`)
 - After **Finishing Crochet Path** → button to **Explore Matching Opportunities** (`/opportunities`)
 - After **Applying** → button to **Track My Assignments** (`/assignments`)
-- After **Getting Paid** → button to **Share Win in HER Circle** (`/circle`) & **View Impact** (`/impact`)
+- After **Getting Paid** → button to **Share Win in LatTwel Circle** (`/circle`) & **View Impact** (`/impact`)

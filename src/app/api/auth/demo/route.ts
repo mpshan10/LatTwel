@@ -29,13 +29,13 @@ export async function POST(request: Request) {
 
     const email =
       parsed.data.role === 'worker'
-        ? process.env.DEMO_WORKER_EMAIL || 'worker.demo@her.local'
-        : process.env.DEMO_VENDOR_EMAIL || 'vendor.demo@her.local'
+        ? process.env.DEMO_WORKER_EMAIL || 'worker.demo@lattwel.local'
+        : process.env.DEMO_VENDOR_EMAIL || 'vendor.demo@lattwel.local'
 
     const password =
       parsed.data.role === 'worker'
-        ? process.env.DEMO_WORKER_PASSWORD || 'HerDemoPassword123!'
-        : process.env.DEMO_VENDOR_PASSWORD || 'HerDemoPassword123!'
+        ? process.env.DEMO_WORKER_PASSWORD || 'LatTwelDemoPassword123!'
+        : process.env.DEMO_VENDOR_PASSWORD || 'LatTwelDemoPassword123!'
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email,

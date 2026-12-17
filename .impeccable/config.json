@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-17T14:18:39.002Z",
+        "reason": "user confirmed: user explicitly requested Inter + Noto Sans Myanmar Google Fonts link"
+      }
+    ]
+  }
+}

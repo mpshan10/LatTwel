@@ -37,8 +37,8 @@ import type {
   WorkerModuleProgress,
 } from '@/types/domain'
 
-const STORAGE_KEY = 'her_preview_dataset_v1'
-const ROLE_STORAGE_KEY = 'her_preview_role_v1'
+const STORAGE_KEY = 'lattwel_preview_dataset_v1'
+const ROLE_STORAGE_KEY = 'lattwel_preview_role_v1'
 
 interface HerContextValue {
   mode: 'supabase-live' | 'local-preview'
@@ -281,8 +281,11 @@ export function HerProvider({ children }: { children: ReactNode }) {
 
     if (typeof window !== 'undefined') {
       try {
-        const saved = window.sessionStorage.getItem(STORAGE_KEY)
-        const savedUserId = window.sessionStorage.getItem(ROLE_STORAGE_KEY)
+        const current = window.sessionStorage.getItem(STORAGE_KEY)
+        const saved = current ?? window.sessionStorage.getItem('her_preview_dataset_v1')
+        const savedUserId = window.sessionStorage.getItem(
+          current === null && saved ? 'her_preview_role_v1' : ROLE_STORAGE_KEY
+        )
         if (saved) {
           const restored = JSON.parse(saved) as PreviewDataset
           const catalogChanged = restored.modules.length !== SEED_LEARNING_MODULES.length ||
@@ -295,7 +298,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
               ? { ...profile, daily_plan_json: null } : profile)
           }
           setDataset(next)
-          if (needsUpgrade && !persistPreview(next)) {
+          if ((needsUpgrade || current === null) && !persistPreview(next, savedUserId)) {
             setError('Preview storage is full. Changes may not survive a refresh.')
           }
         }
@@ -393,7 +396,6 @@ export function HerProvider({ children }: { children: ReactNode }) {
           ? {
               id: worker.id,
               previewBio: worker.previewBio,
-              practice_sample_url: worker.practice_sample_url,
               name: worker.name,
               is_work_ready: worker.is_work_ready,
               skills: worker.skills,
@@ -401,6 +403,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
               experienced: worker.experienced,
               skill_goal: worker.skill_goal,
               craft_interests: worker.craft_interests,
+              practice_sample_url: worker.practice_sample_url,
             }
           : undefined,
       }
@@ -979,7 +982,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
   const createCirclePost: HerContextValue['createCirclePost'] = useCallback(
     async ({ tag, content, imageFile }) => {
       if (!currentUser || currentUser.role !== 'worker') {
-        setError('HER Circle is a Worker-only community.')
+        setError('LatTwel Circle is a Worker-only community.')
         return false
       }
       if (!content.trim()) return false

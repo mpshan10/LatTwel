@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatMmk(amount: number): string {
-  return `${new Intl.NumberFormat('en-US').format(Math.round(amount))} MMK`
+  return `${new Intl.NumberFormat('en-US').format(Math.round(amount))} ကျပ်`
 }
 
 export function formatDate(value: string): string {

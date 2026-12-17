@@ -36,8 +36,8 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 
 const DEMO_USERS = [
   {
-    email: process.env.DEMO_WORKER_EMAIL || 'worker.demo@her.local',
-    password: process.env.DEMO_WORKER_PASSWORD || 'HerDemoPassword123!',
+    email: process.env.DEMO_WORKER_EMAIL || 'worker.demo@lattwel.local',
+    password: process.env.DEMO_WORKER_PASSWORD || 'LatTwelDemoPassword123!',
     profile: {
       name: 'Thiri',
       role: 'worker',
@@ -51,8 +51,8 @@ const DEMO_USERS = [
     },
   },
   {
-    email: 'may.worker@her.local',
-    password: 'HerDemoPassword123!',
+    email: 'may.worker@lattwel.local',
+    password: 'LatTwelDemoPassword123!',
     profile: {
       name: 'May',
       role: 'worker',
@@ -66,8 +66,8 @@ const DEMO_USERS = [
     },
   },
   {
-    email: process.env.DEMO_VENDOR_EMAIL || 'vendor.demo@her.local',
-    password: process.env.DEMO_VENDOR_PASSWORD || 'HerDemoPassword123!',
+    email: process.env.DEMO_VENDOR_EMAIL || 'vendor.demo@lattwel.local',
+    password: process.env.DEMO_VENDOR_PASSWORD || 'LatTwelDemoPassword123!',
     profile: {
       name: 'Daw Aye',
       role: 'vendor',
@@ -191,10 +191,10 @@ async function run() {
         likes_count: 14,
       },
     ])
-    console.log('Seeded HER Circle posts.')
+    console.log('Seeded LatTwel Circle posts.')
   }
 
-  console.log('HER demo seed complete.')
+  console.log('LatTwel demo seed complete.')
 }
 
 run().catch((err) => {

@@ -12,7 +12,7 @@
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
-  "name": "her-platform",
+  "name": "lattwel-platform",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
