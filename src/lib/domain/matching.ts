@@ -36,7 +36,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: false,
-      reason: `Complete the ${opportunity.skill_required} Learning Path (with Practice Sample) and allow at least ${opportunity.daily_minutes_needed} min/day.`,
+      reason: `Complete the ${opportunity.skill_required} Learning Path and get your evidence approved and allow at least ${opportunity.daily_minutes_needed} min/day.`,
     }
   }
 
@@ -45,7 +45,7 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: true,
-      reason: `Complete the ${opportunity.skill_required} Learning Path and upload a Practice Sample to become Work-Ready.`,
+      reason: `Complete the ${opportunity.skill_required} Learning Path and have your evidence approved to become Work-Ready.`,
     }
   }
 
