@@ -82,6 +82,8 @@ export interface Application {
   opportunity_id: string
   worker_id: string
   status: ApplicationStatus
+  worker_message?: string
+  deadline_confirmed?: boolean
   submission_image_url: string | null
   submission_notes: string | null
   created_at: string

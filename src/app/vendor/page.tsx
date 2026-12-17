@@ -20,6 +20,8 @@ import { formatDate, formatMmk } from '@/lib/utils'
 export default function VendorPortalPage() {
   const {
     currentUser,
+    mode,
+    profiles,
     opportunities,
     applications,
     busy,
@@ -94,6 +96,18 @@ export default function VendorPortalPage() {
             <Store className="h-3.5 w-3.5" />
             Vendor Portal · {currentUser.business_name || currentUser.name}
           </Badge>
+          {mode === 'local-preview' && (
+            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              Preview as Vendor
+              <select className="rounded-xl border border-[#e7e2ee] bg-white px-3 py-2"
+                value={currentUser.id} disabled={busy}
+                onChange={event => switchDemoRole('vendor', event.target.value)}>
+                {profiles.filter(p => p.role === 'vendor').map(p => (
+                  <option key={p.id} value={p.id}>{p.business_name || p.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
             Publish Demand &amp; Approve Work
           </h1>
@@ -315,6 +329,19 @@ export default function VendorPortalPage() {
                           </div>
                         </div>
 
+                        {(app.worker_message || app.deadline_confirmed) && (
+                          <div className="rounded-xl bg-[#f2ecfc] p-4 text-sm space-y-2">
+                            {app.worker_message && <>
+                              <h4 className="font-bold text-[#5b34b4]">Message from {app.worker?.name || 'Worker'}</h4>
+                              <p className="whitespace-pre-wrap break-words">{app.worker_message}</p>
+                            </>}
+                            {app.deadline_confirmed && (
+                              <p className="flex items-center gap-2 text-emerald-800 font-semibold">
+                                <CheckCircle2 size={16}/> Deadline confirmed · {formatDate(opp.deadline_date)}
+                              </p>
+                            )}
+                          </div>
+                        )}
                         {app.worker?.practice_sample_url &&
                           app.status === 'applied' && (
                             <div className="space-y-1.5">

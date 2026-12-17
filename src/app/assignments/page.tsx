@@ -16,6 +16,20 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Textarea } from '@/components/ui/input'
 import { formatDate, formatMmk } from '@/lib/utils'
 import type { ApplicationStatus } from '@/types/domain'
+import { itemRate } from '../opportunities/summary'
+
+const sections = ['In progress', 'Awaiting review', 'Applications', 'History'] as const
+type Section = typeof sections[number]
+const sectionFor: Record<ApplicationStatus, Section> = {
+  assigned: 'In progress', submitted: 'Awaiting review', applied: 'Applications',
+  paid: 'History', not_selected: 'History',
+}
+const emptyMessage: Record<Section, string> = {
+  'In progress': 'When a Vendor selects you, your unfinished work will appear here.',
+  'Awaiting review': 'No Work Submissions are waiting for Vendor approval.',
+  Applications: 'No Applications are awaiting a Vendor decision.',
+  History: 'Paid and unselected Applications will appear here.',
+}
 
 const PIPELINE: { key: ApplicationStatus; label: string }[] = [
   { key: 'applied', label: 'Applied' },
@@ -32,6 +46,9 @@ export default function AssignmentsPage() {
   const {
     currentUser,
     applications,
+    error,
+    loading,
+    mode,
     busy,
     switchDemoRole,
     submitApplicationWork,
@@ -39,6 +56,11 @@ export default function AssignmentsPage() {
 
   const [notesByApp, setNotesByApp] = useState<Record<string, string>>({})
   const [filesByApp, setFilesByApp] = useState<Record<string, File | null>>({})
+  const [section, setSection] = useState<Section | null>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'applications'
+      ? 'Applications' : null
+  )
+  if (loading) return <p role="status">Loading My Work…</p>
 
   if (!currentUser || currentUser.role !== 'worker') {
     return (
@@ -63,6 +85,11 @@ export default function AssignmentsPage() {
   }
 
   const myApps = applications.filter((a) => a.worker_id === currentUser.id)
+  const active = section ?? sections.find(s => myApps.some(a => sectionFor[a.status] === s)) ?? 'In progress'
+  const visible = myApps.filter(a => sectionFor[a.status] === active)
+    .sort((a, b) => active === 'In progress'
+      ? (a.opportunity?.deadline_date ?? '').localeCompare(b.opportunity?.deadline_date ?? '')
+      : b.updated_at.localeCompare(a.updated_at))
   const totalEarnedMmk = myApps
     .filter((a) => a.status === 'paid')
     .reduce((sum, a) => sum + (a.opportunity?.pay_amount_mmk ?? 0), 0)
@@ -73,6 +100,7 @@ export default function AssignmentsPage() {
     const file = filesByApp[appId] ?? null
     const ok = await submitApplicationWork(appId, notes, file)
     if (ok) {
+      setSection('Awaiting review')
       setNotesByApp((prev) => ({ ...prev, [appId]: '' }))
       setFilesByApp((prev) => ({ ...prev, [appId]: null }))
     }
@@ -87,11 +115,11 @@ export default function AssignmentsPage() {
             Work Fulfillment &amp; Payouts
           </Badge>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
-            My Applications &amp; Work
+            My Work
           </h1>
         </div>
 
-        <Card className="px-6 py-4 flex items-center gap-4">
+        <Card className="px-6 py-4 flex items-center gap-4 md:py-3 md:translate-y-3">
           <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
             <Wallet className="h-5 w-5" />
           </div>
@@ -106,11 +134,19 @@ export default function AssignmentsPage() {
         </Card>
       </div>
 
-      {myApps.length === 0 ? (
+      <div role="group" aria-label="Filter My Work" className="flex flex-wrap gap-2">
+        {sections.map(s => (
+          <Button key={s} variant={active === s ? 'accent' : 'outline'}
+            aria-pressed={active === s} disabled={busy} onClick={() => setSection(s)}>
+            {s} <span className="rounded-full bg-black/10 px-2">{myApps.filter(a => sectionFor[a.status] === s).length}</span>
+          </Button>
+        ))}
+      </div>
+      {visible.length === 0 ? (
         <Card className="text-center space-y-4 py-12">
-          <CardTitle>No Applications yet</CardTitle>
+          <CardTitle>{active}</CardTitle>
           <CardDescription>
-            Explore matched Opportunities to submit your first Application.
+            {emptyMessage[active]}
           </CardDescription>
           <div className="pt-2">
             <Link href="/opportunities">
@@ -123,7 +159,7 @@ export default function AssignmentsPage() {
         </Card>
       ) : (
         <div className="space-y-5">
-          {myApps.map((app) => {
+          {visible.map((app) => {
             const currentIdx = stageIndex(app.status)
             const opp = app.opportunity
             return (
@@ -159,7 +195,8 @@ export default function AssignmentsPage() {
                     </Badge>
                     {opp && (
                       <p className="text-xl font-black text-[#141218]">
-                        {formatMmk(opp.pay_amount_mmk)}
+                        {itemRate(opp)}
+                        <span className="block text-sm font-medium text-[#625b6e]">{formatMmk(opp.pay_amount_mmk)} payout</span>
                       </p>
                     )}
                   </div>
@@ -192,12 +229,15 @@ export default function AssignmentsPage() {
 
                 {app.status === 'applied' && (
                   <p className="text-sm text-[#625b6e]">
-                    Application sent. Switch to the <strong>Vendor</strong> role
-                    in the header to review your Practice Sample and assign this
-                    Opportunity.
+                    Application sent. Waiting for the Vendor to select a Worker.
                   </p>
                 )}
 
+                {app.status === 'submitted' && (
+                  <p role="status" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950">
+                    Work Submission sent. Waiting for Vendor approval before payout.
+                  </p>
+                )}
                 {app.status === 'assigned' && (
                   <form
                     onSubmit={(e) => handleWorkSubmit(e, app.id)}
@@ -206,20 +246,20 @@ export default function AssignmentsPage() {
                     <div className="space-y-1">
                       <h3 className="text-base font-black text-[#141218] flex items-center gap-2">
                         <Upload className="h-4 w-4 text-[#5b34b4]" />
-                        Upload Work Submission
+                        Submit finished work
                       </h3>
                       <p className="text-xs text-[#625b6e]">
-                        Share a clear photo of your finished crochet pieces and
-                        short completion notes for Vendor approval.
+                        {opp?.description}
                       </p>
                     </div>
 
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-[#141218]">
-                        Finished pieces photo
+                        Finished pieces photo (required)
                       </span>
                       <Input
                         type="file"
+                        required
                         accept="image/*"
                         onChange={(e) =>
                           setFilesByApp((prev) => ({
@@ -228,16 +268,19 @@ export default function AssignmentsPage() {
                           }))
                         }
                       />
+                      {filesByApp[app.id] && (
+                        <span className="block text-sm text-[#625b6e]">Selected: {filesByApp[app.id]?.name}</span>
+                      )}
                     </label>
 
                     <label className="block space-y-1.5">
                       <span className="text-xs font-semibold text-[#141218]">
-                        Completion notes
+                        Completion notes (required)
                       </span>
                       <Textarea
                         required
                         maxLength={500}
-                        placeholder="e.g. All 20 cotton coasters completed, steamed flat, and counted."
+                        placeholder="How many pieces did you finish? What did you check?"
                         value={notesByApp[app.id] ?? ''}
                         onChange={(e) =>
                           setNotesByApp((prev) => ({
@@ -248,8 +291,10 @@ export default function AssignmentsPage() {
                       />
                     </label>
 
-                    <Button type="submit" variant="accent" disabled={busy}>
-                      Submit Finished Work
+                    {mode === 'local-preview' && <p className="text-xs text-[#625b6e]">Local Preview · Use a sample photo. It stays in this browser session.</p>}
+                    {error && <p role="alert" className="text-red-700">{error}</p>}
+                    <Button type="submit" variant="accent" disabled={busy || !filesByApp[app.id] || !notesByApp[app.id]?.trim()}>
+                      {busy ? 'Sending…' : 'Submit for review'}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </form>
