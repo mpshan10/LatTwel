@@ -1,32 +1,26 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { CraftArt } from './CraftArt'
 import {
   ArrowRight,
   Briefcase,
-  Calendar,
-  CheckCircle2,
   Clock,
-  Lock,
-  Package,
+
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
-import { evaluateOpportunityMatch } from '@/lib/domain/matching'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { itemRate, rankOpenOpportunities } from './summary'
 
 export default function OpportunitiesPage() {
-  const router = useRouter()
   const {
     currentUser,
     opportunities,
     applications,
     busy,
     switchDemoRole,
-    applyToOpportunity,
   } = useHer()
 
   if (!currentUser || currentUser.role !== 'worker') {
@@ -51,7 +45,7 @@ export default function OpportunitiesPage() {
     )
   }
 
-  const openOpportunities = opportunities.filter((o) => o.status === 'open')
+  const openOpportunities = rankOpenOpportunities(opportunities, currentUser.skills, currentUser.daily_minutes)
   const myAppsByOpp = new Map(
     applications
       .filter((a) => a.worker_id === currentUser.id)
@@ -64,14 +58,17 @@ export default function OpportunitiesPage() {
         <div className="space-y-2">
           <Badge>
             <Briefcase className="h-3.5 w-3.5" />
-            HER Opportunities · Demand Marketplace
+            Worker marketplace
           </Badge>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
-            Matched Opportunities
+            Open Opportunities
           </h1>
           <p className="text-sm md:text-base text-[#625b6e]">
-            Matching checks both <strong>Work-Ready</strong> skill proof and your{' '}
-            <strong>{currentUser.daily_minutes} min/day</strong> availability.
+            {openOpportunities.some(item => item.recommended)
+              ? 'Your skills come first. Among those matches, we show Opportunities that fit your daily schedule first.'
+              : currentUser.skills.length
+                ? 'No matches for your skills yet. Browse all open Opportunities below.'
+                : 'Add skills to your Worker profile to see matching Opportunities first.'}
           </p>
         </div>
 
@@ -88,109 +85,37 @@ export default function OpportunitiesPage() {
           <CardTitle>No open Opportunities right now</CardTitle>
           <CardDescription>
             Switch to the Vendor role in the header to publish a new crochet
-            production request.
+            Opportunity.
           </CardDescription>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5">
-          {openOpportunities.map((opp) => {
-            const match = evaluateOpportunityMatch(currentUser, opp)
-            const existingApp = myAppsByOpp.get(opp.id)
-
+        <div className="grid grid-cols-1 gap-6 md:auto-rows-fr md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+          {openOpportunities.map(({opp, recommended}) => {
+            const applied = myAppsByOpp.has(opp.id)
             return (
-              <Card key={opp.id} className="space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-2 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#5b34b4]">
-                        {opp.vendor_name}
-                      </span>
-                      <Badge variant="neutral" className="capitalize">
-                        {opp.skill_required}
-                      </Badge>
-                      {existingApp ? (
-                        <Badge variant="default" className="capitalize">
-                          Application: {existingApp.status.replace('_', ' ')}
-                        </Badge>
-                      ) : match.eligible ? (
-                        <Badge variant="success">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Matched — Ready to Apply
-                        </Badge>
-                      ) : (
-                        <Badge variant="warning">
-                          <Lock className="h-3.5 w-3.5" />
-                          Locked
-                        </Badge>
-                      )}
-                    </div>
-
-                    <h2 className="text-2xl font-black tracking-tight text-[#141218]">
-                      {opp.title}
-                    </h2>
-                    {opp.description && (
-                      <p className="text-sm text-[#625b6e]">{opp.description}</p>
-                    )}
-                  </div>
-
-                  <div className="text-left md:text-right">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#625b6e]">
-                      Total Pay
-                    </p>
-                    <p className="text-2xl md:text-3xl font-black tracking-tight text-[#5b34b4]">
-                      {formatMmk(opp.pay_amount_mmk)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-5 border-y border-[#e7e2ee] py-3.5 text-xs font-medium text-[#625b6e]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Package className="h-4 w-4 text-[#5b34b4]" />
-                    {opp.quantity} pieces
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-[#5b34b4]" />
-                    {opp.daily_minutes_needed} min/day needed
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-[#5b34b4]" />
-                    Due {formatDate(opp.deadline_date)}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-sm text-[#625b6e]">{match.reason}</p>
-
-                  {existingApp ? (
-                    <Link href="/assignments">
-                      <Button variant="secondary">
-                        View in My Work
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </Link>
-                  ) : match.eligible ? (
-                    <Button
-                      variant="accent"
-                      disabled={busy}
-                      onClick={async () => {
-                        const ok = await applyToOpportunity(opp.id)
-                        if (ok) router.push('/assignments')
-                      }}
-                    >
-                      Apply Now
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  ) : !match.skillReady ? (
-                    <Link href="/learn">
-                      <Button variant="outline">Complete Learning Path</Button>
-                    </Link>
-                  ) : (
-                    <Link href="/onboarding">
-                      <Button variant="outline">Update Daily Availability</Button>
-                    </Link>
+              <Link
+                key={opp.id}
+                href={`/opportunities/${encodeURIComponent(opp.id)}`}
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e7e2ee] bg-white transition hover:border-purple-300 hover:shadow-md focus-visible:outline-purple-700"
+              >
+                <div className="relative h-32">
+                  <CraftArt title={opp.title} />
+                  {(applied || recommended) && (
+                    <span className="absolute top-2 left-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-800">
+                      {applied ? 'Applied' : 'Recommended for you'}
+                    </span>
                   )}
                 </div>
-              </Card>
+                <div className="flex flex-1 flex-col gap-1 px-4 py-3">
+                  <p className="truncate text-xs font-semibold text-[#625b6e]">{opp.vendor_name || 'Vendor'}</p>
+                  <h2 className="line-clamp-2 text-lg leading-tight font-bold group-hover:text-[#5b34b4] md:min-h-[2.5em]">{opp.title}</h2>
+                  <p className="truncate text-sm text-[#625b6e]">{opp.description}</p>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-2">
+                    <strong className="text-[#5b34b4]">{itemRate(opp)}</strong>
+                    <span className="flex items-center gap-1 text-xs"><Clock size={14}/>{opp.daily_minutes_needed} min/day</span>
+                  </div>
+                </div>
+              </Link>
             )
           })}
         </div>
