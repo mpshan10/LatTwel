@@ -184,9 +184,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
         : null
       if (vendorApplicants?.error) throw new Error('Could not load applicant profiles.')
       const applicantProfiles = (vendorApplicants?.data ?? []).map((item: {
-        id: string; name: string; skills: string[]; is_work_ready: boolean; experienced: boolean; daily_minutes: number; skill_goal: string; craft_interests: string[]
+        id: string; name: string; bio?: string; skills: string[]; is_work_ready: boolean; experienced: boolean; daily_minutes: number; skill_goal: string; craft_interests: string[]
       }): Profile => ({
-        ...item, role: 'worker', business_name: null, busy_hours: '',
+        ...item, bio: item.bio ?? '', role: 'worker', business_name: null, busy_hours: '',
         practice_sample_url: null, daily_plan_json: null, created_at: '',
       }))
       const publicVendors = (vendorNames?.data ?? []).filter((item: { id: string }) => !ownProfiles.some(profile => profile.id === item.id)).map((item: {
@@ -417,7 +417,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
         worker: worker
           ? {
               id: worker.id,
-              previewBio: worker.previewBio,
+              bio: worker.bio,
+              previewBio: worker.bio || worker.previewBio,
               name: worker.name,
               is_work_ready: worker.is_work_ready,
               skills: worker.skills,
@@ -817,6 +818,8 @@ export function HerProvider({ children }: { children: ReactNode }) {
             opportunity_id: opportunityId,
             worker_id: currentUser.id,
             status: 'applied',
+            worker_message: message.trim(),
+            deadline_confirmed: confirmed,
           })
           if (insertErr) throw new Error(insertErr.message)
           await loadFromSupabase()

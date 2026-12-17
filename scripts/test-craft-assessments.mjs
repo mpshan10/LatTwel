@@ -5,7 +5,7 @@ import test from 'node:test'
 const read = path => readFileSync(path, 'utf8').replace(/^\uFEFF/, '')
 const catalog = JSON.parse(read('src/lib/data/craft-catalog.json'))
 const assessments = JSON.parse(read('src/lib/data/craft-assessments.json'))
-const migration = read('supabase/migrations/0004_all_modules_proof.sql')
+const migration = read('supabase/migrations/0005_seed_catalog.sql')
 const modules = catalog.flatMap(category => category.modules)
 
 test('six categories contain eighteen unique assessments', () => {
@@ -24,7 +24,9 @@ for (const module of modules) {
     assert.ok(assessment.requiredPhotos >= 1 && assessment.requiredPhotos <= 3)
     assert.ok(migration.includes("'"+module.id+"'"))
     if (assessment.requiredPhotos > 1) {
-      assert.ok(migration.includes('required_photo_count = '+assessment.requiredPhotos+" where id = '"+module.id+"'"))
+      assert.ok(
+        new RegExp("'" + module.id + "'[^\\n]+, " + assessment.requiredPhotos + "\\)").test(migration)
+      )
     }
   })
 }

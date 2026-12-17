@@ -45,6 +45,7 @@ export interface DailyPlan {
 }
 
 export interface Profile {
+  bio?: string
   previewBio?: string
   id: string
   name: string
@@ -116,14 +117,29 @@ export interface Application {
   submission_image_url: string | null
   submission_notes: string | null
   submitted_at?: string | null
+  paid_at?: string | null
   created_at: string
   updated_at: string
   opportunity?: Opportunity
   worker?: Pick<
     Profile,
-    'id' | 'name' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
+    'id' | 'name' | 'bio' | 'is_work_ready' | 'skills' | 'daily_minutes' | 'experienced' | 'skill_goal' | 'craft_interests'
     | 'practice_sample_url' | 'previewBio'
   >
+}
+
+export interface PayoutTransaction {
+  id: string
+  application_id: string
+  opportunity_id: string
+  vendor_id: string
+  worker_id: string
+  amount_mmk: number
+  currency: string
+  status: 'recorded' | 'disbursed' | 'failed'
+  payment_method: string
+  reference_note: string
+  recorded_at: string
 }
 
 export interface CirclePost {

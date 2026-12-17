@@ -42,12 +42,16 @@ const DEMO_USERS = [
       name: 'Thiri',
       role: 'worker',
       business_name: null,
-      skills: [],
-      is_work_ready: false,
+      bio: 'Balancing caregiving responsibilities while crafting neat cotton crochet pieces.',
+      skills: ['crochet'],
+      is_work_ready: true,
       experienced: false,
       daily_minutes: 30,
       busy_hours: '7:00–9:00 AM school run, 5:30–7:30 PM family dinner',
       skill_goal: 'crochet',
+      craft_interests: ['crochet'],
+      location: 'Yangon',
+      work_mode: 'remote',
     },
   },
   {
@@ -57,12 +61,16 @@ const DEMO_USERS = [
       name: 'May',
       role: 'worker',
       business_name: null,
-      skills: [],
-      is_work_ready: false,
+      bio: 'Experienced crocheter specializing in table mats and cup sleeves.',
+      skills: ['crochet'],
+      is_work_ready: true,
       experienced: true,
       daily_minutes: 45,
       busy_hours: '8:00–10:00 AM chores',
       skill_goal: 'crochet',
+      craft_interests: ['crochet'],
+      location: 'Mandalay',
+      work_mode: 'remote',
     },
   },
   {
@@ -123,35 +131,50 @@ async function run() {
       .insert([
         {
           vendor_id: vendorId,
-          title: '20 Handmade Cotton Crochet Coasters',
+          title: 'Handmade Crochet Coasters',
           description:
             'Natural beige 10cm cotton coasters for our Yangon cafe retail shelf. Consistent flat edge required.',
           skill_required: 'crochet',
           quantity: 20,
           pay_amount_mmk: 36000,
           daily_minutes_needed: 30,
+          material_availability: 'provided',
+          material_provider: 'vendor',
+          delivery_method: 'vendor_pickup',
+          location: 'Yangon',
+          work_mode: 'pickup',
           deadline_date: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
           status: 'open',
         },
         {
           vendor_id: vendorId,
-          title: '12 Pastel Crochet Cup Sleeves',
+          title: 'Crochet Cup Sleeves',
           description: 'Soft cotton sleeves for takeaway coffee cups.',
           skill_required: 'crochet',
           quantity: 12,
           pay_amount_mmk: 24000,
           daily_minutes_needed: 20,
+          material_availability: 'provided',
+          material_provider: 'vendor',
+          delivery_method: 'worker_delivery',
+          location: 'Yangon',
+          work_mode: 'remote',
           deadline_date: new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10),
           status: 'open',
         },
         {
           vendor_id: vendorId,
-          title: '15 Botanical Crochet Table Mats',
+          title: 'Crochet Table Mats',
           description: 'Completed pilot batch for local craft boutique.',
           skill_required: 'crochet',
           quantity: 15,
           pay_amount_mmk: 45000,
           daily_minutes_needed: 30,
+          material_availability: 'provided',
+          material_provider: 'vendor',
+          delivery_method: 'vendor_pickup',
+          location: 'Yangon',
+          work_mode: 'remote',
           deadline_date: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
           status: 'completed',
         },
@@ -162,12 +185,26 @@ async function run() {
 
     const completedOpp = insertedOpps?.find((o) => o.status === 'completed')
     if (completedOpp) {
-      await supabase.from('applications').insert({
+      const { data: paidApp } = await supabase.from('applications').insert({
         opportunity_id: completedOpp.id,
         worker_id: mayId,
         status: 'paid',
+        worker_message: 'Ready to complete on time.',
+        deadline_confirmed: true,
         submission_notes: 'All 15 table mats steamed flat and packed neatly.',
-      })
+        paid_at: new Date().toISOString(),
+      }).select().single()
+      if (paidApp) {
+        await supabase.from('payout_transactions').insert({
+          application_id: paidApp.id,
+          opportunity_id: completedOpp.id,
+          vendor_id: vendorId,
+          worker_id: mayId,
+          amount_mmk: completedOpp.pay_amount_mmk,
+          status: 'recorded',
+          payment_method: 'platform_recorded',
+        })
+      }
     }
     console.log('Seeded MMK Opportunities and historical paid Application.')
   }
