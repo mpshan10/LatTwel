@@ -5,17 +5,18 @@ import photoManifest from '@/lib/data/opportunity-photos.json'
 type ReferencePhoto = {
   src: string
   title: string
-  author: string
-  license: string
-  licenseUrl: string
-  source: string
+  author?: string
+  license?: string
+  licenseUrl?: string
+  source?: string
 }
 
 const photos: Record<string, ReferencePhoto> = photoManifest
 
 export function opportunityPhoto(skill: string, title: string) {
+  const category = skill.trim().toLowerCase()
   if (title === 'Crochet Bags') return photos['Handmade Crochet Bag']
-  return photos[title] ?? photos[skill.trim().toLowerCase()]
+  return photos[`${category}:${title.trim()}`] ?? photos[title] ?? photos[category]
 }
 
 export function OpportunityPhoto({ skill, title }: { skill: string; title: string }) {
