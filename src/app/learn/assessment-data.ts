@@ -17,10 +17,23 @@ export const assessmentLabels = {
   revision: 'ပြန်လည်ပြင်ဆင်ရန် လိုအပ်သည်',
 } as const
 
+export const assessmentLabelsEn = {
+  pending: 'Pending Review',
+  approved: 'Completed',
+  revision: 'Revision Required',
+} as const
+
+export function getAssessmentLabel(
+  status: keyof typeof assessmentLabels,
+  lang: 'my' | 'en' = 'my'
+): string {
+  return lang === 'en' ? assessmentLabelsEn[status] : assessmentLabels[status]
+}
+
 export const assessmentColors = {
-  pending: 'bg-amber-50 text-amber-900',
-  approved: 'bg-emerald-50 text-emerald-900',
-  revision: 'bg-orange-50 text-orange-900',
+  pending: 'bg-petal-cream text-espresso-on-honey',
+  approved: 'bg-petal-cream text-golden-ochre',
+  revision: 'bg-almond-beige text-deep-cocoa',
 } as const
 
 export const evidenceTypes = ['image/jpeg','image/png','image/webp']

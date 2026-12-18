@@ -19,6 +19,7 @@ import {
   computeImpactReport,
   createInitialPreviewDataset,
   connectPreview,
+  upgradePreviewProfileExamples,
   PREVIEW_VENDOR_ID,
   PREVIEW_WORKER_ID,
   SEED_LEARNING_MODULES,
@@ -314,7 +315,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
           if (!restored.householdItems) {
             restored.householdItems = createInitialPreviewDataset().householdItems
           }
-          const next = connectPreview(restored)
+          const next = upgradePreviewProfileExamples(connectPreview(restored))
           if (catalogChanged) {
             next.profiles = next.profiles.map(profile => profile.role === 'worker'
               ? { ...profile, daily_plan_json: null } : profile)
@@ -1164,10 +1165,13 @@ export function HerProvider({ children }: { children: ReactNode }) {
                 id: crypto.randomUUID(),
                 author_id: currentUser.id,
                 author_name: currentUser.name,
+                community_id: 'c1111111-1111-4111-8111-111111111109',
+                title: content.trim().slice(0, 80),
                 tag,
                 content: content.trim(),
                 image_url: imageUrl,
                 likes_count: 0,
+                comments_count: 0,
                 created_at: new Date().toISOString(),
               },
               ...prev.posts,

@@ -19,6 +19,7 @@ export const PREVIEW_VENDOR_2_ID = '33333333-3333-4333-8333-333333333302'
 export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
+  demoProfileVersion?: number
   connectedVersion?: number
   selectedWorker?: string
   selectedVendor?: string
@@ -401,22 +402,32 @@ export function createInitialPreviewDataset(): PreviewDataset {
       id: '66666666-6666-4666-8666-666666666601',
       author_id: PREVIEW_MAY_ID,
       author_name: 'မေ',
+      community_id: 'c1111111-1111-4111-8111-111111111101',
+      community_slug: 'crochet',
+      community_name_my: 'ဇာထိုးပညာ',
+      title: 'ပထမဆုံး နမူနာကွက်ကို နေ့အလင်းရောင်မှာ ဓာတ်ပုံရိုက်စစ်ဆေးနည်း',
       tag: 'Tips',
       content:
         'ပထမဆုံး နမူနာကွက်ကို နေ့အလင်းရောင်မှာ ဓာတ်ပုံရိုက်ကြည့်လိုက်တာက အနားစောင်းမညီတာကို စောစောသိစေပြီး ခွက်အောက်ခံအသုတ်လိုက်ထိုးတဲ့အခါ အရမ်းအထောက်အကူဖြစ်ပါတယ်။',
       image_url: null,
       likes_count: 7,
+      comments_count: 0,
       created_at: isoDaysAgo(3),
     },
     {
       id: '66666666-6666-4666-8666-666666666602',
       author_id: PREVIEW_MAY_ID,
       author_name: 'မေ',
+      community_id: 'c1111111-1111-4111-8111-111111111101',
+      community_slug: 'crochet',
+      community_name_my: 'ဇာထိုးပညာ',
+      title: 'နေ့လယ် ကလေးအိပ်ချိန်မှာ ထိုးရင်း ၄၅,၀၀၀ ကျပ် ရရှိခဲ့ပါပြီ',
       tag: 'Wins',
       content:
         'နေ့လယ် ကလေးအိပ်ချိန်လေးတွေမှာ ထိုးရင်း ပန်းပုံဖော်စားပွဲခင်း ၁၅ ခု ပြီးသွားလို့ အိမ်မှာနေရင်း ၄၅,၀၀၀ ကျပ် ရရှိခဲ့ပါပြီ။',
       image_url: null,
       likes_count: 14,
+      comments_count: 0,
       created_at: isoDaysAgo(1),
     },
   ]
@@ -930,5 +941,22 @@ export function computeImpactReport(
         ready_count,
       })
     ),
+  }
+}
+
+// Add the example profile history to an older preview session without replacing edits.
+export function upgradePreviewProfileExamples(previous: PreviewDataset): PreviewDataset {
+  if (previous.demoProfileVersion === 1) return previous
+  const seed = createInitialPreviewDataset()
+  const jobIds = new Set(['44444444-4444-4444-8444-444444444405','44444444-4444-4444-8444-444444444406'])
+  const worker = previous.profiles.find(p => p.id === PREVIEW_WORKER_ID)
+  const addSkills = worker && !worker.skills.length && !previous.progress.some(p => p.worker_id === PREVIEW_WORKER_ID)
+  return {
+    ...previous, demoProfileVersion: 1,
+    profiles: previous.profiles.map(p => p.id === PREVIEW_WORKER_ID && addSkills
+      ? { ...p, skills: ['crochet','embroidery'], is_work_ready: true } : p),
+    progress: addSkills ? [...previous.progress, ...seed.progress] : previous.progress,
+    opportunities: [...previous.opportunities, ...seed.opportunities.filter(o => jobIds.has(o.id) && !previous.opportunities.some(p => p.id === o.id))],
+    applications: [...previous.applications, ...seed.applications.filter(a => jobIds.has(a.opportunity_id) && !previous.applications.some(p => p.id === a.id))],
   }
 }

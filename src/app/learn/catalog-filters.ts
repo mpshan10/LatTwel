@@ -14,6 +14,10 @@ export const learningStatusLabels: Record<LearningStatus, string> = {
   Completed: 'ပြီးမြောက်ပြီး',
 }
 
+export function getLearningStatusLabel(status: LearningStatus, lang: 'my' | 'en' = 'my'): string {
+  return lang === 'en' ? status : learningStatusLabels[status]
+}
+
 export const difficultyLabels: Record<string, string> = {
   Beginner: 'အခြေခံအဆင့်',
   'Beginner practice': 'အခြေခံ လေ့ကျင့်ခန်း',
@@ -21,12 +25,16 @@ export const difficultyLabels: Record<string, string> = {
   Advanced: 'အဆင့်မြင့်',
 }
 
+export function getDifficultyLabel(difficulty: string, lang: 'my' | 'en' = 'my'): string {
+  return lang === 'en' ? difficulty : (difficultyLabels[difficulty] ?? difficulty)
+}
+
 export const statusColors: Record<LearningStatus,string> = {
-  'Not Started': 'bg-[#f3f1f6] text-[#625b6e]',
-  'In Progress': 'bg-[#f2ecfc] text-[#4a2898]',
-  'Pending Review': 'bg-amber-50 text-amber-900',
-  'Revision Required': 'bg-orange-50 text-orange-900',
-  Completed: 'bg-emerald-50 text-emerald-900',
+  'Not Started': 'bg-sandstone-band text-warm-umber',
+  'In Progress': 'bg-petal-cream text-golden-ochre',
+  'Pending Review': 'bg-petal-cream text-espresso-on-honey',
+  'Revision Required': 'bg-almond-beige text-deep-cocoa',
+  Completed: 'bg-petal-cream text-golden-ochre',
 }
 
 export function learningStatus(completed: boolean, progress?: Assessment['status'] | 'practice'): LearningStatus {
@@ -49,7 +57,7 @@ export function filterModules(modules: LearningModule[], filters: typeof default
     if (filters.duration === 'short' && minutes >= 30) return false
     if (filters.duration === 'medium' && (minutes < 30 || minutes > 60)) return false
     if (filters.duration === 'long' && minutes <= 60) return false
-    const searchText = [module.title, craftLabel(module.skill),module.summary,...module.steps,...(tutorial?.skills ?? []),...(tutorial?.materials ?? []),...(tutorial?.outcomes ?? [])].join(' ').toLowerCase()
+    const searchText = [module.title, craftLabel(module.skill, 'my'), craftLabel(module.skill, 'en'), module.summary,...module.steps,...(tutorial?.skills ?? []),...(tutorial?.materials ?? []),...(tutorial?.outcomes ?? [])].join(' ').toLowerCase()
     return terms.every(term => searchText.includes(term))
   })
 }

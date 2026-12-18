@@ -26,7 +26,9 @@ export type ApplicationStatus =
   | 'paid'
   | 'not_selected'
 
-export type CircleTag = 'Tips' | 'Wins' | 'Support'
+export type CircleTag = 'Tips' | 'Wins' | 'Support' | 'Question' | 'Progress'
+
+export type CircleSort = 'hot' | 'new' | 'top'
 
 export interface DailyPlanSession {
   day: number
@@ -62,6 +64,7 @@ export interface Profile {
   work_mode?: WorkMode
   practice_sample_url: string | null
   daily_plan_json: DailyPlan | null
+  peer_matching_enabled?: boolean
   created_at: string
 }
 
@@ -142,15 +145,121 @@ export interface PayoutTransaction {
   recorded_at: string
 }
 
+export interface Community {
+  id: string
+  slug: string
+  name_en: string
+  name_my: string
+  description_my: string
+  skill_slug: string | null
+  category: 'craft' | 'life'
+  accent_color: string
+  icon_name: string
+  sort_order: number
+  member_count?: number
+  post_count?: number
+  is_joined?: boolean
+}
+
 export interface CirclePost {
   id: string
   author_id: string
   author_name?: string
+  author_is_work_ready?: boolean
+  community_id: string
+  community_slug?: string
+  community_name_my?: string
+  title: string
   tag: CircleTag
   content: string
   image_url: string | null
   likes_count: number
+  comments_count: number
+  upvoted_by_me?: boolean
   created_at: string
+}
+
+export interface CircleComment {
+  id: string
+  post_id: string
+  parent_id: string | null
+  author_id: string
+  author_name?: string
+  author_is_work_ready?: boolean
+  content: string
+  is_deleted: boolean
+  upvotes_count: number
+  upvoted_by_me?: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface PeerWorkerSummary {
+  id: string
+  name: string
+  bio: string
+  skill_goal: string
+  craft_interests: string[]
+  skills: string[]
+  is_work_ready: boolean
+  work_mode: WorkMode
+  daily_minutes: number
+  location: string | null
+  peer_matching_enabled: boolean
+  joined_community_slugs: string[]
+  posts_count: number
+}
+
+export type LearningPartnerStatus = 'pending' | 'accepted' | 'declined'
+
+export interface LearningPartnerRequest {
+  id: string
+  sender_id: string
+  recipient_id: string
+  status: LearningPartnerStatus
+  intro_note: string
+  created_at: string
+  updated_at: string
+}
+
+export interface PeerMatchRecommendation {
+  worker: PeerWorkerSummary
+  score: number
+  sharedInterests: string[]
+  sharedCommunities: string[]
+  reasonsMy: string[]
+  icebreakerMy: string
+  aiSource: 'gemini' | 'deterministic'
+}
+
+export interface CommunityRecommendation {
+  community: Community
+  score: number
+  reasonMy: string
+  aiSource: 'gemini' | 'deterministic'
+}
+
+export interface CircleWorkerBadge {
+  id: string
+  name: string
+  is_work_ready: boolean
+}
+
+export interface CircleDirectMessage {
+  id: string
+  sender_id: string
+  recipient_id: string
+  body: string
+  read_at: string | null
+  created_at: string
+}
+
+export interface ChatThreadSummary {
+  otherWorkerId: string
+  otherWorkerName: string
+  otherIsWorkReady: boolean
+  lastMessage: CircleDirectMessage
+  unreadCount: number
 }
 
 export interface VendorImpactRow {

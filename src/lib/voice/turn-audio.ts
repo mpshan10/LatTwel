@@ -10,11 +10,18 @@ export class VoiceRecorderController {
   private stream: MediaStream | null = null
   private chunks: Blob[] = []
   private mimeType = 'audio/webm'
+  private monitorCtx: AudioContext | null = null
+  private silenceTimer: ReturnType<typeof setInterval> | null = null
 
-  async start(): Promise<void> {
+  async start(options?: {
+    onAutoStop?: (clip: RecordedClip) => void
+    silenceMs?: number
+  }): Promise<void> {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       throw new Error('unsupported')
     }
+
+    unlockAudioNow()
 
     let stream: MediaStream
     try {
@@ -51,7 +58,99 @@ export class VoiceRecorderController {
         this.chunks.push(event.data)
       }
     }
-    this.recorder.start()
+    this.recorder.start(250)
+
+    // Hands-free adaptive silence detection (resumes AudioContext + calibrates ambient floor)
+    if (options?.onAutoStop && typeof window !== 'undefined') {
+      try {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext
+        if (AudioCtx) {
+          const monitorCtx = new AudioCtx()
+          this.monitorCtx = monitorCtx
+          if (monitorCtx.state === 'suspended') {
+            await monitorCtx.resume()
+          }
+          const source = monitorCtx.createMediaStreamSource(stream)
+          const analyser = monitorCtx.createAnalyser()
+          analyser.fftSize = 1024
+          source.connect(analyser)
+
+          const samples = new Float32Array(analyser.fftSize)
+          const silenceLimit = options.silenceMs ?? 1400
+          const startedAt = Date.now()
+          let calibrationSamples: number[] = []
+          let noiseFloor = 0.006
+          let spokenMs = 0
+          let isSpeaking = false
+          let lastVoiceAt = Date.now()
+          let autoStopping = false
+
+          this.silenceTimer = setInterval(() => {
+            if (
+              autoStopping ||
+              !this.recorder ||
+              this.recorder.state !== 'recording'
+            ) {
+              return
+            }
+
+            analyser.getFloatTimeDomainData(samples)
+            let sumSq = 0
+            for (let i = 0; i < samples.length; i += 1) {
+              const s = samples[i]
+              sumSq += s * s
+            }
+            const rms = Math.sqrt(sumSq / samples.length)
+            const now = Date.now()
+
+            // First ~360ms: calibrate room ambient noise floor
+            if (now - startedAt < 360) {
+              calibrationSamples.push(rms)
+              if (calibrationSamples.length > 0) {
+                const avg =
+                  calibrationSamples.reduce((a, b) => a + b, 0) /
+                  calibrationSamples.length
+                noiseFloor = Math.min(0.03, Math.max(0.003, avg))
+              }
+              return
+            }
+
+            const speechThreshold = Math.max(0.012, noiseFloor * 1.9 + 0.007)
+            const silenceThreshold = Math.max(0.008, noiseFloor * 1.35 + 0.004)
+
+            if (rms >= speechThreshold || (isSpeaking && rms >= silenceThreshold)) {
+              isSpeaking = true
+              spokenMs += 120
+              lastVoiceAt = now
+            } else {
+              isSpeaking = false
+            }
+
+            const shouldAutoStopAfterSpeech =
+              spokenMs >= 200 &&
+              now - startedAt >= 900 &&
+              now - lastVoiceAt >= silenceLimit
+
+            const timedOutQuiet = spokenMs === 0 && now - startedAt >= 4800
+
+            if (shouldAutoStopAfterSpeech || timedOutQuiet) {
+              autoStopping = true
+              const cb = options.onAutoStop
+              if (cb) {
+                void this.stop().then((clip) => {
+                  if (clip) cb(clip)
+                })
+              }
+            }
+          }, 120)
+        }
+      } catch {
+        // Silence detection is best-effort; manual stop still works
+      }
+    }
   }
 
   async stop(): Promise<RecordedClip | null> {
@@ -76,6 +175,14 @@ export class VoiceRecorderController {
   }
 
   cleanup() {
+    if (this.silenceTimer) {
+      clearInterval(this.silenceTimer)
+      this.silenceTimer = null
+    }
+    if (this.monitorCtx) {
+      void this.monitorCtx.close()
+      this.monitorCtx = null
+    }
     this.stream?.getTracks().forEach((t) => t.stop())
     this.stream = null
     this.recorder = null
@@ -133,6 +240,49 @@ export function startBrowserSpeechRecognition(
 
 let sharedAudioEl: HTMLAudioElement | null = null
 let activeObjectUrl: string | null = null
+let audioUnlocked = false
+let unlockInstalled = false
+
+// Minimal 1-sample silent WAV data URI for unlocking HTMLAudioElement on user gesture
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'
+
+export function unlockAudioNow(): void {
+  if (typeof window === 'undefined' || audioUnlocked) return
+  audioUnlocked = true
+  try {
+    if (!sharedAudioEl) sharedAudioEl = new Audio()
+    sharedAudioEl.src = SILENT_WAV_DATA_URI
+    sharedAudioEl.volume = 0
+    const p = sharedAudioEl.play()
+    if (p) {
+      void p
+        .then(() => {
+          sharedAudioEl?.pause()
+          if (sharedAudioEl) sharedAudioEl.volume = 1
+        })
+        .catch(() => {
+          audioUnlocked = false
+        })
+    }
+  } catch {
+    audioUnlocked = false
+  }
+}
+
+export function installAudioUnlockListener(): void {
+  if (typeof window === 'undefined' || unlockInstalled || audioUnlocked) return
+  unlockInstalled = true
+
+  const unlock = () => {
+    unlockAudioNow()
+    window.removeEventListener('pointerdown', unlock)
+    window.removeEventListener('keydown', unlock)
+  }
+
+  window.addEventListener('pointerdown', unlock, { passive: true })
+  window.addEventListener('keydown', unlock, { passive: true })
+}
 
 export function stopSpeaking(): void {
   if (sharedAudioEl) {
@@ -173,6 +323,7 @@ export async function speakBurmeseReply(
           sharedAudioEl = new Audio()
         }
         const audio = sharedAudioEl
+        audio.volume = 1
         audio.src = url
         audio.onended = () => {
           if (activeObjectUrl === url) {
@@ -186,8 +337,16 @@ export async function speakBurmeseReply(
             activeObjectUrl = null
           }
         }
-        await audio.play()
-        return 'gemini-tts'
+        try {
+          await audio.play()
+          return 'gemini-tts'
+        } catch {
+          // Autoplay blocked or interrupted — fall back to speechSynthesis
+          if (activeObjectUrl === url) {
+            URL.revokeObjectURL(url)
+            activeObjectUrl = null
+          }
+        }
       }
     } catch {
       // Fall through to browser speechSynthesis

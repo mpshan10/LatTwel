@@ -12,16 +12,16 @@ export function rankOpenOpportunities(opportunities: Opportunity[], skills: stri
     .sort((a, b) => b.priority - a.priority)
 }
 
-export function itemRate({ quantity, pay_amount_mmk }: Opportunity) {
-  if (quantity <= 0) return 'လုပ်ခ မဖော်ပြထားပါ'
+export function itemRate({ quantity, pay_amount_mmk }: Opportunity, language: 'my' | 'en' = 'my') {
+  if (quantity <= 0) return language === 'en' ? 'Rate unavailable' : 'လုပ်ခ မဖော်ပြထားပါ'
   const rate = pay_amount_mmk / quantity
   const amount = rate.toLocaleString('en-US', { maximumFractionDigits: 2 })
-  return `${(pay_amount_mmk * 100) % quantity ? '≈ ' : ''}${amount} ကျပ် / ခု`
+  return `${(pay_amount_mmk * 100) % quantity ? '≈ ' : ''}${amount} ${language === 'en' ? 'MMK / item' : 'ကျပ် / ခု'}`
 }
 
 type Example = { city: string; difficulty: number; tip: string }
 
-export const previewDetails: Partial<Record<string, Example>> = {
+const burmeseDetails: Partial<Record<string, Example>> = {
   '44444444-4444-4444-8444-444444444401': {
     city: 'ရန်ကုန်', difficulty: 2, tip: 'ပထမခွက်အောက်ခံကို အချင်း ၁၀ စင်တီမီတာ ရှိမရှိ တိုင်းပါ။ မျက်နှာပြင်ညီပေါ်တွင် ချကြည့်ပြီး အနားများ လိပ်မနေကြောင်း စစ်ပါ။',
   },
@@ -41,6 +41,29 @@ export const previewDetails: Partial<Record<string, Example>> = {
     city: 'မန္တလေး', difficulty: 2, tip: 'အစင်းတစ်စင်းစီ၏ အတန်းအရေအတွက်ကို ရေတွက်ပြီး ပထမခွက်စွပ်ကို ၁၂ အောင်စခွက်တွင် စမ်းစွပ်ပါ။',
   },
 }
+
+const englishDetails: Partial<Record<string, Example>> = {
+  '44444444-4444-4444-8444-444444444401': {
+    city: 'Yangon', difficulty: 2, tip: 'Measure the first coaster against a 10 cm circle. Lay it flat to check for curling before making the rest.',
+  },
+  '44444444-4444-4444-8444-444444444402': {
+    city: 'Mandalay', difficulty: 2, tip: 'Check the fit on a takeaway cup and make sure the sleeve stays in place when you lift it.',
+  },
+  '44444444-4444-4444-8444-444444444405': {
+    city: 'Yangon', difficulty: 4, tip: 'Count stitches along each handle and compare the lengths before reinforcing the joins.',
+  },
+  '44444444-4444-4444-8444-444444444406': {
+    city: 'Mandalay', difficulty: 1, tip: 'Keep the stems thin and weave in the yarn ends so the bookmarks sit flat between pages.',
+  },
+  '44444444-4444-4444-8444-444444444407': {
+    city: 'Yangon', difficulty: 3, tip: 'Stack each pair to compare the diameter and check that the scalloped edges line up.',
+  },
+  '44444444-4444-4444-8444-444444444408': {
+    city: 'Mandalay', difficulty: 2, tip: 'Count rows for each stripe and test the first sleeve on a 12 oz cup.',
+  },
+}
+
+export const previewDetails = { my: burmeseDetails, en: englishDetails }
 
 const craftNames: Record<string, string> = {
   crochet: 'ဇာထိုးပညာ', tatting: 'တက်တင်း ဇာထိုး', 'needle felting': 'သိုးမွှေးအပ်ထိုး',

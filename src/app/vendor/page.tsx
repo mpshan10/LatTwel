@@ -11,6 +11,9 @@ import {
   Store,
 } from 'lucide-react'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
+import { VendorJobReview } from '@/components/worker-job-reviews'
+import { CertificateList } from '@/components/worker-certificates'
+import { craftLabel } from '@/lib/data/craft-catalog'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -49,7 +52,7 @@ export default function VendorPortalPage() {
   const [deliveryNotes, setDelivery] = useState('')
   const [published, setPublished] = useState('')
 
-  const { language, t, switchLanguage } = useOpportunityLanguage()
+  const { language, t } = useOpportunityLanguage()
   const [category, setCategory] = useState('')
   const [productId, setProductId] = useState('')
   const selected = categoryFor(category)
@@ -76,11 +79,13 @@ export default function VendorPortalPage() {
   if (!currentUser || currentUser.role !== 'vendor') {
     return (
       <Card className="max-w-xl mx-auto text-center space-y-5 animate-fade-up">
-        <Badge>လုပ်ငန်းရှင် စာမျက်နှာ</Badge>
-        <CardTitle>ထုတ်လုပ်မှုများ စီမံရန် လုပ်ငန်းရှင်အကောင့်သို့ ပြောင်းပါ</CardTitle>
+        <Badge>{t('လုပ်ငန်းရှင် စာမျက်နှာ', 'Vendor Workspace')}</Badge>
+        <CardTitle>{t('ထုတ်လုပ်မှုများ စီမံရန် လုပ်ငန်းရှင်အကောင့်သို့ ပြောင်းပါ', 'Switch to a Vendor account to manage production')}</CardTitle>
         <CardDescription>
-          မြန်မာကျပ်ငွေ (MMK) ဖြင့် လက်မှုအလုပ်အခွင့်အလမ်းများ ထုတ်ပြန်ခြင်း၊ အလုပ်အသင့်ဖြစ်နေသော
-          လျှောက်ထားသူများကို စစ်ဆေးခြင်းနှင့် ပြီးစီးကြောင်းတင်ပြချက်များကို အတည်ပြုနိုင်ပါသည်။
+          {t(
+            'မြန်မာကျပ်ငွေ (MMK) ဖြင့် လက်မှုအလုပ်အခွင့်အလမ်းများ ထုတ်ပြန်ခြင်း၊ အလုပ်အသင့်ဖြစ်နေသော လျှောက်ထားသူများကို စစ်ဆေးခြင်းနှင့် ပြီးစီးကြောင်းတင်ပြချက်များကို အတည်ပြုနိုင်ပါသည်။',
+            'Publish handmade Opportunities in MMK, review Work-Ready applicants, and approve Work Submissions.'
+          )}
         </CardDescription>
         <div className="pt-2">
           <Button
@@ -88,7 +93,7 @@ export default function VendorPortalPage() {
             disabled={busy}
             onClick={() => switchDemoRole('vendor')}
           >
-            လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်
+            {t('လုပ်ငန်းရှင်အဖြစ် ဝင်ရောက်ရန်', 'Enter as Vendor')}
           </Button>
         </div>
       </Card>
@@ -147,7 +152,7 @@ export default function VendorPortalPage() {
             <label className="flex flex-wrap items-center gap-2 text-sm font-semibold leading-relaxed">
               {t('လုပ်ငန်းရှင်အဖြစ် အစမ်းကြည့်ရန်', 'Preview as vendor')}
               <select
-                className="rounded-xl border border-[#e7e2ee] bg-white px-3 py-2 text-sm"
+                className="rounded-xl border border-nude-hairline bg-creamy-ivory px-3 py-2 text-sm"
                 value={currentUser.id}
                 disabled={busy}
                 onChange={(event) =>
@@ -164,13 +169,13 @@ export default function VendorPortalPage() {
               </select>
             </label>
           )}
-          <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.375rem] md:leading-tight">
             {t(
               'အလုပ်အခွင့်အလမ်း ထုတ်ပြန်ခြင်းနှင့် လက်ရာအတည်ပြုခြင်း',
               'Publish opportunities and review work'
             )}
           </h1>
-          <p className="text-sm md:text-base leading-[1.85] text-[#625b6e]">
+          <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber md:text-[17px] md:leading-[1.65]">
             {t(
               'အလုပ်အခွင့်အလမ်းတစ်ခုလျှင် လုပ်သားတစ်ဦးသာ တာဝန်ပေးအပ်နိုင်ပြီး၊ တာဝန်ပေးလိုက်သည်နှင့် အခြားလျှောက်လွှာများကို အလိုအလျောက် ပိတ်သိမ်းပေးပါသည်။',
               'Assigning a worker automatically closes the other applications for that opportunity.'
@@ -178,7 +183,6 @@ export default function VendorPortalPage() {
           </p>
         </div>
 
-        {switchLanguage}
         <Link href="/impact">
           <Button variant="outline">
             <BarChart3 className="h-4 w-4" />
@@ -226,7 +230,7 @@ export default function VendorPortalPage() {
                   ))}
                 </Select>
                 {selected && (
-                  <span className="block break-words font-normal text-muted-foreground">
+                  <span className="block break-words font-normal text-warm-umber">
                     {t('လိုအပ်သော ကျွမ်းကျင်မှု', 'Required skill')} ·{' '}
                     {selected[language]}
                   </span>
@@ -252,7 +256,7 @@ export default function VendorPortalPage() {
                   ))}
                 </Select>
                 {productId && (
-                  <span className="block break-words font-normal text-muted-foreground lg:hidden">
+                  <span className="block break-words font-normal text-warm-umber lg:hidden">
                     {
                       selected?.products.find((p) => p.id === productId)?.[
                         language
@@ -262,7 +266,7 @@ export default function VendorPortalPage() {
                 )}
               </label>
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#141218]">
+                <span className="text-xs font-semibold text-espresso-ink">
                   {t('အပြီးသတ်ရမည့်ရက်', 'Deadline')}
                 </span>
                 <Input
@@ -276,7 +280,7 @@ export default function VendorPortalPage() {
             </div>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-[#141218]">
+              <span className="text-xs font-semibold text-espresso-ink">
                 {t('ထပ်ဆောင်းလိုအပ်ချက်များ', 'Additional Requirements')}
               </span>
               <Textarea
@@ -292,7 +296,7 @@ export default function VendorPortalPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#141218]">
+                <span className="text-xs font-semibold text-espresso-ink">
                   {t('အရေအတွက်', 'Quantity')}
                 </span>
                 <Input
@@ -306,7 +310,7 @@ export default function VendorPortalPage() {
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#141218]">
+                <span className="text-xs font-semibold text-espresso-ink">
                   {t('စုစုပေါင်းလုပ်အားခ (MMK)', 'Total Compensation (MMK)')}
                 </span>
                 <Input
@@ -321,7 +325,7 @@ export default function VendorPortalPage() {
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-[#141218]">
+                <span className="text-xs font-semibold text-espresso-ink">
                   {t('တစ်နေ့လိုအပ်ချိန် (မိနစ်)', 'Daily time needed (minutes)')}
                 </span>
                 <Input
@@ -338,7 +342,7 @@ export default function VendorPortalPage() {
             </div>
 
             <fieldset className="min-w-0 space-y-3">
-              <legend className="font-bold">
+              <legend className="font-sans text-sm font-semibold text-espresso-ink">
                 {t('ကုန်ကြမ်းပံ့ပိုးသူ', 'Raw Material Provider')}
               </legend>
               <CardDescription>
@@ -351,14 +355,14 @@ export default function VendorPortalPage() {
                 {(['vendor', 'worker'] as const).map((value) => (
                   <label
                     key={value}
-                    className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                    className="flex cursor-pointer items-center gap-3 rounded-2xl border border-nude-hairline p-4 text-sm font-semibold text-espresso-ink transition-colors duration-150 has-checked:border-honey-butter has-checked:bg-petal-cream"
                   >
                     <input
                       type="radio"
                       name="materials"
                       value={value}
                       required
-                      className="accent-accent"
+                      className="accent-honey-butter"
                       checked={materialProvider === value}
                       onChange={() => setProvider(value)}
                     />
@@ -396,7 +400,7 @@ export default function VendorPortalPage() {
             </fieldset>
 
             <fieldset className="min-w-0 space-y-3">
-              <legend className="font-bold">
+              <legend className="font-sans text-sm font-semibold text-espresso-ink">
                 {t('ပစ္စည်းလက်ခံယူမည့်နည်းလမ်း', 'Collection Method')}
               </legend>
               <CardDescription>
@@ -410,14 +414,14 @@ export default function VendorPortalPage() {
                   (value) => (
                     <label
                       key={value}
-                      className="flex items-center gap-3 rounded-2xl border border-border p-4 text-sm font-semibold cursor-pointer has-checked:border-accent has-checked:bg-accent-soft"
+                      className="flex cursor-pointer items-center gap-3 rounded-2xl border border-nude-hairline p-4 text-sm font-semibold text-espresso-ink transition-colors duration-150 has-checked:border-honey-butter has-checked:bg-petal-cream"
                     >
                       <input
                         type="radio"
                         name="delivery"
                         value={value}
                         required
-                        className="accent-accent"
+                        className="accent-honey-butter"
                         checked={deliveryMethod === value}
                         onChange={() => setMethod(value)}
                       />
@@ -461,7 +465,7 @@ export default function VendorPortalPage() {
             </Button>
           </fieldset>
           {published && (
-            <p role="status" className="mt-4 text-sm font-semibold text-accent">
+            <p role="status" className="mt-4 text-sm font-semibold text-golden-ochre">
               {
                 productCategories
                   .flatMap((c) => c.products)
@@ -475,7 +479,7 @@ export default function VendorPortalPage() {
 
       {/* Opportunities & Applicants Management */}
       <section className="space-y-6">
-        <h2 className="text-2xl font-black tracking-normal leading-[1.45] text-[#141218]">
+        <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-espresso-ink">
           {t(
             'သင်၏ အလုပ်အခွင့်အလမ်းများနှင့် လျှောက်လွှာများ',
             'Your opportunities and applications'
@@ -504,25 +508,25 @@ export default function VendorPortalPage() {
                       >
                         {oppStatusLabel[opp.status] ?? opp.status}
                       </Badge>
-                      <span className="text-xs leading-relaxed text-[#625b6e]">
+                      <span className="text-xs leading-relaxed text-warm-umber">
                         {t('အရေအတွက်', 'Quantity')} {opp.quantity}{' '}
                         {t('ခု · တစ်နေ့', '· Daily')} {opp.daily_minutes_needed}{' '}
                         {t('မိနစ် · နောက်ဆုံးရက်', 'min · Deadline')}{' '}
                         {formatDate(opp.deadline_date)}
                       </span>
                     </div>
-                    <h3 className="text-xl font-black tracking-normal leading-[1.45] text-[#141218]">
+                    <h3 className="font-sans text-xl font-semibold leading-snug tracking-normal text-espresso-ink">
                       {productLabel(opp.skill_required, opp.title, language)}
                     </h3>
                   </div>
 
-                  <p className="text-2xl font-black text-[#5b34b4]">
-                    {formatMmk(opp.pay_amount_mmk)}
+                  <p className="font-mono text-xl font-medium tabular-nums text-golden-ochre">
+                    {formatMmk(opp.pay_amount_mmk, language)}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-warm-umber">
                     <span className="capitalize">
                       {categoryFor(opp.skill_required)?.[language] ??
                         opp.skill_required}
@@ -538,7 +542,7 @@ export default function VendorPortalPage() {
                 </div>
 
                 {oppApps.length === 0 ? (
-                  <p className="rounded-2xl bg-[#faf9fb] p-4 text-sm leading-[1.85] text-[#625b6e]">
+                  <p className="rounded-2xl border border-nude-hairline bg-linen-canvas p-4 text-sm leading-relaxed text-warm-umber">
                     {t(
                       'အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများ လျှောက်ထားလာမှုကို စောင့်ဆိုင်းနေပါသည်။',
                       'Waiting for work-ready applicants.'
@@ -549,12 +553,12 @@ export default function VendorPortalPage() {
                     {oppApps.map((app) => (
                       <div
                         key={app.id}
-                        className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-4"
+                        className="space-y-4 rounded-2xl border border-nude-hairline bg-linen-canvas p-5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-bold leading-relaxed text-[#141218]">
+                              <span className="font-sans font-semibold leading-relaxed text-espresso-ink">
                                 {app.worker?.name || t('လုပ်သား', 'Worker')}
                               </span>
                               {app.worker?.is_work_ready && (
@@ -567,7 +571,7 @@ export default function VendorPortalPage() {
                                 {appStatusLabel[app.status] ?? app.status}
                               </Badge>
                             </div>
-                            <p className="text-xs leading-relaxed text-[#625b6e]">
+                            <p className="text-xs leading-relaxed text-warm-umber">
                               {t('နေ့စဉ်အားလပ်ချိန် -', 'Availability ·')}{' '}
                               {app.worker?.daily_minutes ?? 30}{' '}
                               {t('မိနစ်/နေ့', 'min/day')}
@@ -607,10 +611,10 @@ export default function VendorPortalPage() {
                         </div>
 
                         {(app.worker_message || app.deadline_confirmed) && (
-                          <div className="rounded-xl bg-[#f2ecfc] p-4 text-sm space-y-2">
+                          <div className="space-y-2 rounded-xl border border-honey-butter bg-petal-cream p-4 text-sm">
                             {app.worker_message && (
                               <>
-                                <h4 className="font-bold text-[#5b34b4]">
+                                <h4 className="font-sans text-sm font-semibold text-golden-ochre">
                                   Message from {app.worker?.name || 'Worker'}
                                 </h4>
                                 <p className="whitespace-pre-wrap break-words">
@@ -619,98 +623,33 @@ export default function VendorPortalPage() {
                               </>
                             )}
                             {app.deadline_confirmed && (
-                              <p className="flex items-center gap-2 text-emerald-800 font-semibold">
+                              <p className="flex items-center gap-2 text-golden-ochre font-semibold">
                                 <CheckCircle2 size={16} /> Deadline confirmed ·{' '}
                                 {formatDate(opp.deadline_date)}
                               </p>
                             )}
                           </div>
                         )}
-                        <details className="rounded-lg border border-[#e7e2ee] bg-white p-3 text-sm">
-                          <summary className="cursor-pointer py-2 font-semibold text-[#5433b9]">
-                            Review Worker profile
-                          </summary>
-                          <div className="mt-2 grid gap-2 text-[#453f50] sm:grid-cols-2">
-                            <p>
-                              <strong>Name</strong>
-                              <br />
-                              {app.worker?.name || 'Worker'}
-                            </p>
-                            <p>
-                              <strong>
-                                {mode === 'supabase-live'
-                                  ? 'Approved craft skills'
-                                  : 'Demo craft skills'}
-                              </strong>
-                              <br />
-                              {app.worker?.skills?.length
-                                ? app.worker.skills.join(', ')
-                                : 'None yet'}
-                            </p>
-                            <p>
-                              <strong>Craft interests · self-reported</strong>
-                              <br />
-                              {app.worker?.craft_interests?.length
-                                ? app.worker.craft_interests.join(', ')
-                                : app.worker?.skill_goal || 'Not provided'}
-                            </p>
-                            <p>
-                              <strong>Availability · self-reported</strong>
-                              <br />
-                              {app.worker?.daily_minutes ?? 30} min/day
-                            </p>
-                            <p>
-                              <strong>Experience · self-reported</strong>
-                              <br />
-                              {app.worker?.experienced
-                                ? 'Prior experience reported'
-                                : 'No prior experience reported'}
-                            </p>
-                            <p>
-                              <strong>Completed assignments with you</strong>
-                              <br />
-                              {
-                                applications.filter(
-                                  (previous) =>
-                                    previous.worker_id === app.worker_id &&
-                                    previous.status === 'paid' &&
-                                    myOpportunities.some(
-                                      (item) =>
-                                        item.id === previous.opportunity_id
-                                    )
-                                ).length
-                              }
-                            </p>
+                        <details className="rounded-xl border border-nude-hairline bg-creamy-ivory p-4">
+                          <summary className="cursor-pointer font-semibold text-golden-ochre">လုပ်သား၏ ကိုယ်ရေးအချက်အလက်</summary>
+                          <div className="mt-4 space-y-4 text-sm">
+                            <div><h3 className="font-semibold">လက်မှုပညာကျွမ်းကျင်မှု</h3><p className="text-warm-umber">{mode === 'local-preview' ? 'Demo skills' : 'Administrator approved'} · {app.worker?.skills?.map((s) => craftLabel(s)).join(', ') || 'None yet'}</p></div>
+                            <div><h3 className="mb-2 font-semibold">လက်မှုပညာလက်မှတ်များ</h3><CertificateList workerId={app.worker_id} live={mode === 'supabase-live'} demoSkills={app.worker?.skills ?? []} /></div>
+                            <div><h3 className="font-semibold">ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ</h3><p>Experience · {app.worker?.experienced ? 'Prior experience' : 'Learning the basics'}</p><p>Availability · {app.worker?.daily_minutes ?? 0} min/day</p><p>Interests · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map((s) => craftLabel(s)).join(', ')}</p></div>
+                            <div><h3 className="font-semibold">သင်နှင့် ပြီးစီးခဲ့သော အလုပ်များ</h3>
+                            {applications.filter(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)).map(a => <p key={a.id} className="text-warm-umber">{myOpportunities.find(o => o.id === a.opportunity_id)?.title}</p>)}
+                            {!applications.some(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)) && <p className="text-warm-umber">No completed jobs with your business.</p>}</div>
                           </div>
-                          <p className="mt-3 text-xs text-[#625b6e]">
-                            {mode === 'supabase-live'
-                              ? 'Approved craft skills require administrator review.'
-                              : 'This profile uses preview data.'}{' '}
-                            Private schedules, contact details, and private
-                            learning photographs are not shown.
-                          </p>
                         </details>
-                        {app.worker?.practice_sample_url &&
-                          app.status === 'applied' && (
-                            <div className="space-y-2">
-                              <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
-                                {t(
-                                  'လေ့ကျင့်နမူနာ လက်ရာအထောက်အထား',
-                                  'Practice sample'
-                                )}
-                              </p>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={app.worker.practice_sample_url}
-                                alt="လုပ်သား၏ လေ့ကျင့်နမူနာ"
-                                className="h-32 w-48 rounded-xl object-cover border border-[#e7e2ee]"
-                              />
-                            </div>
-                          )}
 
+                        {app.status === 'paid' && currentUser && <VendorJobReview
+                          workerId={app.worker_id} vendorId={currentUser.id}
+                          vendorName={currentUser.business_name || currentUser.name}
+                          applicationId={app.id} jobTitle={opp.title} live={mode === 'supabase-live'}
+                        />}
                         {(app.submission_notes || app.submission_image_url) && (
-                          <div className="rounded-xl bg-white border border-[#e7e2ee] p-4 space-y-3">
-                            <p className="text-xs font-bold leading-relaxed text-[#5b34b4]">
+                          <div className="rounded-xl bg-creamy-ivory border border-nude-hairline p-4 space-y-3">
+                            <p className="text-xs font-semibold leading-relaxed text-golden-ochre">
                               {t(
                                 'စစ်ဆေးရန် တင်ပြထားသော အလုပ်လက်ရာ',
                                 'Work submitted for review'
@@ -721,11 +660,11 @@ export default function VendorPortalPage() {
                               <img
                                 src={app.submission_image_url}
                                 alt="ပြီးစီးသော လက်ရာဓာတ်ပုံ"
-                                className="h-44 w-full max-w-sm rounded-xl object-cover border border-[#e7e2ee]"
+                                className="h-44 w-full max-w-sm rounded-xl object-cover border border-nude-hairline"
                               />
                             )}
                             {app.submission_notes && (
-                              <p className="text-sm leading-[1.85] text-[#141218]">
+                              <p className="text-sm leading-relaxed text-espresso-ink">
                                 {app.submission_notes}
                               </p>
                             )}
