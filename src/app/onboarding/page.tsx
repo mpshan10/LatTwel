@@ -170,8 +170,11 @@ function OnboardingForm() {
               [t('တည်နေရာ', 'Location'), location]].map(([itemLabel, value]) =>
               <div key={itemLabel} className="flex justify-between gap-3"><dt className="text-warm-umber">{itemLabel}</dt><dd className="text-right font-medium text-espresso-ink">{value}</dd></div>)}
           </dl>
-          <Button type="submit" variant="accent" disabled={busy} className="mt-5 w-full">
-            {busy ? t('ဖန်တီးနေပါသည်…', 'Generating…') : t('သိမ်းဆည်းပြီး အစီအစဉ်ဖန်တီးရန်', 'Save & Generate Plan')} <ArrowRight size={16}/>
+          <Button type="submit" variant="accent" disabled={busy} className="mt-5 w-full whitespace-normal px-4 text-center">
+            <span className="min-w-0 break-words">
+              {busy ? t('ဖန်တီးနေပါသည်…', 'Generating…') : t('သိမ်းပြီး အစီအစဉ်ဖန်တီးမည်', 'Save & Generate Plan')}
+            </span>
+            <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
           </Button>
         </div>
         <p className="flex gap-2 px-1 text-xs leading-relaxed text-warm-umber"><Clock3 size={16} className="shrink-0"/>{t('နောက်မှ အချက်အလက်များကို ပြန်ပြင်နိုင်ပါသည်။', 'You can update your preferences later.')}</p>

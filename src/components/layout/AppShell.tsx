@@ -179,10 +179,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <LanguageToggle />
-              <Badge variant={mode === 'supabase-live' ? 'success' : 'neutral'}>
-                <span className={cn('h-1.5 w-1.5 rounded-full', mode === 'supabase-live' ? 'bg-golden-ochre' : 'bg-taupe-border')} />
-                {mode === 'supabase-live' ? t('တိုက်ရိုက်ဒေတာဘေ့စ်', 'Live Database') : t('အစမ်းကြည့်ရှုမှု', 'Local Preview')}
-              </Badge>
+              {mode === 'local-preview' && (
+                <Badge variant="neutral">
+                  <span className="h-1.5 w-1.5 rounded-full bg-taupe-border" />
+                  {t('အစမ်းကြည့်ရှုမှု', 'Local Preview')}
+                </Badge>
+              )}
               {mode === 'local-preview' && <div className="flex items-center rounded-xl border border-nude-hairline bg-linen-canvas p-1">
                 {(['worker', 'vendor'] as const).map(role => <button key={role} type="button" disabled={busy}
                   onClick={() => handleQuickSwitch(role)}

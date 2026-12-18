@@ -18,9 +18,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input, Textarea } from '@/components/ui/input'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { formatDate as englishDate, formatMmk } from '@/lib/utils'
 import type { ApplicationStatus } from '@/types/domain'
-import { itemRate } from '../opportunities/summary'
+import { formatDate as myanmarDate, itemRate } from '../opportunities/summary'
 
 const sections = ['In progress', 'Awaiting review', 'Applications', 'History'] as const
 type Section = typeof sections[number]
@@ -74,6 +74,7 @@ function stageIndex(status: ApplicationStatus): number {
 
 export default function AssignmentsPage() {
   const { language, t } = useLanguage()
+  const formatDate = language === 'my' ? myanmarDate : englishDate
   const {
     currentUser,
     applications,
@@ -233,7 +234,7 @@ export default function AssignmentsPage() {
                     </Badge>
                     {opp && (
                       <p className="font-mono text-xl font-semibold tabular-nums text-espresso-ink">
-                        {itemRate(opp)}
+                        {itemRate(opp, language)}
                         <span className="block text-sm font-medium text-warm-umber">{formatMmk(opp.pay_amount_mmk, language)} {t('လုပ်ခ', 'payout')}</span>
                       </p>
                     )}
