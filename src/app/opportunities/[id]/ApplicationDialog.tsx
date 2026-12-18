@@ -41,7 +41,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
     <dialog ref={dialog} aria-labelledby="application-title"
       onCancel={event => { if (busy) event.preventDefault() }}
       onClose={() => { setConfirmed(false); setMessage(''); setFailed(false) }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[92vw] max-w-lg overflow-y-auto rounded-2xl border border-nude-hairline bg-creamy-ivory p-6 text-espresso-ink shadow-modal backdrop:bg-espresso-ink/55 backdrop:backdrop-blur-[2px] sm:p-8">
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 text-espresso-ink [overflow-wrap:anywhere] shadow-modal backdrop:bg-espresso-ink/55 backdrop:backdrop-blur-[2px] sm:p-8">
       <button type="button" aria-label={t('ပိတ်ရန်', 'Close')} onClick={close} disabled={busy}
         className="absolute top-4 right-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-petal-cream text-espresso-on-honey transition-colors duration-150 hover:bg-almond-beige"><X size={18}/></button>
       {sent ? (

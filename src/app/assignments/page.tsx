@@ -177,11 +177,15 @@ export default function AssignmentsPage() {
         </Card>
       </div>
 
-      <div role="group" aria-label={t('ကျွန်မ၏ အလုပ်များ စစ်ထုတ်ရန်', 'Filter My Work')} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('ကျွန်မ၏ အလုပ်များ စစ်ထုတ်ရန်', 'Filter My Work')} className="grid auto-rows-fr grid-cols-2 gap-2 md:grid-cols-4">
         {sections.map(s => (
           <Button key={s} variant={active === s ? 'accent' : 'outline'}
+            className="w-full justify-between gap-1.5 rounded-xl px-2.5 text-start text-xs sm:px-3"
             aria-pressed={active === s} disabled={busy} onClick={() => setSection(s)}>
-            {sectionLabels[s][language]} <span className="rounded-full bg-warm-bisque px-2 text-espresso-on-honey">{myApps.filter(a => sectionFor[a.status] === s).length}</span>
+            <span className="min-w-0">{sectionLabels[s][language]}</span>
+            <span className="grid min-h-5 min-w-5 shrink-0 place-items-center rounded-full bg-warm-bisque px-1 tabular-nums text-espresso-on-honey">
+              {myApps.filter(a => sectionFor[a.status] === s).length}
+            </span>
           </Button>
         ))}
       </div>

@@ -71,12 +71,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     mode,
     currentUser,
     loading,
-    profiles,
-    selectPreviewProfile,
-    busy,
     error,
     clearError,
-    switchDemoRole,
     signOut,
     resetPreviewData,
   } = useHer()
@@ -106,13 +102,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navItems = currentUser?.role === 'worker' ? WORKER_NAV
     : currentUser?.role === 'vendor' ? VENDOR_NAV : PUBLIC_NAV
 
-  const handleQuickSwitch = async (role: 'worker' | 'vendor') => {
-    if (await switchDemoRole(role)) {
-      setMobileOpen(false)
-      router.push(role === 'worker' ? '/learn' : '/vendor')
-    }
-  }
-
   return (
     <AssistantProvider>
       <div className="flex min-h-screen bg-linen-canvas text-espresso-ink">
@@ -120,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="fixed inset-0 z-40 bg-espresso-ink/55 backdrop-blur-[2px] lg:hidden" />}
         <aside className={cn(
           'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-nude-hairline bg-creamy-ivory transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0',
-          mobileOpen ? 'w-64 translate-x-0' : '-translate-x-full lg:translate-x-0',
+          mobileOpen ? 'w-64 max-w-[calc(100vw-2rem)] translate-x-0' : 'invisible w-64 -translate-x-full lg:visible lg:translate-x-0',
           collapsed ? 'lg:w-[76px]' : 'lg:w-64'
         )}>
           <div className={cn('flex h-20 shrink-0 items-center gap-3 border-b border-nude-hairline px-4', collapsed && 'lg:justify-center')}>
@@ -134,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <button className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill lg:hidden" aria-label={t('လမ်းညွှန်မီနူး ပိတ်ရန်', 'Close navigation')} onClick={() => setMobileOpen(false)}><X size={20} /></button>
           </div>
-          <nav aria-label={t('အဓိက လမ်းညွှန်', 'Primary navigation')} className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+          <nav aria-label={t('အဓိက လမ်းညွှန်', 'Primary navigation')} className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4 lg:py-6">
             {navItems.map(item => {
               const Icon = item.icon
               const itemLabel = language === 'my' ? item.labelMy : item.labelEn
@@ -164,8 +153,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-nude-hairline bg-linen-canvas/95 px-4 py-3 backdrop-blur-[4px] md:px-8">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-taupe-border/35 bg-sandstone-band px-3 py-2 sm:px-4 md:px-8 lg:min-h-20 lg:flex-wrap lg:gap-3 lg:py-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <button aria-label={t('လမ်းညွှန်မီနူး ဖွင့်ရန်', 'Open navigation')} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill lg:hidden cursor-pointer"><Menu size={20} /></button>
               <button
@@ -178,43 +167,35 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
               </button>
-              <span className="inline-flex items-center gap-2 rounded-full border border-nude-hairline bg-creamy-ivory px-3 py-1.5 text-sm font-semibold text-golden-ochre">
-                <Briefcase size={16} /> LatTwel
-              </span>
+              <Link href="/" className="inline-flex items-center gap-1.5 font-display text-lg font-semibold tracking-tight text-espresso-ink">
+                <Scissors size={18} className="shrink-0 text-golden-ochre" aria-hidden="true" />
+                LatTwel
+              </Link>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <LanguageToggle />
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageToggle className="max-sm:p-0.5 max-sm:[&>svg]:hidden max-sm:[&>button]:px-1.5" />
               {mode === 'local-preview' && (
-                <Badge variant="neutral">
+                <Badge variant="neutral" className="hidden lg:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-taupe-border" />
                   {t('အစမ်းကြည့်ရှုမှု', 'Local Preview')}
                 </Badge>
               )}
-              {mode === 'local-preview' && <div className="flex items-center rounded-xl border border-nude-hairline bg-linen-canvas p-1">
-                {(['worker', 'vendor'] as const).map(role => <button key={role} type="button" disabled={busy}
-                  onClick={() => handleQuickSwitch(role)}
-                  className={cn('rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer', currentUser?.role === role ? 'bg-honey-butter text-espresso-on-honey' : 'text-warm-umber')}>
-                  {role === 'worker' ? t('လုပ်သား', 'Worker') : t('လုပ်ငန်းရှင်', 'Vendor')}
-                </button>)}
-              </div>}
-              {mode === 'local-preview' && currentUser && <select aria-label={t('အစမ်းပရိုဖိုင်', 'Preview profile')}
-                className="max-w-36 rounded-xl border border-nude-hairline bg-linen-canvas px-2.5 py-2 text-xs text-espresso-ink" disabled={busy}
-                value={currentUser.id} onChange={event => selectPreviewProfile(event.target.value)}>
-                {profiles.filter(p => p.role === currentUser.role).map(p => <option key={p.id} value={p.id}>{p.business_name || p.name}</option>)}
-              </select>}
-              {currentUser?.role === 'worker' && <HeaderProfile workerId={currentUser.id} live={mode === 'supabase-live'} active={pathname === '/profile'} label={t('ကိုယ်ရေးအချက်အလက်', 'Profile')} />}
-              {currentUser && <Button variant="ghost" size="sm" title={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} onClick={async () => { await signOut(); router.push('/') }}>
-                <LogOut className="h-4 w-4" /><span className="hidden sm:inline">{currentUser.name}</span>
+            </div>
+            <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
+              {currentUser?.role === 'worker' && <HeaderProfile workerId={currentUser.id} name={currentUser.name} live={mode === 'supabase-live'} active={pathname === '/profile'} label={t('ကိုယ်ရေးအချက်အလက်', 'Profile')} />}
+              {currentUser?.role === 'vendor' && <span className="flex min-w-0 items-center gap-2 text-xs font-semibold"><span className="truncate" title={currentUser.name}>{currentUser.name}</span><UserRound className="size-5 shrink-0 text-golden-ochre" aria-hidden="true" /></span>}
+              {currentUser && <Button variant="ghost" size="sm" className="size-9 shrink-0 p-0" aria-label={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} title={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} onClick={async () => { await signOut(); router.push('/') }}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </Button>}
               {!currentUser && <Link href="/sign-in" className="text-sm font-semibold text-golden-ochre">{t('ဝင်ရောက်ရန်', 'Sign in')}</Link>}
             </div>
           </header>
           {error && <div className="mx-auto mt-4 w-full max-w-6xl px-5 md:px-8">
-            <div role="alert" className="flex justify-between gap-4 rounded-xl border border-brick-error/30 bg-petal-cream px-4 py-3 text-sm text-brick-error">
-              {error}<button onClick={clearError} className="underline">{t('ပိတ်ရန်', 'Dismiss')}</button>
+            <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-brick-error/30 bg-petal-cream px-4 py-3 text-sm text-brick-error">
+              <span className="min-w-0 [overflow-wrap:anywhere]">{error}</span><button onClick={clearError} className="shrink-0 underline">{t('ပိတ်ရန်', 'Dismiss')}</button>
             </div>
           </div>}
-          <main className={cn('mx-auto w-full max-w-6xl flex-1 px-5 md:px-8', pathname.startsWith('/learn') ? 'pt-0 pb-8 md:pb-12' : 'py-8 md:py-12')}>
+          <main className={cn('mx-auto w-full min-w-0 max-w-6xl flex-1 px-3 [overflow-wrap:anywhere] sm:px-5 md:px-8', pathname.startsWith('/learn') ? 'pt-0 pb-8 md:pb-12' : 'py-5 sm:py-8 md:py-12')}>
             <div key={mode === 'local-preview' ? currentUser?.id : undefined}>{children}</div>
           </main>
           <footer className="border-t border-taupe-border bg-espresso-ink">
@@ -232,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
-function HeaderProfile({ workerId, live, active, label }: { workerId: string; live: boolean; active: boolean; label: string }) {
+function HeaderProfile({ workerId, name, live, active, label }: { workerId: string; name: string; live: boolean; active: boolean; label: string }) {
   const [url, setUrl] = useState('')
   useEffect(() => {
     let mounted = true
@@ -253,9 +234,12 @@ function HeaderProfile({ workerId, live, active, label }: { workerId: string; li
     window.addEventListener('her-avatar-updated', load)
     return () => { mounted = false; window.removeEventListener('her-avatar-updated', load) }
   }, [workerId, live])
-  return <Link href="/profile" aria-label={label} aria-current={active ? 'page' : undefined}
-    className={cn('order-2 ml-auto flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter md:order-none md:ml-0',
+  return <Link href="/profile" aria-label={`${label} · ${name}`} aria-current={active ? 'page' : undefined} title={name}
+    className="flex min-w-0 items-center gap-2 rounded-full text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter">
+    <span className="min-w-0 max-w-36 truncate">{name}</span>
+    <span className={cn('flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors',
       active ? 'border-golden-ochre bg-petal-cream text-golden-ochre' : 'border-nude-hairline bg-petal-cream text-golden-ochre hover:bg-petal-cream')}>
-    {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <UserRound size={21} strokeWidth={1.8} />}
+      {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <UserRound size={20} strokeWidth={1.8} aria-hidden="true" />}
+    </span>
   </Link>
 }

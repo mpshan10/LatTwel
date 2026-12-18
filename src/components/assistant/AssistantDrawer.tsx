@@ -289,7 +289,7 @@ export function AssistantDrawer() {
     <div
       role="dialog"
       aria-label={t('LatTwel Intelligence လက်ထောက်', 'LatTwel Intelligence Assistant')}
-      className="fixed bottom-0 right-0 z-50 flex h-[86vh] w-full flex-col rounded-t-2xl border border-nude-hairline bg-creamy-ivory shadow-modal md:bottom-5 md:right-5 md:h-[640px] md:w-[400px] md:rounded-2xl"
+      className="fixed bottom-0 right-0 z-50 flex h-[86dvh] w-full flex-col rounded-t-2xl border border-nude-hairline bg-creamy-ivory pb-[env(safe-area-inset-bottom)] [overflow-wrap:anywhere] shadow-modal md:bottom-5 md:right-5 md:h-[min(640px,calc(100dvh-2.5rem))] md:w-[400px] md:rounded-2xl md:pb-0"
     >
       {liveCallOpen && (
         <LiveCallOverlay onClose={() => setLiveCallOpen(false)} />
