@@ -134,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             })}
           </nav>
-          <div className="border-t border-nude-hairline p-3">
+          <div className="hidden border-t border-nude-hairline p-3 lg:block">
             <button type="button" onClick={toggleSidebarCollapsed} aria-expanded={!collapsed}
               title={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
               aria-label={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Badge>
               )}
             </div>
-            <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <div className="ml-auto flex min-w-0 items-center justify-end gap-1 sm:gap-3">
               <LanguageToggle className="max-sm:p-0.5 max-sm:[&>svg]:hidden max-sm:[&>button]:px-1.5" />
               {currentUser?.role === 'worker' && <HeaderProfile workerId={currentUser.id} name={currentUser.name} live={mode === 'supabase-live'} active={pathname === '/profile'} label={t('ကိုယ်ရေးအချက်အလက်', 'Profile')} />}
               {currentUser?.role === 'vendor' && <span className="flex min-w-0 items-center gap-2 text-xs font-semibold"><span className="truncate" title={currentUser.name}>{currentUser.name}</span><UserRound className="size-5 shrink-0 text-golden-ochre" aria-hidden="true" /></span>}

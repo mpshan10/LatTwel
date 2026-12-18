@@ -1,5 +1,6 @@
 import { addMissingCraftDemoJobs } from './demo-craft-jobs'
 import { addDemoMaterialDetails } from './demo-materials'
+import coasterDesigns from './demo-coaster-designs.json'
 import { legacyCrochetProducts, productCategories, deadlineIn } from '@/lib/domain/products'
 import { craftModules } from './craft-catalog'
 import type {
@@ -798,6 +799,15 @@ function upgradeCraftJobs(data: PreviewDataset) {
     data.opportunities = addDemoMaterialDetails(data.opportunities, new Set(data.applications.map(a => a.opportunity_id)))
     data.demoMaterialsVersion = 2
   }
+  const applicationIds = new Set(data.applications.map(app => app.opportunity_id))
+  data.opportunities = data.opportunities.map(opp => {
+    if (opp.skill_required !== 'crochet' || opp.status !== 'open' || applicationIds.has(opp.id)) return opp
+    const design = coasterDesigns.find(item =>
+      opp.id === '44444444-4444-4444-8444-444444444' + item.suffix &&
+      item.previousTitles.includes(opp.title)
+    )
+    return design ? { ...opp, title: design.title, description: design.description } : opp
+  })
   return data
 }
 

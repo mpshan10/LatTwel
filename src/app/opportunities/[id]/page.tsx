@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { ArrowLeft, MapPin, Lightbulb, ListChecks, ShieldCheck } from 'lucide-react'
 import { formatDate as myanmarDate, itemRate, previewDetails } from '../summary'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
-import { categoryFor, productLabel } from '@/lib/domain/products'
+import { categoryFor, demoCoasterDesign, productDescription, productLabel } from '@/lib/domain/products'
 import { useHer } from '@/lib/data/her-store'
 import { useAssistant } from '@/components/assistant/assistant-store'
 import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/matching'
@@ -77,7 +77,7 @@ export default function OpportunityDetails() {
             <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-espresso-ink md:text-3xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
             <p className="font-mono text-xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp, language)}</p>
           </div>
-          <p className="whitespace-pre-line leading-7 text-deep-cocoa">{opp.description}</p>
+          <p className="whitespace-pre-line leading-7 text-deep-cocoa">{productDescription(opp.skill_required, opp.title, opp.description, language)}</p>
           <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient">
             {[
               [t('အရေအတွက်', 'Quantity'), opp.quantity + t(' ခု', ' pieces')],
@@ -92,7 +92,7 @@ export default function OpportunityDetails() {
             ))}
           </dl>
           <OpportunityTerms opportunity={opp} preview={mode === 'local-preview'} language={language}/>
-          {example && <p className="flex gap-3 rounded-2xl border border-honey-butter bg-petal-cream p-4 text-sm leading-6 text-espresso-on-honey">
+          {example && !demoCoasterDesign(opp.skill_required, opp.title) && <p className="flex gap-3 rounded-2xl border border-honey-butter bg-petal-cream p-4 text-sm leading-6 text-espresso-on-honey">
             <Lightbulb className="mt-1 shrink-0" size={18}/>
             <span><strong>{t('လက်မှုအကြံပြုချက်။ ', 'Craft tip. ')}</strong>{example.tip}</span>
           </p>}
