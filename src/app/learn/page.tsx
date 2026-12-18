@@ -23,6 +23,7 @@ import {
   statusColors,
 } from './catalog-filters'
 import { moduleHref, moduleTutorial } from './module-content'
+import { ModuleThumbnail } from './module-thumbnail'
 import styles from './learn.module.css'
 
 type Activity = Assessment['status'] | 'practice'
@@ -171,7 +172,7 @@ export default function LearnPage() {
             const image = craftImage(module.skill)
             return <Link key={module.id} href={moduleHref(module.id)} className={styles.courseLink}>
               <Card className={styles.module}>
-                {image && <img className={styles.craftThumbnail} src={image} alt="" loading="lazy" />}
+                <ModuleThumbnail videoUrl={tutorial?.video?.url} fallback={image} />
                 <div className={styles.moduleBody}>
                   <div className="space-y-3">
                     <div className="flex flex-wrap gap-2"><Badge variant="neutral">{t(`သင်ခန်းစာ ${module.order_index}`, `Module ${module.order_index}`)}</Badge><Badge>{craftLabel(module.skill, language)}</Badge></div>

@@ -1,13 +1,14 @@
 import type { Opportunity } from '@/types/domain'
 
-export function rankOpenOpportunities(opportunities: Opportunity[], skills: string[], minutes: number) {
+export function rankOpenOpportunities(opportunities: Opportunity[], skills: string[], minutes: number, interests: string[] = []) {
   const known = new Set(skills.map(skill => skill.trim().toLowerCase()).filter(Boolean))
+  const interested = new Set(interests.map(skill => skill.trim().toLowerCase()).filter(Boolean))
   return opportunities
     .filter(opp => opp.status === 'open')
     .map(opp => {
       const recommended = known.has(opp.skill_required.trim().toLowerCase())
-      const priority = recommended ? (opp.daily_minutes_needed <= minutes ? 2 : 1) : 0
-      return { opp, recommended, priority }
+      const priority = recommended ? (opp.daily_minutes_needed <= minutes ? 3 : 2) : interested.has(opp.skill_required.trim().toLowerCase()) ? 1 : 0
+      return { opp, recommended: recommended || priority === 1, priority }
     })
     .sort((a, b) => b.priority - a.priority)
 }

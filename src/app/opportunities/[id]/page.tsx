@@ -12,7 +12,8 @@ import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/mat
 import { Button } from '@/components/ui/button'
 import { ApplicationDialog } from './ApplicationDialog'
 import { formatDate as englishDate, formatMmk } from '@/lib/utils'
-import { CraftArt } from '../CraftArt'
+import { OpportunityPhoto } from '../OpportunityPhoto'
+import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 
 export default function OpportunityDetails() {
   const { language, t } = useOpportunityLanguage()
@@ -44,12 +45,12 @@ export default function OpportunityDetails() {
   const example = mode === 'local-preview' ? previewDetails[language][id] : undefined
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div className="mx-auto max-w-6xl space-y-5 animate-fade-up">
       <div className="flex flex-wrap justify-between gap-2">{back}</div>
-      <article className="grid gap-6 md:grid-cols-[minmax(240px,30%)_1fr] lg:gap-9">
-        <aside className="flex flex-col gap-4">
-          <div className="flex flex-1 flex-col justify-evenly overflow-hidden rounded-2xl border border-nude-hairline bg-creamy-ivory shadow-ambient">
-            <div className="mx-auto max-w-72 overflow-hidden rounded-2xl"><CraftArt title={opp.title}/></div>
+      <article className="grid items-start gap-6 md:grid-cols-[minmax(230px,32%)_minmax(0,1fr)]">
+        <aside className="flex flex-col gap-4 md:sticky md:top-24">
+          <div className="overflow-hidden rounded-xl border border-nude-hairline bg-creamy-ivory">
+            <div className="relative aspect-[4/3] overflow-hidden"><OpportunityPhoto skill={opp.skill_required} title={opp.title}/></div>
             <div className="space-y-3 p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
               <p className="break-words font-sans text-lg font-semibold text-espresso-ink">{vendor}</p>
@@ -70,11 +71,11 @@ export default function OpportunityDetails() {
             <p>{match.timeFit ? t('သင့်နေ့စဉ်အချိန်ဇယားနှင့် ကိုက်ညီပါသည်', 'Fits your daily schedule') : t(`တစ်နေ့ နောက်ထပ် ${opp.daily_minutes_needed - currentUser.daily_minutes} မိနစ် လိုအပ်သည်`, `${opp.daily_minutes_needed - currentUser.daily_minutes} more min/day needed`)}</p>
           </section>
         </aside>
-        <div className="flex min-w-0 flex-col justify-between gap-4 break-words md:gap-3">
+        <div className="flex min-w-0 flex-col gap-5 break-words">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-warm-umber">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at)}</p>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-espresso-ink md:text-4xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
-            <p className="font-mono text-2xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp, language)}</p>
+            <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-espresso-ink md:text-3xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
+            <p className="font-mono text-xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp, language)}</p>
           </div>
           <p className="whitespace-pre-line leading-7 text-deep-cocoa">{opp.description}</p>
           <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient">
@@ -90,6 +91,7 @@ export default function OpportunityDetails() {
               </div>
             ))}
           </dl>
+          <OpportunityTerms opportunity={opp} preview={mode === 'local-preview'} language={language}/>
           {example && <p className="flex gap-3 rounded-2xl border border-honey-butter bg-petal-cream p-4 text-sm leading-6 text-espresso-on-honey">
             <Lightbulb className="mt-1 shrink-0" size={18}/>
             <span><strong>{t('လက်မှုအကြံပြုချက်။ ', 'Craft tip. ')}</strong>{example.tip}</span>

@@ -51,6 +51,7 @@ export interface OpportunityDraft {
   materialProvider: 'vendor' | 'worker' | ''
   deliveryMethod: 'vendor_pickup' | 'worker_delivery' | ''
   materialNotes: string
+  workerMaterialNotes?: string
   deliveryNotes: string
 }
 
@@ -91,10 +92,12 @@ export function validateDraft(draft: OpportunityDraft) {
     return 'Choose a future deadline.'
   if (!['vendor', 'worker'].includes(draft.materialProvider))
     return 'Choose who provides the raw materials.'
+  if (draft.materialProvider === 'vendor' && !draft.materialNotes.trim())
+    return 'List the materials and tools the Vendor will provide.'
   if (!['vendor_pickup', 'worker_delivery'].includes(draft.deliveryMethod))
     return 'Choose how the products will be collected.'
   if (
-    [draft.description, draft.materialNotes, draft.deliveryNotes].some(
+    [draft.description, draft.materialNotes, draft.workerMaterialNotes ?? '', draft.deliveryNotes].some(
       (v) => v.length > 400
     )
   )
