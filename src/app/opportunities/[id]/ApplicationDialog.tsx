@@ -6,15 +6,17 @@ import { ArrowRight, CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { useHer } from '@/lib/data/her-store'
+import { categoryFor, productLabel } from '@/lib/domain/products'
 import { useLanguage } from '@/lib/i18n/language-context'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { formatDate as englishDate, formatMmk } from '@/lib/utils'
 import type { Opportunity, Profile } from '@/types/domain'
-import { itemRate } from '../summary'
+import { formatDate as myanmarDate, itemRate } from '../summary'
 
 type Props = { opp: Opportunity; worker: Profile; applied: boolean; eligible: boolean }
 
 export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
   const { language, t } = useLanguage()
+  const formatDate = language === 'my' ? myanmarDate : englishDate
   const { submitReviewedApplication, busy, error } = useHer()
   const dialog = useRef<HTMLDialogElement>(null)
   const [message, setMessage] = useState('')
@@ -46,7 +48,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
         <div role="status" className="animate-fade-up space-y-4 py-5 text-center">
           <CheckCircle2 className="mx-auto text-golden-ochre" size={50}/>
           <h2 id="application-title" className="font-display text-2xl font-bold tracking-tight">{t('လျှောက်လွှာ တင်သွင်းပြီးပါပြီ!', 'Application submitted!')}</h2>
-          <p>{t(`${opp.title} အတွက် သင့်လျှောက်လွှာကို ${vendor} ထံ ပေးပို့ပြီးပါပြီ။`, `Your Application for ${opp.title} was sent to ${vendor}.`)}</p>
+          <p>{t(`${productLabel(opp.skill_required, opp.title, language)} အတွက် သင့်လျှောက်လွှာကို ${vendor} ထံ ပေးပို့ပြီးပါပြီ။`, `Your Application for ${productLabel(opp.skill_required, opp.title, language)} was sent to ${vendor}.`)}</p>
           <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
             <Link href="/opportunities" className="text-golden-ochre">{t('နောက်ထပ် ရှာဖွေရန်', 'Browse more')}</Link>
             <Link href="/assignments?view=applications" className="rounded-full bg-honey-butter px-5 py-3 text-espresso-on-honey">{t('ကျွန်မ၏ အလုပ်များ ကြည့်ရန်', 'View My Work')}</Link>
@@ -67,7 +69,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
             <div className="space-y-3 p-4">
               <div>
                 <p className="mb-1 text-xs font-semibold text-warm-umber">{vendor}</p>
-                <h3 className="font-sans text-lg font-semibold leading-snug">{opp.title}</h3>
+                <h3 className="font-sans text-lg font-semibold leading-snug">{productLabel(opp.skill_required, opp.title, language)}</h3>
               </div>
               <dl className="space-y-2 border-t border-nude-hairline pt-3 text-warm-umber">
                 <div className="flex flex-wrap justify-between gap-1">
@@ -76,7 +78,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
                 </div>
                 <div className="flex flex-wrap justify-between gap-1">
                   <dt>{opp.quantity} {t('ခု', 'pieces')}</dt>
-                  <dd className="font-medium text-espresso-ink">{itemRate(opp)}</dd>
+                  <dd className="font-medium text-espresso-ink">{itemRate(opp, language)}</dd>
                 </div>
               </dl>
             </div>
@@ -86,7 +88,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
           </section>
           <section className="space-y-1">
             <h3 className="font-sans text-sm font-semibold text-espresso-ink">{t(`${vendor} ထံ မျှဝေမည့် ပရိုဖိုင်`, `Profile shared with ${vendor}`)}</h3>
-            <p>{worker.name} · {t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')} · {opp.skill_required} · {worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</p>
+            <p>{worker.name} · {t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')} · {categoryFor(opp.skill_required)?.[language] ?? opp.skill_required} · {worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</p>
             {worker.practice_sample_url && <details>
               <summary className="cursor-pointer font-semibold text-golden-ochre">{t('လေ့ကျင့်နမူနာ ကြည့်ရန်', 'View Practice Sample')}</summary>
               <img src={worker.practice_sample_url} alt="Practice Sample" className="mt-2 h-32 rounded-xl"/>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, MapPin, Lightbulb, ShieldCheck, Sparkles } from 'lucide-react'
-import { itemRate, previewDetails } from '../summary'
+import { formatDate as myanmarDate, itemRate, previewDetails } from '../summary'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
 import { categoryFor, productLabel } from '@/lib/domain/products'
 import { useHer } from '@/lib/data/her-store'
@@ -11,12 +11,13 @@ import { useAssistant } from '@/components/assistant/assistant-store'
 import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/matching'
 import { Button } from '@/components/ui/button'
 import { ApplicationDialog } from './ApplicationDialog'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { formatDate as englishDate, formatMmk } from '@/lib/utils'
 import { OpportunityPhoto } from '../OpportunityPhoto'
 import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 
 export default function OpportunityDetails() {
   const { language, t } = useOpportunityLanguage()
+  const formatDate = language === 'my' ? myanmarDate : englishDate
   const { id } = useParams<{ id: string }>()
   const { mode, opportunities, currentUser, applications, modules, progress, loading } = useHer()
   const { openAssistant } = useAssistant()
@@ -27,7 +28,7 @@ export default function OpportunityDetails() {
     </Link>
   )
 
-  if (loading) return <p role="status">{t('အလုပ်အခွင့်အလမ်း ဖွင့်နေပါသည်…', 'Loading Opportunity…')}</p>
+  if (loading && !currentUser) return <p role="status">{t('အလုပ်အခွင့်အလမ်း ဖွင့်နေပါသည်…', 'Loading Opportunity…')}</p>
   if (!opp || opp.status !== 'open' || currentUser?.role !== 'worker') {
     return <div className="space-y-6">{back}<h1 className="font-display text-2xl font-bold tracking-tight text-espresso-ink">
       {currentUser?.role !== 'worker'
@@ -41,7 +42,7 @@ export default function OpportunityDetails() {
   const match = evaluateOpportunityMatch(currentUser, opp, language)
   const bridge = buildReadinessBridge(currentUser, opp, modules, progress, language)
   const vendor = opp.vendor_name || t('လုပ်ငန်းရှင်', 'Vendor')
-  const example = mode === 'local-preview' ? previewDetails[id] : undefined
+  const example = mode === 'local-preview' ? previewDetails[language][id] : undefined
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 animate-fade-up">
@@ -53,7 +54,7 @@ export default function OpportunityDetails() {
             <div className="space-y-3 p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
               <p className="break-words font-sans text-lg font-semibold text-espresso-ink">{vendor}</p>
-              <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{example?.city ?? t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
+              <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{opp.location?.trim() || example?.city || t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
               <div className="border-t border-nude-hairline pt-3 text-sm">
                 {t('ခက်ခဲမှုအဆင့်', 'Difficulty')} · {example ? `${example.difficulty}/5` : t('မသတ်မှတ်ထားပါ', 'Not specified')}
                 {example && <div aria-hidden="true" className="mt-2 flex gap-1">
@@ -74,7 +75,7 @@ export default function OpportunityDetails() {
           <div className="space-y-2">
             <p className="text-sm font-semibold text-warm-umber">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at)}</p>
             <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-espresso-ink md:text-3xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
-            <p className="font-mono text-xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp)}</p>
+            <p className="font-mono text-xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp, language)}</p>
           </div>
           <p className="whitespace-pre-line leading-7 text-deep-cocoa">{opp.description}</p>
           <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient">

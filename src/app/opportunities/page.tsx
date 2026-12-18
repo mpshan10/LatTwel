@@ -222,7 +222,7 @@ export default function OpportunitiesPage() {
                   </p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-nude-hairline pt-3">
                     <strong className="font-mono text-sm font-medium leading-5 tabular-nums text-golden-ochre">
-                      {itemRate(opp).replace('/ item', t('/ ခု', '/ item'))}
+                      {itemRate(opp, language).replace('/ item', t('/ ခု', '/ item'))}
                     </strong>
                     <span className="inline-flex items-center gap-1 text-sm font-semibold text-golden-ochre">
                       {t('အသေးစိတ်ကြည့်ရန်', 'View details')} <ArrowRight size={15} />

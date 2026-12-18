@@ -1,4 +1,48 @@
 {
+  "crochet:Crochet Headbands": {
+    "src": "/opportunities/references/crochet-headbands.webp",
+    "title": "Red and white crocheted headbands"
+  },
+  "beadwork:Beaded Bracelets": {
+    "src": "/opportunities/references/colorful-beaded-bracelet.webp",
+    "title": "Bracelet with rainbow-colored beads"
+  },
+  "knitting:Sweaters": {
+    "src": "/opportunities/references/cream-cable-knit-cardigan.webp",
+    "title": "Cream cable-knit cardigan"
+  },
+  "crochet:Handmade Crochet Coasters": {
+    "src": "/opportunities/references/green-trim-crochet-coasters.webp",
+    "title": "Crochet coasters with green trim and red bows"
+  },
+  "crochet:ချည်သား ဇာထိုးခွက်အောက်ခံ ၈ ခု": {
+    "src": "/opportunities/references/sunflower-crochet-coasters.webp",
+    "title": "Sunflower-shaped crochet coasters"
+  },
+  "crochet:8 Cotton Crochet Coasters": {
+    "src": "/opportunities/references/sunflower-crochet-coasters.webp",
+    "title": "Sunflower-shaped crochet coasters"
+  },
+  "crochet:ချည်သား ဇာထိုးခွက်အောက်ခံ ၂၀ ခု": {
+    "src": "/opportunities/references/green-trim-crochet-coasters.webp",
+    "title": "Crochet coasters with green trim and red bows"
+  },
+  "resin art:Bookmarks": {
+    "src": "/opportunities/references/resin-bookmarks.webp",
+    "title": "Clear resin bookmark with pressed flowers and a gold tassel"
+  },
+  "candle making:Scented Candles": {
+    "src": "/opportunities/references/scented-candle-set.jpg",
+    "title": "Pastel scented candle gift set"
+  },
+  "sequin embroidery:Sequin Flowers": {
+    "src": "/opportunities/references/embroidered-flowers.webp",
+    "title": "Colorful embroidered flowers in a hoop"
+  },
+  "needle felting:Felt Animals": {
+    "src": "/opportunities/references/felt-deer.jpg",
+    "title": "Handmade felt deer"
+  },
   "crochet": {
     "src": "/opportunities/references/crochet.webp",
     "title": "Coasterbox",
