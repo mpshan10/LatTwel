@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold leading-normal transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'inline-flex min-w-0 max-w-full items-center justify-center gap-2 whitespace-normal text-center [overflow-wrap:anywhere] [&>svg]:shrink-0 rounded-full text-sm font-semibold leading-normal transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
   {
     variants: {
       variant: {
