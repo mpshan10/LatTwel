@@ -239,7 +239,7 @@ export function DirectChatWorkspace({
                         {thread.otherWorkerName}
                       </span>
                       {thread.unreadCount > 0 && (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-[10px] font-bold text-espresso-on-honey">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-xs font-bold text-espresso-on-honey">
                           {thread.unreadCount}
                         </span>
                       )}
@@ -298,7 +298,7 @@ export function DirectChatWorkspace({
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                     )}
                   </div>
-                  <p className="truncate text-[11px] text-warm-umber">
+                  <p className="truncate text-xs text-warm-umber">
                     {selectedPeer
                       ? `${craftLabel(selectedPeer.skill_goal, language)} · ${selectedPeer.daily_minutes} ${t('မိနစ်/နေ့', 'min/day')}`
                       : t('LatTwel လုပ်သား', 'LatTwel worker')}

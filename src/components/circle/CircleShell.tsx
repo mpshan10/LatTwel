@@ -7,9 +7,9 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { AlertTriangle, Compass, HeartHandshake, MessageCircle, ShieldAlert, Users, X } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Compass, HeartHandshake, MessageCircle, ShieldAlert, Users, X } from 'lucide-react'
 import { useCircle } from '@/lib/circle/circle-store'
-import { PeerMatchingPanel } from './PeerMatchingPanel'
+import { PeerMatcherFloating } from './PeerMatcherFloating'
 
 interface CircleShellProps {
   children: ReactNode
@@ -85,46 +85,42 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
         </div>
       )}
 
-      <div
-        className={
-          hideRightRail
-            ? 'grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] items-start'
-            : 'grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)_320px] items-start'
-        }
-      >
-        {/* Left Communities Sidebar (Desktop) */}
-        <aside className="hidden lg:block sticky top-6 space-y-5">
-          <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 shadow-ambient space-y-4">
-            <Link
-              href="/circle"
-              className={`flex items-center gap-2.5 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-                pathname === '/circle'
-                  ? 'bg-petal-cream text-golden-ochre'
-                  : 'text-espresso-ink hover:bg-linen-canvas'
-              }`}
-            >
-              <Compass className="h-4 w-4 text-golden-ochre" />
-              <span>{t('ပင်မ စကားဝိုင်း', 'Discussion Feed')}</span>
-            </Link>
+      <div className="grid gap-6 lg:grid-cols-[192px_minmax(0,1fr)] xl:gap-8 2xl:grid-cols-[204px_minmax(0,1fr)] items-start">
+        {/* Left Communities Directory (Desktop) */}
+        <aside className="hidden lg:block sticky top-24 pr-4 border-r border-nude-hairline/70 opacity-80 hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <Link
+                href="/circle"
+                className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors duration-150 ${
+                  pathname === '/circle'
+                    ? 'bg-sandstone-band font-semibold text-espresso-ink'
+                    : 'font-medium text-warm-umber hover:bg-sandstone-band/60 hover:text-espresso-ink'
+                }`}
+              >
+                <Compass className="h-3.5 w-3.5 shrink-0 text-warm-umber" />
+                <span className="truncate">{t('ပင်မ စကားဝိုင်း', 'Discussion Feed')}</span>
+              </Link>
 
-            <button
-              type="button"
-              onClick={openChatDrawer}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-espresso-ink transition-colors duration-150 hover:bg-linen-canvas"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 text-golden-ochre" />
-                <span>{t('မက်ဆေ့ချ်များ', 'Messages')}</span>
-              </span>
-              {unreadMessagesCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-[11px] font-bold text-espresso-on-honey">
-                  {unreadMessagesCount}
+              <button
+                type="button"
+                onClick={openChatDrawer}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-warm-umber transition-colors duration-150 hover:bg-sandstone-band/60 hover:text-espresso-ink"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0 text-warm-umber" />
+                  <span className="truncate">{t('မက်ဆေ့ချ်များ', 'Messages')}</span>
                 </span>
-              )}
-            </button>
+                {unreadMessagesCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-sandstone-band px-1.5 text-xs font-semibold tabular-nums text-espresso-ink">
+                    {unreadMessagesCount}
+                  </span>
+                )}
+              </button>
+            </div>
 
-            <div className="space-y-1.5">
-              <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-warm-umber">
+            <div className="space-y-1 pt-2 border-t border-nude-hairline/60">
+              <p className="px-2.5 pb-1 text-xs font-semibold text-warm-umber/80 tabular-nums">
                 {t('ပါဝင်ထားသော အသိုင်းအဝိုင်းများ', 'Joined Communities')} ({joined.length})
               </p>
               {joined.map((c) => {
@@ -134,18 +130,14 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
                   <Link
                     key={c.id}
                     href={href}
-                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
+                    className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors duration-150 ${
                       active
-                        ? 'bg-honey-butter text-espresso-on-honey'
-                        : 'text-espresso-ink hover:bg-sandstone-band'
+                        ? 'bg-sandstone-band font-semibold text-espresso-ink'
+                        : 'font-medium text-warm-umber hover:bg-sandstone-band/60 hover:text-espresso-ink'
                     }`}
                   >
-                    <span className="min-w-0 break-words leading-relaxed">{communityLabel(c, language)}</span>
-                    <span
-                      className={`shrink-0 inline-flex items-center gap-0.5 text-[11px] ${
-                        active ? 'text-espresso-on-honey/80' : 'text-warm-umber'
-                      }`}
-                    >
+                    <span className="truncate">{communityLabel(c, language)}</span>
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs tabular-nums text-warm-umber/80">
                       <Users className="h-3 w-3" />
                       {c.member_count ?? 0}
                     </span>
@@ -155,43 +147,45 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
             </div>
 
             {discover.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-sandstone-band">
-                <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-warm-umber">
-                  {t('အခြား အသိုင်းအဝိုင်းများ', 'Other Communities')} ({discover.length})
-                </p>
-                {discover.map((c) => {
-                  const href = `/circle/${c.slug}` as Route
-                  const active = pathname === href
-                  return (
-                    <Link
-                      key={c.id}
-                      href={href}
-                      className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-medium transition-colors duration-150 ${
-                        active
-                          ? 'bg-honey-butter text-espresso-on-honey'
-                          : 'text-warm-umber hover:bg-sandstone-band hover:text-espresso-ink'
-                      }`}
-                    >
-                      <span className="min-w-0 break-words leading-relaxed">{communityLabel(c, language)}</span>
-                      <span className="shrink-0 text-[11px]">{c.member_count ?? 0}</span>
-                    </Link>
-                  )
-                })}
-              </div>
+              <details className="group pt-3 border-t border-nude-hairline/60">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1 text-xs font-semibold text-warm-umber/80 hover:text-espresso-ink [&::-webkit-details-marker]:hidden">
+                  <span className="tabular-nums">{t('အခြား အသိုင်းအဝိုင်းများ', 'Other Communities')} ({discover.length})</span>
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-open:rotate-180" />
+                </summary>
+                <div className="mt-1.5 space-y-1">
+                  {discover.map((c) => {
+                    const href = `/circle/${c.slug}` as Route
+                    const active = pathname === href
+                    return (
+                      <Link
+                        key={c.id}
+                        href={href}
+                        className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors duration-150 ${
+                          active
+                            ? 'bg-sandstone-band font-semibold text-espresso-ink'
+                            : 'font-medium text-warm-umber hover:bg-sandstone-band/60 hover:text-espresso-ink'
+                        }`}
+                      >
+                        <span className="truncate">{communityLabel(c, language)}</span>
+                        <span className="shrink-0 text-xs tabular-nums text-warm-umber/80">
+                          {c.member_count ?? 0}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </details>
             )}
           </div>
         </aside>
 
         {/* Center Main Content */}
-        <section className="min-w-0 space-y-5">{children}</section>
-
-        {/* Right AI လေ့လာဖော် ရှာဖွေမှု Rail (Desktop) */}
-        {!hideRightRail && (
-          <aside className="hidden lg:block sticky top-6">
-            <PeerMatchingPanel compact />
-          </aside>
-        )}
+        <section className="min-w-0 w-full max-w-3xl mx-auto space-y-5">
+          {children}
+        </section>
       </div>
+
+      {!hideRightRail && <PeerMatcherFloating />}
     </div>
   )
 }

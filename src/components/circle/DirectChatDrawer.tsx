@@ -35,7 +35,7 @@ export function DirectChatDrawer() {
         <MessageCircle className="h-4 w-4 shrink-0" />
         <span>{t('စကားပြောရန်', 'Message')}</span>
         {unreadMessagesCount > 0 && (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-creamy-ivory px-1.5 text-[11px] font-bold text-golden-ochre">
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-creamy-ivory px-1.5 text-xs font-bold text-golden-ochre">
             {unreadMessagesCount}
           </span>
         )}

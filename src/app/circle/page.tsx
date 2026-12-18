@@ -82,7 +82,7 @@ export default function CirclePage() {
         </p>
       )}
       {/* Hero Header */}
-      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-6 sm:p-8 shadow-ambient space-y-5">
+      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient space-y-4">
         <div className="space-y-2.5">
           <Badge>
             <HeartHandshake className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export default function CirclePage() {
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'feed'
                 ? 'bg-honey-butter text-espresso-on-honey'
-                : 'bg-sandstone-band text-deep-cocoa hover:text-espresso-ink'
+                : 'bg-sandstone-band text-deep-cocoa hover:bg-oatmeal-fill hover:text-espresso-ink'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
@@ -119,10 +119,10 @@ export default function CirclePage() {
           <button
             type="button"
             onClick={() => setTab('communities')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer tabular-nums ${
               tab === 'communities'
                 ? 'bg-honey-butter text-espresso-on-honey'
-                : 'bg-sandstone-band text-deep-cocoa hover:text-espresso-ink'
+                : 'bg-sandstone-band text-deep-cocoa hover:bg-oatmeal-fill hover:text-espresso-ink'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ export default function CirclePage() {
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'peers'
                 ? 'bg-honey-butter text-espresso-on-honey'
-                : 'bg-petal-cream text-golden-ochre hover:bg-almond-beige'
+                : 'bg-sandstone-band text-deep-cocoa hover:bg-oatmeal-fill hover:text-espresso-ink'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -146,13 +146,13 @@ export default function CirclePage() {
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'messages'
                 ? 'bg-honey-butter text-espresso-on-honey'
-                : 'bg-petal-cream text-golden-ochre hover:bg-almond-beige'
+                : 'bg-sandstone-band text-deep-cocoa hover:bg-oatmeal-fill hover:text-espresso-ink'
             }`}
           >
             <MessageCircle className="h-3.5 w-3.5" />
             <span>{t('မက်ဆေ့ချ်များ', 'Messages')}</span>
             {unreadMessagesCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-creamy-ivory px-1 text-[10px] font-bold text-golden-ochre">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-creamy-ivory px-1 text-xs font-bold tabular-nums text-golden-ochre">
                 {unreadMessagesCount}
               </span>
             )}
@@ -164,8 +164,8 @@ export default function CirclePage() {
         <div className="space-y-5">
           <PostComposer />
 
-          {/* Feed Controls */}
-          <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 space-y-3 shadow-ambient">
+          {/* Feed Controls — low-profile utility bar */}
+          <div className="rounded-2xl border border-nude-hairline/80 bg-sandstone-band/55 p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Scope */}
               <div className="flex items-center gap-1.5 rounded-full bg-sandstone-band p-1">
@@ -225,7 +225,7 @@ export default function CirclePage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('ခေါင်းစဉ်၊ အကြောင်းအရာ သို့မဟုတ် အမည်ဖြင့် ရှာဖွေရန်...', 'Search by title, content, or Worker name...')}
-                className="pl-10"
+                className="bg-creamy-ivory pl-10"
               />
             </div>
 

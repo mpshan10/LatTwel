@@ -27,6 +27,20 @@
 - [ ] Live Gemini Burmese response verification: blocked because GEMINI_API_KEY is not configured.
 - [ ] Browser visual/voice verification: blocked by unavailable real AI credentials; fallback UI can still be browser-tested.
 
+## Merge resolution status
+- [x] Resolved `src/app/assistant/page.tsx`.
+- [x] Resolved `src/app/circle/[slug]/page.tsx`.
+- [x] Resolved `src/app/circle/page.tsx`.
+- [x] Resolved `src/components/circle/CircleShell.tsx`.
+- [x] Resolved `src/components/circle/DirectChatWorkspace.tsx`.
+- [x] Resolved `src/components/circle/PeerMatchingPanel.tsx`.
+- [x] Resolved `src/components/circle/PostCard.tsx`.
+- [x] Preserved the centralized AI Myanmar language resolver and localized advisor/assistant behavior.
+- [x] Preserved the incoming floating peer matcher, compact peer rail, and main-branch Circle UI structure.
+- [x] Preserved localized community labels, direct-message text, post labels, and language-aware date/skill rendering.
+- [x] No unresolved conflict markers or unmerged index stages remain.
+- [x] `git diff --check`, typecheck, lint, test suite, production build, and HTTP route smoke checks passed.
+
 ## Completed in this takeover
 - [x] Resolved the remaining opportunity-detail merge marker.
 - [x] Removed duplicate `categoryFor` and `productLabel` imports.

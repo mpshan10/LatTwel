@@ -26,7 +26,7 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  MessageSquareText,
   Square,
   Sun,
   Trash2,
@@ -182,12 +182,12 @@ function CitationCard({ citation }: { citation: GuidanceCitation }) {
           <p className="font-bold text-golden-ochre">
             {lang === 'my' ? citation.sourceTitleMy : citation.sourceTitleEn}
           </p>
-          <p className="text-[11px] text-warm-umber">{citation.publisher}</p>
+          <p className="text-xs text-warm-umber">{citation.publisher}</p>
         </div>
         <button
           type="button"
           onClick={() => setOverrideLang(lang === 'my' ? 'en' : 'my')}
-          className="shrink-0 cursor-pointer rounded-full border border-nude-hairline bg-creamy-ivory px-2.5 py-1 text-[11px] font-semibold text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
+          className="shrink-0 cursor-pointer rounded-full border border-nude-hairline bg-creamy-ivory px-2.5 py-1 text-xs font-semibold text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
         >
           {lang === 'my' ? 'EN' : 'မြန်မာ'}
         </button>
@@ -492,7 +492,7 @@ export default function AssistantPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <Badge>
-            <Sparkles className="h-3.5 w-3.5" />
+            <MessageSquareText className="h-3.5 w-3.5" />
             LatTwel Intelligence · {geminiConfigured ? t('Gemini AI + မြန်မာအသံ', 'Gemini AI + Burmese Voice') : t('အစမ်းကြည့်ရှုမှု', 'Preview Mode')}
           </Badge>
           <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.375rem] md:leading-tight">
@@ -584,7 +584,7 @@ export default function AssistantPage() {
             >
               <span className="flex items-center gap-2 font-bold">
                 <Bell className="h-4 w-4 text-golden-ochre" />
-                ⏰ {t(`အချိန်သတိပေးချက် (${rem.timeLabel})`, `Reminder (${rem.timeLabel})`)} — {rem.title}
+                {t(`အချိန်သတိပေးချက် (${rem.timeLabel})`, `Reminder (${rem.timeLabel})`)} — {rem.title}
               </span>
               <div className="flex items-center gap-2">
                 <Button
@@ -789,7 +789,7 @@ export default function AssistantPage() {
                         <div className="rounded-2xl border border-nude-hairline bg-linen-canvas px-5 py-4 text-sm leading-[1.85] text-espresso-ink space-y-2.5">
                           <p className="whitespace-pre-line">{msg.text}</p>
                           <div className="flex items-center justify-between gap-2 pt-2 border-t border-nude-hairline">
-                            <span className="text-[11px] font-semibold text-warm-umber">
+                            <span className="text-xs font-semibold text-warm-umber">
                               {resp?.source === 'gemini' ? 'Gemini AI' : t('အခြေခံစနစ်', 'System')}
                             </span>
                             <button
@@ -864,7 +864,7 @@ export default function AssistantPage() {
                                   {alreadyApplied ? (
                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-petal-cream px-3 py-1.5 text-xs font-bold text-golden-ochre">
                                       <Check className="h-3.5 w-3.5" />
-                                      {t('✓ လျှောက်ထားပြီးပါပြီ', '✓ Already Applied')}
+                                      {t('လျှောက်ထားပြီးပါပြီ', 'Already Applied')}
                                     </span>
                                   ) : (
                                     <Button
@@ -1104,7 +1104,7 @@ export default function AssistantPage() {
 
             {recording && (
               <p className="rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-2 text-xs font-semibold text-brick-error">
-                ● {t('အသံဖမ်းနေသည်', 'Recording')} · 0:{String(recordSeconds).padStart(2, '0')} —{' '}
+                {t('အသံဖမ်းနေသည်', 'Recording')} · 0:{String(recordSeconds).padStart(2, '0')} —{' '}
                 {handsFree
                   ? t('စကားပြောပြီး ခဏငြိမ်လိုက်လျှင် အလိုအလျောက် ပို့ပေးပါမည်', 'Pause briefly after speaking to send automatically')
                   : t('ပြီးလျှင် အနီရောင်ခလုတ်ကို ထပ်နှိပ်ပါ', 'Tap the red button when finished')}
@@ -1165,7 +1165,7 @@ export default function AssistantPage() {
                 aria-label={recording ? t('အသံဖမ်းရပ်ရန်', 'Stop recording') : t('အသံဖြင့် မေးမြန်းရန်', 'Speak')}
                 className={`inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-ambient transition-colors duration-150 ${
                   recording
-                    ? 'bg-brick-error text-white ring-4 ring-brick-error/30 animate-pulse'
+                    ? 'bg-brick-error text-white ring-2 ring-brick-error/25'
                     : 'bg-honey-butter text-espresso-on-honey hover:bg-honey-butter-hover'
                 }`}
               >
@@ -1189,7 +1189,7 @@ export default function AssistantPage() {
                     type="button"
                     onClick={() => void triggerVoiceAlarm()}
                     title={t('အသံနှိုးစက် စမ်းသပ်ရန်', 'Test voice alarm')}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-petal-cream px-2.5 py-0.5 text-[11px] font-semibold text-golden-ochre transition-colors duration-150 hover:bg-honey-butter/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-petal-cream px-2.5 py-0.5 text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:bg-honey-butter/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
                   >
                     <Bell className="h-3 w-3" />
                     {t('နှိုးစက်စမ်းရန်', 'Test alarm')}
@@ -1198,7 +1198,7 @@ export default function AssistantPage() {
                     <button
                       type="button"
                       onClick={() => void requestNotifPermission()}
-                      className="cursor-pointer rounded-full font-sans text-[11px] font-semibold text-golden-ochre transition-colors duration-150 hover:underline"
+                      className="cursor-pointer rounded-full font-sans text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:underline"
                     >
                       {t('Notify ဖွင့်ရန်', 'Enable alerts')}
                     </button>
@@ -1207,11 +1207,11 @@ export default function AssistantPage() {
               </div>
 
               {nextAlarm && (
-                <div className="flex items-center justify-between gap-2 rounded-2xl bg-petal-cream px-3 py-2 text-[11px] font-semibold text-golden-ochre">
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-petal-cream px-3 py-2 text-xs font-semibold text-golden-ochre">
                   <span className="truncate">
-                    ⏰ {t('နောက်နှိုးစက်', 'Next alarm')} · {nextAlarm.timeLabel} — {nextAlarm.title}
+                    {t('နောက်နှိုးစက်', 'Next alarm')} · {nextAlarm.timeLabel} — {nextAlarm.title}
                   </span>
-                  <span className="shrink-0 rounded-full bg-creamy-ivory px-2 py-0.5 text-[10px] font-bold">
+                  <span className="shrink-0 rounded-full bg-creamy-ivory px-2 py-0.5 text-xs font-bold">
                     {nextAlarm.secondsAway < 60
                       ? t(`${nextAlarm.secondsAway} စက္ကန့်ကျန်`, `${nextAlarm.secondsAway}s left`)
                       : nextAlarm.minutesAway < 60
@@ -1260,18 +1260,18 @@ export default function AssistantPage() {
                             </span>
                             <span className="flex flex-wrap items-center gap-1.5">
                               {(remTime || item.time_window) && (
-                                <span className="inline-flex items-center gap-1 text-[11px] text-golden-ochre font-semibold">
+                                <span className="inline-flex items-center gap-1 text-xs text-golden-ochre font-semibold">
                                   <Clock className="h-3 w-3" />
-                                  {remTime ? `⏰ ${remTime.label}` : item.time_window}
+                                  {remTime ? remTime.label : item.time_window}
                                 </span>
                               )}
                               {daily && (
-                                <span className="rounded-full bg-petal-cream px-2 py-0.5 text-[10px] font-bold text-golden-ochre">
+                                <span className="rounded-full bg-petal-cream px-2 py-0.5 text-xs font-bold text-golden-ochre">
                                   {t('နေ့စဉ်', 'Daily')}
                                 </span>
                               )}
                               {snoozed && (
-                                <span className="rounded-full bg-almond-beige px-2 py-0.5 text-[10px] font-bold text-espresso-on-honey">
+                                <span className="rounded-full bg-almond-beige px-2 py-0.5 text-xs font-bold text-espresso-on-honey">
                                   Snooze {snoozed}
                                 </span>
                               )}
@@ -1358,7 +1358,7 @@ export default function AssistantPage() {
             {goalOpp && goalBridge && (
               <Card className="rounded-2xl p-5 space-y-2.5 bg-petal-cream/50 border-honey-butter">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-golden-ochre">
+                  <span className="text-xs font-bold text-golden-ochre">
                     {t('ဝင်ငွေပန်းတိုင်', 'Earnings Goal')}
                   </span>
                   <span className="font-mono text-sm font-semibold tabular-nums text-espresso-ink">
@@ -1368,7 +1368,7 @@ export default function AssistantPage() {
                 <p className="font-sans text-xs font-semibold text-espresso-ink line-clamp-1">
                   {goalOpp.title}
                 </p>
-                <p className="text-[11px] leading-relaxed text-warm-umber">
+                <p className="text-xs leading-relaxed text-warm-umber">
                   {goalBridge.missingModules.length === 0
                     ? t('ယနေ့ လျှောက်ထားနိုင်ပါပြီ — အိမ်မှနေ၍ ဝင်ငွေရှာဖွေနိုင်ပါသည်။', 'Ready to apply today — earn from home.')
                     : t(
@@ -1392,7 +1392,7 @@ export default function AssistantPage() {
                   <h2 className="font-sans text-sm font-semibold text-espresso-ink">
                     {t('အတည်ပြု ကိုးကားစာတမ်းများ (RAG Library)', 'Verified Guidance (RAG Library)')}
                   </h2>
-                  <span className="rounded-full bg-petal-cream px-2 py-0.5 text-[10px] font-bold text-golden-ochre">
+                  <span className="rounded-full bg-petal-cream px-2 py-0.5 text-xs font-bold text-golden-ochre">
                     {knowledgeDocs.length}
                   </span>
                 </div>
@@ -1411,7 +1411,7 @@ export default function AssistantPage() {
                           <p className="truncate font-sans font-semibold text-espresso-ink">
                             {language === 'en' ? doc.sourceTitleEn : doc.sourceTitleMy}
                           </p>
-                          <p className="text-[11px] text-warm-umber truncate">
+                          <p className="text-xs text-warm-umber truncate">
                             {doc.publisher}
                           </p>
                         </div>
@@ -1427,7 +1427,7 @@ export default function AssistantPage() {
                               currentHint
                             )
                           }
-                          className="shrink-0 cursor-pointer rounded-full bg-petal-cream px-2.5 py-1 text-[11px] font-semibold text-golden-ochre transition-colors duration-150 hover:bg-honey-butter/60 disabled:opacity-50"
+                          className="shrink-0 cursor-pointer rounded-full bg-petal-cream px-2.5 py-1 text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:bg-honey-butter/60 disabled:opacity-50"
                         >
                           {t('မေးမည်', 'Ask')}
                         </button>
@@ -1471,7 +1471,7 @@ export default function AssistantPage() {
                           <p className="truncate font-sans font-semibold text-espresso-ink">{opp.title}</p>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                                 applied
                                   ? 'bg-petal-cream text-golden-ochre'
                                   : match.eligible
@@ -1485,7 +1485,7 @@ export default function AssistantPage() {
                                   ? t('လျှောက်နိုင်သည်', 'Eligible')
                                   : t('လော့ခ်ကျ', 'Locked')}
                             </span>
-                            <span className="text-[11px] text-warm-umber">
+                            <span className="text-xs text-warm-umber">
                               {formatMmk(opp.pay_amount_mmk, language)}
                             </span>
                           </div>

@@ -54,7 +54,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               {comment.is_deleted ? t('ဖျက်လိုက်သော အသုံးပြုသူ', 'Deleted user') : comment.author_name || t('လုပ်သား', 'Worker')}
             </span>
             {!comment.is_deleted && comment.author_is_work_ready && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre">
+              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-golden-ochre">
                 <CheckCircle2 className="h-3 w-3" />
                 Work-Ready
               </span>

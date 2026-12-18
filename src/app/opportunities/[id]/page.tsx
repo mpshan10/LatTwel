@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, MapPin, Lightbulb, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, MapPin, Lightbulb, ListChecks, ShieldCheck } from 'lucide-react'
 import { formatDate as myanmarDate, itemRate, previewDetails } from '../summary'
 import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
 import { categoryFor, productLabel } from '@/lib/domain/products'
@@ -52,7 +52,7 @@ export default function OpportunityDetails() {
           <div className="overflow-hidden rounded-xl border border-nude-hairline bg-creamy-ivory">
             <div className="relative aspect-[4/3] overflow-hidden"><OpportunityPhoto skill={opp.skill_required} title={opp.title}/></div>
             <div className="space-y-3 p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
+              <p className="text-xs font-medium text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
               <p className="break-words font-sans text-lg font-semibold text-espresso-ink">{vendor}</p>
               <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{opp.location?.trim() || example?.city || t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
               <div className="border-t border-nude-hairline pt-3 text-sm">
@@ -118,7 +118,7 @@ export default function OpportunityDetails() {
             {!match.eligible ? (
               <>
                 <h2 className="flex items-center gap-1.5 font-sans text-sm font-semibold text-espresso-ink">
-                  <Sparkles className="h-4 w-4 text-golden-ochre" />
+                  <ListChecks className="h-4 w-4 text-golden-ochre" />
                   {t('အလုပ်အသင့်ဖြစ်မှု လမ်းကြောင်း (Readiness Bridge)', 'Readiness Bridge')}
                 </h2>
                 <p className="text-xs leading-relaxed text-warm-umber">
