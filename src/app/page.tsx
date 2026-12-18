@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   BarChart3,
-  Scissors,
   Store,
   UserRound,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
 import { Badge } from '@/components/ui/badge'
@@ -40,13 +40,15 @@ export default function LandingPage() {
     <div className="space-y-16 animate-fade-up">
       <section className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 shadow-ambient md:p-14">
         <div className="max-w-3xl space-y-7">
-          <Badge>
-            <Scissors className="h-3.5 w-3.5" />
-            {t(
-              'လိုအပ်ချက်အခြေပြု အချိန်ညှိလုပ်ငန်း · လက်မှုပညာ ပလက်ဖောင်း',
-              'Demand-driven flexible work · Handmade craft platform'
-            )}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-4">
+            <BrandLogo size="lg" />
+            <Badge>
+              {t(
+                'လိုအပ်ချက်အခြေပြု အချိန်ညှိလုပ်ငန်း · လက်မှုပညာ ပလက်ဖောင်း',
+                'Demand-driven flexible work · Handmade craft platform'
+              )}
+            </Badge>
+          </div>
 
           <h1 className="text-balance font-display text-[2rem] font-bold leading-[1.5] tracking-[-0.5px] text-espresso-ink md:text-[3.5rem] md:leading-[1.25] md:tracking-[-0.75px]">
             {t(

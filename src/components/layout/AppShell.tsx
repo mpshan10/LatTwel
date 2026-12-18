@@ -13,7 +13,6 @@ import {
   HeartHandshake,
   LogOut,
   MessageSquareText,
-  Scissors,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
@@ -29,6 +28,7 @@ import { useLanguage } from '@/lib/i18n/language-context'
 import { LanguageToggle } from '@/components/layout/LanguageToggle'
 import { AssistantProvider } from '@/components/assistant/assistant-store'
 import { AssistantLauncher } from '@/components/assistant/AssistantLauncher'
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -108,9 +108,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? 'lg:w-[76px]' : 'lg:w-64'
         )}>
           <div className={cn('flex h-20 shrink-0 items-center gap-3 border-b border-nude-hairline px-4', collapsed && 'lg:justify-center')}>
-            <Link href="/" onClick={() => setMobileOpen(false)} aria-label="LatTwel home"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey-butter text-espresso-on-honey shadow-ambient">
-              <Scissors size={22} strokeWidth={2} />
+            <Link href="/" onClick={() => setMobileOpen(false)} aria-label="LatTwel home" className="shrink-0">
+              <BrandLogo size="md" decorative />
             </Link>
             <div className={cn('min-w-0 leading-tight', collapsed && 'lg:hidden')}>
               <Link href="/" className="font-display text-xl font-semibold tracking-tight">LatTwel<span className="text-golden-ochre">.</span></Link>
@@ -162,8 +161,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
               </button>
-              <Link href="/" className="inline-flex items-center gap-1.5 font-display text-lg font-semibold tracking-tight text-espresso-ink">
-                <Scissors size={18} className="shrink-0 text-golden-ochre" aria-hidden="true" />
+              <Link href="/" className="inline-flex items-center gap-2 font-display text-lg font-semibold tracking-tight text-espresso-ink">
+                <BrandLogo size="sm" decorative />
                 LatTwel
               </Link>
               {mode === 'local-preview' && (

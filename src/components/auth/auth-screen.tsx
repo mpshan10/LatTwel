@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, Eye, EyeOff, Scissors, LogIn } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LogIn } from 'lucide-react'
+import { BrandLogo } from '@/components/layout/BrandLogo'
 import { useHer } from '@/lib/data/her-store'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import { demoCredentials } from '@/lib/demo-credentials'
@@ -121,7 +122,7 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
 
   return <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linen-canvas px-4 py-20 text-espresso-ink">
     <Link href="/" className="absolute left-5 top-5 z-10 inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-espresso-ink sm:left-10 sm:top-7">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-honey-butter text-espresso-on-honey shadow-ambient"><Scissors size={19} /></span>LatTwel<span className="-ml-2 text-golden-ochre">.</span>
+      <BrandLogo size="md" decorative />LatTwel<span className="-ml-2 text-golden-ochre">.</span>
     </Link>
     <div className="absolute right-5 top-5 z-10 sm:right-10 sm:top-7">
       <LanguageToggle />

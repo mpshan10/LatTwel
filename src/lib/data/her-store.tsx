@@ -171,10 +171,12 @@ export function HerProvider({ children }: { children: ReactNode }) {
           .from('opportunities')
           .select('*')
           .order('created_at', { ascending: false }),
-        supabase
-          .from('applications')
-          .select('*')
-          .order('created_at', { ascending: false }),
+        user
+          ? supabase
+              .from('applications')
+              .select('*')
+              .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [], error: null }),
         supabase.rpc('her_impact'),
       ])
       for (const result of [profilesRes, modulesRes, oppsRes, appsRes, report]) {

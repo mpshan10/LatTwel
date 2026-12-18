@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   description:
     'မိသားစုတာဝန်များနှင့် ဟန်ချက်ညီစွာ ကျွမ်းကျင်မှုလေ့လာရင်း လက်မှုအလုပ်အကိုင်အခွင့်အလမ်းများနှင့် ချိတ်ဆက်ပေးသည့် ပလက်ဖောင်း။',
   manifest: '/manifest.webmanifest',
+  icons: {
+    icon: '/logo.jpg',
+    shortcut: '/logo.jpg',
+    apple: '/logo.jpg',
+  },
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
