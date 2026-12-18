@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseConfig } from '@/lib/supabase/config'
 
 export async function proxy(request: NextRequest) {
-  const { url, anonKey, isConfigured } = getSupabaseConfig()
+  const { url, anonKey, isConfigured, authCookieName } = getSupabaseConfig()
   if (!isConfigured) {
     return NextResponse.next()
   }
@@ -15,6 +15,7 @@ export async function proxy(request: NextRequest) {
   })
 
   const supabase = createServerClient(url, anonKey, {
+    ...(authCookieName ? { cookieOptions: { name: authCookieName } } : {}),
     cookies: {
       getAll() {
         return request.cookies.getAll()
@@ -35,6 +36,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!supabase(?:/|$)|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

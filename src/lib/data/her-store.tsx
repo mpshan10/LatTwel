@@ -14,7 +14,11 @@ import { categoryFor, validateDraft, type OpportunityDraft } from '@/lib/domain/
 import { checkPhoto, previewPhoto } from './work-photos'
 import { usePathname } from 'next/navigation'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
-import { getSupabaseConfig } from '@/lib/supabase/config'
+import {
+  extractHerUploadObjectPath,
+  getSupabaseConfig,
+  toCanonicalHerUploadUrl,
+} from '@/lib/supabase/config'
 import {
   computeImpactReport,
   createInitialPreviewDataset,
@@ -238,13 +242,9 @@ export function HerProvider({ children }: { children: ReactNode }) {
 
       const apps = (appsRes.data ?? []) as Application[]
       // Persist stable object references, sign only the display copies.
-      const prefix = getSupabaseConfig().url.replace(/\/$/, '') + '/storage/v1/object/public/her-uploads/'
       const refs = [...profiles.map(p => p.practice_sample_url), ...apps.map(a => a.submission_image_url), ...posts.map(p => p.image_url)]
-      const objectPath = (url: string | null) => {
-        if (url?.startsWith('work-submissions/')) return url
-        if (url?.startsWith(prefix)) return decodeURIComponent(url.slice(prefix.length))
-        return null
-      }
+      const objectPath = (url: string | null) =>
+        extractHerUploadObjectPath(url, 'work-submissions/')
       const paths = [...new Set(refs.map(objectPath).filter((path): path is string => !!path))]
       const signed = new Map<string,string>()
       if (user && paths.length) {
@@ -361,8 +361,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       }
 
       if (folder.startsWith('work-submissions/')) return path
-      const { data } = supabase.storage.from('her-uploads').getPublicUrl(path)
-      return data.publicUrl
+      return toCanonicalHerUploadUrl(path)
     },
     [mode]
   )

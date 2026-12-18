@@ -3,12 +3,13 @@ import { cookies } from 'next/headers'
 import { getSupabaseConfig } from './config'
 
 export async function createServerSupabaseClient() {
-  const { url, anonKey, isConfigured } = getSupabaseConfig()
+  const { url, anonKey, isConfigured, authCookieName } = getSupabaseConfig()
   if (!isConfigured) return null
 
   const cookieStore = await cookies()
 
   return createServerClient(url, anonKey, {
+    ...(authCookieName ? { cookieOptions: { name: authCookieName } } : {}),
     cookies: {
       getAll() {
         return cookieStore.getAll()

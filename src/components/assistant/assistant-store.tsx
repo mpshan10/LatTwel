@@ -13,6 +13,8 @@ import {
 import { useRouter } from 'next/navigation'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
+import { DEFAULT_COMMUNITIES } from '@/lib/circle/catalog'
+import type { PeerWorkerSummary } from '@/types/domain'
 import {
   extractItemReminderTime,
   isDueWithinWindow,
@@ -51,7 +53,6 @@ interface AssistantContextValue {
   lastError: string | null
   privateMode: boolean
   autoSpeak: boolean
-  liveVoiceAvailable: boolean
   geminiConfigured: boolean
   messages: AssistantMessage[]
   undoStack: UndoEntry[]
@@ -188,6 +189,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const { language } = useLanguage()
   const {
     currentUser,
+    profiles,
+    posts,
     householdItems,
     modules,
     progress,
@@ -195,6 +198,28 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     applications,
     commitPersonalSnapshot,
   } = useHer()
+
+  const previewPeers = useMemo<PeerWorkerSummary[]>(
+    () =>
+      profiles
+        .filter((p) => p.role === 'worker' && p.peer_matching_enabled !== false)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          bio: p.bio ?? p.previewBio ?? '',
+          skill_goal: p.skill_goal,
+          craft_interests: p.craft_interests ?? [],
+          skills: p.skills,
+          is_work_ready: p.is_work_ready,
+          work_mode: p.work_mode ?? 'remote',
+          daily_minutes: p.daily_minutes,
+          location: p.location ?? null,
+          peer_matching_enabled: p.peer_matching_enabled ?? true,
+          joined_community_slugs: ['caregiving-balance', 'general-lounge'],
+          posts_count: posts.filter((post) => post.author_id === p.id).length,
+        })),
+    [profiles, posts]
+  )
 
   const [isOpen, setIsOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -663,6 +688,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
             preferredLanguage: language,
             contextHint: effectiveHint,
           }),
@@ -692,6 +720,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
       language,
       processResponse,
     ]
@@ -724,6 +754,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
             preferredLanguage: language,
             contextHint: effectiveHint,
           })
@@ -760,6 +793,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
       language,
       processResponse,
     ]
@@ -793,6 +828,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
             preferredLanguage: language,
             contextHint: effectiveHint,
           })
@@ -826,6 +864,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
       language,
       processResponse,
     ]
@@ -1054,7 +1094,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       lastError,
       privateMode,
       autoSpeak,
-      liveVoiceAvailable: geminiConfigured,
       geminiConfigured,
       messages,
       undoStack,
