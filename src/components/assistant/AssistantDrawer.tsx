@@ -53,11 +53,17 @@ const STARTER_CHIPS = [
   },
 ]
 
-function CitationCard({ citation }: { citation: GuidanceCitation }) {
+function CitationCard({
+  citation,
+  defaultLang,
+}: {
+  citation: GuidanceCitation
+  defaultLang?: 'my' | 'en'
+}) {
   const { language, t } = useLanguage()
   const [overrideLang, setOverrideLang] = useState<'my' | 'en' | null>(null)
   const [expanded, setExpanded] = useState(false)
-  const lang = overrideLang ?? language
+  const lang = overrideLang ?? defaultLang ?? language
 
   return (
     <div className="rounded-2xl border border-nude-hairline bg-linen-canvas p-3.5 text-xs space-y-2">
@@ -443,6 +449,12 @@ export function AssistantDrawer() {
         ) : (
           messages.map((msg) => {
             const resp = msg.response
+            const turnLang: 'my' | 'en' =
+              resp?.language === 'en'
+                ? 'en'
+                : resp?.language === 'my'
+                  ? 'my'
+                  : language
             const receiptExpanded = expandedReceipts[msg.id] ?? false
             const canUndo =
               msg.undoEntryId && undoStack.some((u) => u.id === msg.undoEntryId)
@@ -474,9 +486,9 @@ export function AssistantDrawer() {
                           ) : (
                             <AlertTriangle className="h-4 w-4 text-golden-ochre" />
                           )}
-                          {language === 'my' ? alert.titleMy : alert.titleEn}
+                          {turnLang === 'my' ? alert.titleMy : alert.titleEn}
                         </p>
-                        <p className="leading-relaxed">{language === 'my' ? alert.bodyMy : alert.bodyEn}</p>
+                        <p className="leading-relaxed">{turnLang === 'my' ? alert.bodyMy : alert.bodyEn}</p>
                         {alert.helplines && (
                           <ul className="list-disc pl-4 font-semibold space-y-0.5">
                             {alert.helplines.map((h) => (
@@ -621,7 +633,7 @@ export function AssistantDrawer() {
                     })}
 
                     {resp?.citations.map((cit) => (
-                      <CitationCard key={cit.id} citation={cit} />
+                      <CitationCard key={cit.id} citation={cit} defaultLang={turnLang} />
                     ))}
                   </div>
                 )}

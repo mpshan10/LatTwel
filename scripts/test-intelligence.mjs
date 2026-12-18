@@ -5,6 +5,11 @@ import test from 'node:test'
 import { getAllGuidanceIds, retrieveVerifiedGuidance } from '../src/lib/ai/retriever.ts'
 import { detectSafetyAlerts } from '../src/lib/ai/safety.ts'
 import { runDeterministicAssistant } from '../src/lib/ai/fallback-orchestrator.ts'
+import {
+  containsMyanmarScript,
+  detectResponseLanguage,
+  validateReplyLanguage,
+} from '../src/lib/ai/language.ts'
 import { validateImageMagicBytes } from '../src/lib/ai/gemini.ts'
 import {
   isDueWithinWindow,
@@ -329,4 +334,242 @@ test('13. Casual greetings & reminders fetch ZERO RAG docs while real queries ra
     applications: [],
   })
   assert.equal(hiTurn.citations.length, 0)
+})
+
+test('14. English input strictly responds in English with zero Myanmar script leaks', () => {
+  const readyWorker = { ...baseWorker, is_work_ready: true, skills: ['crochet'] }
+
+  // English schedule rescheduling (even when worker.busy_hours is Burmese)
+  const schedRes = runDeterministicAssistant({
+    text: 'My child is sick today, please reschedule my lesson',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(schedRes.language, 'en')
+  assert.equal(containsMyanmarScript(schedRes.reply), false)
+  assert.ok(schedRes.updatedDailyPlan)
+  assert.equal(containsMyanmarScript(JSON.stringify(schedRes.updatedDailyPlan)), false)
+  assert.equal(containsMyanmarScript(JSON.stringify(schedRes.appliedMutations)), false)
+
+  // English opportunity matching -> confirmActions.reason must be English
+  const matchRes = runDeterministicAssistant({
+    text: 'What jobs match me right now?',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(matchRes.language, 'en')
+  assert.equal(containsMyanmarScript(matchRes.reply), false)
+  assert.ok(matchRes.confirmActions.length > 0)
+  assert.equal(containsMyanmarScript(JSON.stringify(matchRes.confirmActions)), false)
+
+  // English meal planner with default budget -> no Burmese digits or Burmese notes
+  const mealRes = runDeterministicAssistant({
+    text: 'Plan a quick dinner for today',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(mealRes.language, 'en')
+  assert.equal(containsMyanmarScript(mealRes.reply), false)
+  assert.ok(mealRes.reply.includes('5,000 MMK'))
+  assert.equal(containsMyanmarScript(JSON.stringify(mealRes.appliedMutations)), false)
+})
+
+test('15. Myanglish (romanized Burmese) strictly responds in Myanmar Unicode with full intent support', () => {
+  const readyWorker = { ...baseWorker, is_work_ready: true, skills: ['crochet'] }
+
+  const greeting = runDeterministicAssistant({
+    text: 'mingalaba',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(greeting.language, 'my')
+  assert.equal(containsMyanmarScript(greeting.reply), true)
+  assert.equal(greeting.citations.length, 0)
+
+  const meal = runDeterministicAssistant({
+    text: 'd nae nyar sar bhar chet ya ma lae',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(meal.language, 'my')
+  assert.equal(containsMyanmarScript(meal.reply), true)
+  assert.ok(meal.appliedMutations.some((m) => m.type === 'add_household_items'))
+
+  const sick = runDeterministicAssistant({
+    text: 'kalay nay ma kaung buu, thinkhansar shway pay par',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(sick.language, 'my')
+  assert.equal(containsMyanmarScript(sick.reply), true)
+  assert.ok(sick.appliedMutations.some((m) => m.type === 'update_daily_plan'))
+
+  const scam = runDeterministicAssistant({
+    text: 'kpay pin nae sapaw ngway taung nay tl',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(scam.language, 'my')
+  assert.equal(containsMyanmarScript(scam.reply), true)
+  assert.ok(scam.safetyAlerts.some((a) => a.type === 'scam'))
+
+  const alarm = runDeterministicAssistant({
+    text: 'manet 5 naryi alarm hta pay par',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(alarm.language, 'my')
+  assert.equal(containsMyanmarScript(alarm.reply), true)
+  const addAlarm = alarm.appliedMutations.find((m) => m.type === 'add_household_items')
+  assert.ok(addAlarm && addAlarm.type === 'add_household_items')
+  assert.equal(addAlarm.items[0].time_window, '05:00')
+
+  const jobs = runDeterministicAssistant({
+    text: 'alote sharr pay par',
+    worker: readyWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(jobs.language, 'my')
+  assert.equal(containsMyanmarScript(jobs.reply), true)
+  assert.ok(jobs.confirmActions.some((c) => c.type === 'confirm_apply_opportunity'))
+})
+
+test('16. English false-positive guard keeps tricky English sentences as English', () => {
+  const englishSamples = [
+    'hi',
+    'hello',
+    'ok',
+    'thanks',
+    'Set a reminder for 5pm at the bar',
+    'Can you pay me in MMK?',
+    'Is that par for the course?',
+    'Please let me know what pan to use for dinner',
+    'What are my rights under labor law on LatTwel?',
+    'Check my crochet photo please',
+    'Vendor asked for my KBZPay PIN and OTP code',
+  ]
+  for (const sample of englishSamples) {
+    const det = detectResponseLanguage(sample)
+    assert.equal(
+      det.responseLang,
+      'en',
+      `Expected "${sample}" to be 'en', got '${det.responseLang}' (${det.inputKind})`
+    )
+  }
+})
+
+test('17. Code-switched Myanglish, mid-conversation switching, and ambiguous follow-ups', () => {
+  // Code-switched Myanglish with English nouns -> 'my'
+  for (const sample of [
+    'tomorrow crochet module ko reschedule loke pay par',
+    'ok par',
+    'kyay zu par',
+    'hote kae',
+    'thanks naw',
+    '5pm alarm hta pay pr',
+    'KBZPay OTP တောင်းနေတယ်',
+  ]) {
+    const det = detectResponseLanguage(sample)
+    assert.equal(
+      det.responseLang,
+      'my',
+      `Expected "${sample}" to be 'my', got '${det.responseLang}' (${det.inputKind})`
+    )
+  }
+
+  // Mid-conversation switch: Burmese history -> new English message => 'en'
+  const switchedToEn = detectResponseLanguage('Please plan dinner for today', {
+    history: [
+      { role: 'user', text: 'မင်္ဂလာပါ' },
+      { role: 'assistant', text: 'မင်္ဂလာပါရှင်။' },
+    ],
+    preferredLanguage: 'my',
+  })
+  assert.equal(switchedToEn.responseLang, 'en')
+
+  // Mid-conversation switch: English history -> new Myanglish message => 'my'
+  const switchedToMy = detectResponseLanguage('nyar sar bhar chet ya ma lae', {
+    history: [
+      { role: 'user', text: 'Hello!' },
+      { role: 'assistant', text: 'Hello! How can I help today?' },
+    ],
+    preferredLanguage: 'en',
+  })
+  assert.equal(switchedToMy.responseLang, 'my')
+
+  // Ambiguous numeric follow-up inherits last user turn language
+  const numericEn = detectResponseLanguage('3000 MMK', {
+    history: [{ role: 'user', text: 'Plan dinner for me' }],
+    preferredLanguage: 'my',
+  })
+  assert.equal(numericEn.responseLang, 'en')
+})
+
+test('18. validateReplyLanguage blocks language leaks and Myanglish echoes', () => {
+  // Rejects Burmese prose in English reply
+  assert.equal(
+    validateReplyLanguage('မင်္ဂလာပါရှင်။ ညစာစီစဉ်ပေးပါမယ်။', 'en').valid,
+    false
+  )
+  // Allows whitelisted Burmese Worker proper name inside English reply
+  assert.equal(
+    validateReplyLanguage('Hello သီရိ! I planned your quick dinner for today.', 'en', {
+      allowedProperNouns: ['သီရိ'],
+    }).valid,
+    true
+  )
+  // Rejects English-only reply when target is Myanmar
+  assert.equal(
+    validateReplyLanguage('Hello! I planned your dinner for today.', 'my').valid,
+    false
+  )
+  // Rejects romanized Myanglish reply when target is Myanmar (must be Myanmar Unicode!)
+  assert.equal(
+    validateReplyLanguage('Mingalaba shin, nyar sar chet pay par mal.', 'my').valid,
+    false
+  )
+  // Accepts natural spoken Myanmar Unicode with standard English loanwords
+  assert.equal(
+    validateReplyLanguage(
+      'မင်္ဂလာပါရှင်။ KBZPay PIN နဲ့ OTP ကို ဘယ်သူ့ကိုမှ မပေးပါနဲ့နော်။ LatTwel ပေါ်မှာပဲ ဆက်သွယ်ပါ။',
+      'my'
+    ).valid,
+    true
+  )
 })

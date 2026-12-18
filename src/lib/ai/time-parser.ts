@@ -56,13 +56,18 @@ export function parseRelativeSeconds(raw: string): number | null {
     /\b(\d{1,4})\s*(?:sec(?:ond)?s?)\s*(?:later|from\s*now)\b/i
   )
   const relMy = normalized.match(/(\d{1,4})\s*စက္ကန့်\s*(?:ကြာ|နေ|အတွင်း)?/)
+  const relMyanglish = normalized.match(
+    /\b(\d{1,4})\s*(?:sakkan|sakkant)\b/i
+  )
   const val = relEn
     ? Number(relEn[1])
     : relEnLater
       ? Number(relEnLater[1])
       : relMy
         ? Number(relMy[1])
-        : null
+        : relMyanglish
+          ? Number(relMyanglish[1])
+          : null
 
   if (val !== null && val >= 1 && val <= 3600) {
     return val
@@ -87,7 +92,8 @@ function applyPeriodAdjustment(
       lower.includes('ည') ||
       lower.includes('afternoon') ||
       lower.includes('evening') ||
-      lower.includes('night')
+      lower.includes('night') ||
+      /\b(?:nyanay|nya\s*nay|nay\s*lae|nya)\b/i.test(lower)
     ) {
       h += 12
     }
@@ -199,8 +205,12 @@ export function parseClockTime(
     }
   }
 
-  // 6. Burmese "X နာရီ [Y မိနစ် | ခွဲ]"
-  const myHourMatch = normalized.match(/(\d{1,2})\s*နာရီ(?:\s*(\d{1,2})\s*မိနစ်|(\s*ခွဲ))?/)
+  // 6. Burmese "X နာရီ [Y မိနစ် | ခွဲ]" or Myanglish "X naryi [Y minit | khwae]"
+  const myHourMatch =
+    normalized.match(/(\d{1,2})\s*နာရီ(?:\s*(\d{1,2})\s*မိနစ်|(\s*ခွဲ))?/) ??
+    normalized.match(
+      /\b(\d{1,2})\s*(?:nar\s*yi|naryi|nayi)(?:\s*(\d{1,2})\s*(?:minit|min)|(\s*(?:khwae|kwae)))?/i
+    )
   if (myHourMatch) {
     const rawHour = Number(myHourMatch[1])
     const minute = myHourMatch[2]
@@ -222,7 +232,7 @@ export function parseClockTime(
 }
 
 export function isAlarmRequest(text: string): boolean {
-  return /\b(alarm|remind(?:er)?|wake\s*me|alert\s*me)\b|နှိုးစက်|နှိုးပေး|သတိပေး/i.test(
+  return /\b(alarm|remind(?:er)?|wake\s*me|alert\s*me|hnoe|thati\s*pay|thatipay)\b|နှိုးစက်|နှိုးပေး|သတိပေး/i.test(
     text
   )
 }

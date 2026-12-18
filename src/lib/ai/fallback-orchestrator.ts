@@ -15,6 +15,7 @@ import type {
 } from '../../types/domain.ts'
 import { buildReadinessBridge, evaluateOpportunityFit } from '../domain/matching.ts'
 import { buildFallbackDailyPlan } from '../domain/schedule.ts'
+import { detectResponseLanguage, type ResponseLanguage } from './language.ts'
 import { getGuidanceById, retrieveVerifiedGuidance } from './retriever.ts'
 import { detectSafetyAlerts } from './safety.ts'
 import { isAlarmRequest, parseClockTime, parseRelativeSeconds } from './time-parser.ts'
@@ -29,14 +30,8 @@ export interface OrchestratorInput {
   applications: Application[]
   contextHint?: AssistantContextHint
   transcript?: string
-}
-
-function detectLanguage(text: string): 'my' | 'en' | 'mixed' {
-  const hasMy = /[\u1000-\u109F]/.test(text)
-  const hasEn = /[a-zA-Z]{2,}/.test(text)
-  if (hasMy && hasEn) return 'mixed'
-  if (hasEn) return 'en'
-  return 'my'
+  preferredLanguage?: ResponseLanguage
+  forcedLanguage?: ResponseLanguage
 }
 
 function dedupeCitations(citations: GuidanceCitation[]): GuidanceCitation[] {
@@ -53,7 +48,10 @@ export function runDeterministicAssistant(
 ): AssistantTurnResponse {
   const query = input.text.trim()
   const lower = query.toLowerCase()
-  const lang = detectLanguage(query)
+  const detected = detectResponseLanguage(query, {
+    preferredLanguage: input.preferredLanguage,
+  })
+  const lang: ResponseLanguage = input.forcedLanguage ?? detected.responseLang
   const isEnglishOnly = lang === 'en'
 
   const safetyAlerts = detectSafetyAlerts(query)
@@ -100,11 +98,11 @@ export function runDeterministicAssistant(
 
   // 2. Household emergency / busy / meal / grocery / chore intents
   const isEmergencyOrBusy =
-    /\b(sick|fever|ill|tired|overwhelmed|busy|reschedule|move today|cannot practice|can't practice)\b|နေမကောင်း|ဖျား|အလုပ်ရှုပ်|မအား|ပင်ပန်း|ရွှေ့/i.test(
+    /\b(sick|fever|ill|tired|overwhelmed|busy|reschedule|move today|cannot practice|can't practice|nay\s*ma\s*kaung|phyar|alote\s*shote|ma\s*ar|ma\s*arr|pin\s*pan|shway|shwae)\b|နေမကောင်း|ဖျား|အလုပ်ရှုပ်|မအား|ပင်ပန်း|ရွှေ့/i.test(
       lower
     )
   const wantsMealOrGrocery =
-    /\b(dinner|lunch|meal|cook|food|grocery|groceries|shopping|market)\b|ညစာ|နေ့လယ်စာ|ချက်|ဟင်း|ဈေးဝယ်/i.test(
+    /\b(dinner|lunch|meal|cook|food|grocery|groceries|shopping|market|nyar\s*sar|nyasar|nyarsar|nay\s*lae\s*sar|chet|hinn|zay\s*wal|zay\s*wai)\b|ညစာ|နေ့လယ်စာ|ချက်|ဟင်း|ဈေးဝယ်/i.test(
       lower
     )
   const wantsAlarm = isAlarmRequest(query)
@@ -113,7 +111,7 @@ export function runDeterministicAssistant(
   const wantsHousehold =
     wantsMealOrGrocery ||
     wantsAlarm ||
-    /\b(chore|clean|laundry|household|task|routine|family|kid|child)\b|အိမ်မှု|သန့်ရှင်း|ကလေး|မိသားစု/i.test(
+    /\b(chore|clean|laundry|household|task|routine|family|kid|child|eain\s*hmu|kalay|khalay)\b|အိမ်မှု|သန့်ရှင်း|ကလေး|မိသားစု/i.test(
       lower
     )
 
@@ -121,11 +119,16 @@ export function runDeterministicAssistant(
     const normalizedQuery = query.replace(/[၀-၉]/g, (c) =>
       String('၀၁၂၃၄၅၆၇၈၉'.indexOf(c))
     )
-    const budgetMatch = normalizedQuery.match(/(\d{3,6})\s*(mmk|ks|ကျပ်)/i)
+    const budgetMatch = normalizedQuery.match(/(\d{3,6})\s*(mmk|ks|kyat|kyats|ကျပ်)/i)
     const budgetLabel = budgetMatch
       ? `${Number(budgetMatch[1]).toLocaleString()} MMK`
-      : '၅,၀၀၀ MMK'
-    const isDaily = /daily|every\s*day|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
+      : isEnglishOnly
+        ? '5,000 MMK'
+        : '၅,၀၀၀ MMK'
+    const isDaily = /daily|every\s*day|nay\s*tine|nay\s*sin|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
+    const noteBase = isEnglishOnly
+      ? 'Suggested by LatTwel Intelligence'
+      : 'LatTwel Intelligence မှ အကြံပြုထားသည်'
     const itemsToAdd = [
       {
         title: isEnglishOnly
@@ -134,9 +137,7 @@ export function runDeterministicAssistant(
         category: 'meal' as const,
         time_window: '17:30',
         estimated_minutes: 30,
-        notes: isDaily
-          ? '[daily] LatTwel Intelligence မှ အကြံပြုထားသည်'
-          : 'LatTwel Intelligence မှ အကြံပြုထားသည်',
+        notes: isDaily ? `[daily] ${noteBase}` : noteBase,
       },
       {
         title: isEnglishOnly
@@ -204,7 +205,7 @@ export function runDeterministicAssistant(
   const wantsSchedule =
     isEmergencyOrBusy ||
     input.contextHint?.focusTopic === 'schedule' ||
-    /\b(schedule|daily plan|reschedule|learn|study|module|readiness|unlock)\b|နေ့စဉ်အစီအစဉ်|သင်ခန်းစာ|အချိန်ဇယား|ညှိ/i.test(
+    /\b(schedule|daily plan|reschedule|learn|study|module|readiness|unlock|thinkhansar|thang\s*khan\s*sar|thin\s*khan\s*sar|a\s*chain|achain|pyan\s*nyi|nyi\s*pay)\b|နေ့စဉ်အစီအစဉ်|သင်ခန်းစာ|အချိန်ဇယား|ညှိ/i.test(
       lower
     )
 
@@ -226,6 +227,7 @@ export function runDeterministicAssistant(
           : 'ယနေ့ မိသားစုအရေးပေါ်အခြေအနေ'
         : undefined,
       startDay: isEmergencyOrBusy ? 2 : 1,
+      lang,
     })
 
     updatedDailyPlan = nextPlan
@@ -274,7 +276,7 @@ export function runDeterministicAssistant(
     input.contextHint?.page === 'opportunities' ||
     input.contextHint?.page === 'opportunity-detail' ||
     input.contextHint?.focusTopic === 'matching' ||
-    /\b(opportunity|opportunities|job|work|match|apply|order|earn)\b|အလုပ်|အခွင့်အလမ်း|ကိုက်ညီ|လျှောက်/i.test(
+    /\b(opportunity|opportunities|job|jobs|work|match|apply|order|earn|alote|a\s*lote|lyauk|shauk)\b|အလုပ်|အခွင့်အလမ်း|ကိုက်ညီ|လျှောက်/i.test(
       lower
     )
 
@@ -283,12 +285,12 @@ export function runDeterministicAssistant(
     const candidate = targetOpp ?? openOpps
       .map((opp) => ({
         opp,
-        fit: evaluateOpportunityFit(input.worker, opp, input.householdItems),
+        fit: evaluateOpportunityFit(input.worker, opp, input.householdItems, lang),
       }))
       .sort((a, b) => b.fit.fitScore - a.fit.fitScore)[0]?.opp
 
     if (candidate) {
-      const fit = evaluateOpportunityFit(input.worker, candidate, input.householdItems)
+      const fit = evaluateOpportunityFit(input.worker, candidate, input.householdItems, lang)
       if (fit.match.eligible) {
         const alreadyApplied = input.applications.some(
           (a) => a.worker_id === input.worker.id && a.opportunity_id === candidate.id
@@ -313,7 +315,8 @@ export function runDeterministicAssistant(
           input.worker,
           candidate,
           input.modules,
-          input.progress
+          input.progress,
+          lang
         )
         if (bridge.missingModules[0]) {
           confirmActions.push({
@@ -339,7 +342,7 @@ export function runDeterministicAssistant(
 
   // 6. Craft Photo Coach fallback when photo/quality check requested offline
   if (
-    /(\bphoto\b|\bcraft\b|\bstitch\b|ဓာတ်ပုံ|လက်ရာ|စစ်ဆေး)/i.test(lower) &&
+    /(\bphoto\b|\bcraft\b|\bstitch\b|\bdat\s*pone\b|\bdatpone\b|\blet\s*yar\b|ဓာတ်ပုံ|လက်ရာ|စစ်ဆေး)/i.test(lower) &&
     replyParts.length === 0
   ) {
     replyParts.push(
@@ -362,7 +365,7 @@ export function runDeterministicAssistant(
   if (replyParts.length === 0) {
     const pendingCount = input.householdItems.filter((i) => !i.done).length
     const isGreeting =
-      /^(hi|hello|hey|good\s*(morning|afternoon|evening)|mingalaba|မင်္ဂလာပါ|ဟယ်လို)[!.\s]*$/i.test(
+      /^(hi+|hello+|hey+|good\s*(morning|afternoon|evening)|mingalaba|mingalarbar|mingalarpar|nay\s*kaung\s*lar|hi\s*par|hello\s*par|မင်္ဂလာပါ|ဟယ်လို)[!.,?\s]*$/i.test(
         query
       )
     if (isGreeting) {
