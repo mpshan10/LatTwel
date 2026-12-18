@@ -141,7 +141,7 @@ export default function LearnPage() {
         <div className={styles.catalogControls}>
           <label className={styles.catalogSearch}>
             <Search size={18} aria-hidden="true" />
-            <Input type="search" aria-label={t('လက်မှုသင်ခန်းစာများ ရှာဖွေရန်', 'Search craft Learning Modules')} placeholder={t('လက်မှုပညာ၊ ကျွမ်းကျင်မှု သို့မဟုတ် သင်ခန်းစာ ရှာဖွေပါ', 'Search craft, skill, or Learning Module')} value={filters.query} onChange={event => setFilters({...filters,query:event.target.value})} />
+            <Input type="search" aria-label={t('လက်မှုသင်ခန်းစာများ ရှာဖွေရန်', 'Search craft Learning Modules')} placeholder={t('လက်မှုသင်ခန်းစာ ရှာရန်', 'Search craft lessons')} value={filters.query} onChange={event => setFilters({...filters,query:event.target.value})} />
           </label>
           <fieldset className={styles.categories}>
             <legend className="sr-only">{t('လက်မှုအမျိုးအစား', 'Craft category')}</legend>
