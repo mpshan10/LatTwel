@@ -203,7 +203,26 @@ const EN_STOPWORDS = new Set([
 ])
 
 const NON_RAG_GREETING_RE =
-  /^(hi+|hello+|hey+|good\s*(morning|afternoon|evening|night)|mingalaba|thanks?|thank\s*you|ok(?:ay)?|yes|no|bye|goodbye|how\s+are\s+you|မင်္ဂလာပါ|ဟယ်လို|နေကောင်းလား|ကျေးဇူး(?:တင်ပါတယ်|ပါ(?:ရှင်|နော်)?)|ဟုတ်ကဲ့|အိုကေ|ကောင်းပါပြီ|တာ့တာ)[!.,?\s]*(?:ရှင်|နော်|ခင်ဗျာ)?[!.,?\s]*$/i
+  /^(hi+|hello+|hey+|good\s*(morning|afternoon|evening|night)|mingalaba|mingalarbar|mingalarpar|nay\s*kaung\s*lar|kyay\s*zu(?:\s*par)?|hote\s*(?:kae|par)|thanks?(?:\s*(?:par|naw))?|thank\s*you(?:\s*(?:par|naw))?|ok(?:ay)?(?:\s*(?:par|pr|naw))?|yes(?:\s*par)?|no(?:\s*par)?|bye|goodbye|how\s+are\s+you|မင်္ဂလာပါ|ဟယ်လို|နေကောင်းလား|ကျေးဇူး(?:တင်ပါတယ်|ပါ(?:ရှင်|နော်)?)|ဟုတ်ကဲ့|အိုကေ|ကောင်းပါပြီ|တာ့တာ)[!.,?\s]*(?:ရှင်|နော်|ခင်ဗျာ)?[!.,?\s]*$/i
+
+const MYANGLISH_RAG_EXPANSIONS: Array<[RegExp, string]> = [
+  [/\b(?:sa\s*paw|sapaw|kyo\s*tin\s*ngway)\b/gi, 'upfront deposit scam'],
+  [/\b(?:lote\s*kha|lotekha)\b/gi, 'fair pay payout'],
+  [/\b(?:a\s*khwint\s*a\s*yay|akhwintayay)\b/gi, 'worker rights'],
+  [/\b(?:bay\s*kin|baykin)\b/gi, 'safety protection'],
+  [/\b(?:hnaunt\s*shet|yaik\s*hnet|chane\s*chauk)\b/gi, 'harassment personal safety'],
+  [/\b(?:upaday|u\s*pa\s*day)\b/gi, 'law rights'],
+]
+
+function expandMyanglishForRag(query: string): string {
+  let expanded = query
+  for (const [pattern, gloss] of MYANGLISH_RAG_EXPANSIONS) {
+    if (pattern.test(query)) {
+      expanded = `${expanded} ${gloss}`
+    }
+  }
+  return expanded
+}
 
 const MY_FILLER_WORDS = [
   'မင်္ဂလာပါ',
@@ -397,8 +416,10 @@ export function retrieveVerifiedGuidance(
     }
   }
 
+  const expandedQuery = expandMyanglishForRag(query)
+
   const ranked = getCorpus()
-    .map((doc) => ({ doc, score: scoreDoc(query, doc) }))
+    .map((doc) => ({ doc, score: scoreDoc(expandedQuery, doc) }))
     .filter((item) => item.score >= 4.5)
     .sort((a, b) => b.score - a.score)
 

@@ -9,6 +9,11 @@ import {
 } from '@/lib/ai/gemini'
 import { runDeterministicAssistant } from '@/lib/ai/fallback-orchestrator'
 import {
+  detectResponseLanguage,
+  validateReplyLanguage,
+  type ResponseLanguage,
+} from '@/lib/ai/language'
+import {
   getAllGuidanceIds,
   getGuidanceById,
   retrieveVerifiedGuidance,
@@ -58,6 +63,7 @@ const ContextPayloadSchema = z.object({
   progress: z.array(z.custom<WorkerModuleProgress>()).max(60).default([]),
   opportunities: z.array(z.custom<Opportunity>()).max(60).default([]),
   applications: z.array(z.custom<Application>()).max(60).default([]),
+  preferredLanguage: z.enum(['my', 'en']).optional(),
   contextHint: z
     .object({
       page: z.enum([
@@ -109,6 +115,12 @@ async function callGeminiAssistant(params: {
     ? retrieveVerifiedGuidance(payload.text, 3)
     : { matches: [], topScore: 0, confident: false, outOfCorpusLegal: false }
 
+  const initialDetection = detectResponseLanguage(payload.text, {
+    history: payload.history,
+    preferredLanguage: payload.preferredLanguage,
+  })
+  let targetLang: ResponseLanguage = initialDetection.responseLang
+
   const completedModuleIds = new Set(
     payload.progress.filter((p) => p.completed).map((p) => p.module_id)
   )
@@ -118,55 +130,76 @@ async function callGeminiAssistant(params: {
   const appliedOpportunityIds = new Set(
     payload.applications.map((a) => a.opportunity_id)
   )
-  const openOpportunitiesWithFit = payload.opportunities
-    .filter((o) => o.status === 'open')
-    .slice(0, 12)
-    .map((o) => {
-      const fit = evaluateOpportunityFit(
-        payload.worker,
-        o,
-        payload.householdItems
-      )
-      const bridge = buildReadinessBridge(
-        payload.worker,
-        o,
-        payload.modules,
-        payload.progress
-      )
-      return {
-        id: o.id,
-        title: o.title,
-        skill_required: o.skill_required,
-        pay_amount_mmk: o.pay_amount_mmk,
-        daily_minutes_needed: o.daily_minutes_needed,
-        deadline_date: o.deadline_date,
-        work_mode: o.work_mode ?? 'remote',
-        location: o.location ?? null,
-        alreadyApplied: appliedOpportunityIds.has(o.id),
-        eligible: fit.match.eligible,
-        fitScore: fit.fitScore,
-        workloadFit: fit.workloadFit,
-        locationFit: fit.locationFit,
-        workModeFit: fit.workModeFit,
-        reasonsMy: fit.reasonsMy,
-        missingModulesCount: bridge.missingModules.length,
-        estimatedBridgeDays: bridge.estimatedDays,
-        readinessSummaryMy: bridge.summaryMy,
-      }
-    })
+  const buildOpenOpportunitiesWithFit = (lang: ResponseLanguage) =>
+    payload.opportunities
+      .filter((o) => o.status === 'open')
+      .slice(0, 12)
+      .map((o) => {
+        const fit = evaluateOpportunityFit(
+          payload.worker,
+          o,
+          payload.householdItems,
+          lang
+        )
+        const bridge = buildReadinessBridge(
+          payload.worker,
+          o,
+          payload.modules,
+          payload.progress,
+          lang
+        )
+        return {
+          id: o.id,
+          title: o.title,
+          skill_required: o.skill_required,
+          pay_amount_mmk: o.pay_amount_mmk,
+          daily_minutes_needed: o.daily_minutes_needed,
+          deadline_date: o.deadline_date,
+          work_mode: o.work_mode ?? 'remote',
+          location: o.location ?? null,
+          alreadyApplied: appliedOpportunityIds.has(o.id),
+          eligible: fit.match.eligible,
+          fitScore: fit.fitScore,
+          workloadFit: fit.workloadFit,
+          locationFit: fit.locationFit,
+          workModeFit: fit.workModeFit,
+          reasons: fit.reasonsMy,
+          missingModulesCount: bridge.missingModules.length,
+          estimatedBridgeDays: bridge.estimatedDays,
+          readinessSummary: bridge.summaryMy,
+        }
+      })
 
-  const buildSystemPrompt = (guidanceDocs: ReturnType<typeof retrieveVerifiedGuidance>['matches']) =>
-    [
+  const buildSystemPrompt = (
+    guidanceDocs: ReturnType<typeof retrieveVerifiedGuidance>['matches'],
+    lang: ResponseLanguage
+  ) => {
+    const languageDirective =
+      lang === 'en'
+        ? [
+            'REQUIRED_OUTPUT_LANGUAGE: ENGLISH ONLY ("language": "en").',
+            '- The Worker wrote in English. You MUST write "reply", all appliedMutations titles/notes/summaries/timeWindows/focus strings, and all confirmActions reasons strictly in clear, warm, natural English.',
+            '- Do NOT output Myanmar Unicode script or romanized Myanglish anywhere in your response, even if WORKER_PROFILE, HOUSEHOLD_ROUTINE, or RECENT_HISTORY contain Burmese text. Translate any relevant Burmese facts into English naturally.',
+          ].join('\n')
+        : [
+            'REQUIRED_OUTPUT_LANGUAGE: MYANMAR UNICODE ONLY ("language": "my").',
+            '- The Worker wrote in Myanmar Unicode or Myanglish (romanized Burmese such as "mingalaba", "nyar sar bhar chet ya ma lae", "alote sharr pay par").',
+            '- Understand Myanglish naturally, and ALWAYS write "reply", all appliedMutations titles/notes/summaries/timeWindows/focus strings, and all confirmActions reasons strictly in warm, polite spoken Myanmar Unicode (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **).',
+            '- NEVER reply in romanized Myanglish and NEVER reply in English prose (standard brand/domain tokens like LatTwel, MMK, KBZPay, WavePay, OTP, Work-Ready, and craft names are fine).',
+          ].join('\n')
+
+    return [
       'You are LatTwel Intelligence, a warm, empathetic, practical personal assistant for Workers in Myanmar balancing caregiving, household routines, skill learning, and handmade craft production.',
       'Follow canonical terms: Worker (never say woman/mother/housewife), Vendor, Opportunity, Application, Daily Plan, Household Routine, Verified Guidance.',
-      'CONVERSATION & LANGUAGE RULES:',
-      '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
-      '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken Burmese into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
-      '- CRAFT PHOTO COACH (when an image is attached): Warmly inspect the Worker handmade craft photo (stitch neatness, flat edges, yarn ends woven in, visual quality, approximate count if multiple pieces). Praise her effort first in natural spoken Burmese, give 1-2 gentle polish tips, and clearly tell her whether it looks ready to submit as a Practice Sample or Work Submission.',
-      '- MMK BUDGET MEAL PLANNER (when MMK budget, family size, or ingredients on hand are mentioned): Suggest practical Myanmar home-cooked meals within that MMK budget using ingredients on hand, estimate total market cost in MMK, and add both a "meal" item and itemized "grocery" item into appliedMutations.add_household_items.',
+      'CONVERSATION & LANGUAGE RULES (HIGHEST PRIORITY):',
+      languageDirective,
+      '- If they greet casually (like "hi", "hello", "mingalaba", "မင်္ဂလာပါ"), greet them warmly by name in REQUIRED_OUTPUT_LANGUAGE and briefly offer help with today’s routine, learning, or opportunities.',
+      '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken words into "transcript". If spoken in Burmese, use clean Myanmar Unicode (never Zawgyi, never romanized). If spoken in English, transcribe in English. Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
+      '- CRAFT PHOTO COACH (when an image is attached): Warmly inspect the Worker handmade craft photo (stitch neatness, flat edges, yarn ends woven in, visual quality, approximate count if multiple pieces). Praise their effort first in REQUIRED_OUTPUT_LANGUAGE, give 1-2 gentle polish tips, and clearly tell them whether it looks ready to submit as a Practice Sample or Work Submission.',
+      '- MMK BUDGET MEAL PLANNER (when MMK budget, family size, or ingredients on hand are mentioned): Suggest practical Myanmar home-cooked meals within that MMK budget using ingredients on hand, estimate total market cost in MMK, and add both a "meal" item and itemized "grocery" item into appliedMutations.add_household_items (in REQUIRED_OUTPUT_LANGUAGE).',
       '- RECURRING DAILY ROUTINES: If the Worker says a task repeats every day (e.g. "daily", "every day", "every morning", "နေ့စဉ်", "နေ့တိုင်း"), include "[daily]" inside the item notes field so it automatically repeats every day.',
       'STRICT SAFETY & TRUST RULES:',
-      '1. Never invent legal citations. Only cite IDs from VERIFIED_GUIDANCE_DOCS. Ground Mode 2 (Rights & Safety) answers in VERIFIED_GUIDANCE_DOCS summary and keyPointsMy/keyPointsEn. If a legal/tax/visa question is outside those docs, say so honestly and note it is not formal legal advice.',
+      '1. Never invent legal citations. Only cite IDs from VERIFIED_GUIDANCE_DOCS. Ground Mode 2 (Rights & Safety) answers in VERIFIED_GUIDANCE_DOCS summary and keyPointsMy/keyPointsEn. If a legal/tax/visa question is outside those docs, say so honestly in REQUIRED_OUTPUT_LANGUAGE and note it is not formal legal advice.',
       '2. Never auto-apply to an Opportunity. Only emit "confirm_apply_opportunity" in confirmActions if alreadyApplied is false AND eligible is true (worker.is_work_ready is true AND worker.daily_minutes >= opportunity.daily_minutes_needed). Ground Mode 3 (Software/Opportunities) advice in OPEN_OPPORTUNITIES_WITH_FIT, REMAINING_MODULES, and MY_APPLICATIONS.',
       '3. Keep appliedMutations strictly to these exact shapes:',
       '   - {"type":"add_household_items","items":[{"title":"...","category":"chore"|"meal"|"grocery"|"family","time_window":"05:00","estimated_minutes":20,"notes":""}]} (IMPORTANT: When the Worker asks for an alarm or reminder at a clock time like "5am", "2:40 PM", or "မနက် ၅ နာရီ", ALWAYS put the exact 24-hour HH:MM time like "05:00" or "14:40" in time_window so the automatic spoken alarm fires on time!)',
@@ -218,7 +251,7 @@ async function callGeminiAssistant(params: {
         }))
       ),
       'OPEN_OPPORTUNITIES_WITH_FIT:',
-      JSON.stringify(openOpportunitiesWithFit),
+      JSON.stringify(buildOpenOpportunitiesWithFit(lang)),
       guidanceDocs.length === 0
         ? 'VERIFIED_GUIDANCE_DOCS: [] (No guidance docs retrieved for this turn — return citationIds: [] and do not bring up rights/safety docs unless asked.)'
         : `VERIFIED_GUIDANCE_DOCS:\n${JSON.stringify(
@@ -237,11 +270,13 @@ async function callGeminiAssistant(params: {
       'CONTEXT_HINT:',
       JSON.stringify(payload.contextHint ?? null),
       '',
-      'Return strictly JSON matching: { "reply": string, "language": "my"|"en"|"mixed", "transcript"?: string, "citationIds": string[], "appliedMutations": [...], "confirmActions": [...] }.',
+      `Return strictly JSON matching: { "reply": string, "language": "${lang}", "transcript"?: string, "citationIds": string[], "appliedMutations": [...], "confirmActions": [...] }.`,
     ].join('\n')
+  }
 
   const invokeGemini = async (
-    parts: Array<Record<string, unknown>>
+    parts: Array<Record<string, unknown>>,
+    temperature = 0.35
   ): Promise<z.infer<typeof GeminiCoreSchema> | null> => {
     const res = await callGeminiGenerateContentWithFallback(
       getGeminiModelCandidates(),
@@ -249,7 +284,7 @@ async function callGeminiAssistant(params: {
         contents: [{ parts }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.35,
+          temperature,
         },
       },
       18000
@@ -265,7 +300,7 @@ async function callGeminiAssistant(params: {
   }
 
   const parts: Array<Record<string, unknown>> = [
-    { text: buildSystemPrompt(initialRag.matches) },
+    { text: buildSystemPrompt(initialRag.matches, targetLang) },
   ]
   if (imageBase64 && imageMime) {
     parts.push({
@@ -285,13 +320,15 @@ async function callGeminiAssistant(params: {
     parts.push({
       text: payload.text.trim()
         ? `Spoken audio plus note: ${payload.text}`
-        : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the same language.',
+        : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the same language (English if spoken in English, Myanmar Unicode if spoken in Burmese).',
     })
   } else if (imageBase64 && imageMime) {
     parts.push({
       text: payload.text.trim()
         ? `Worker attached a craft photo and asks: ${payload.text}`
-        : 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in natural spoken Burmese.',
+        : targetLang === 'en'
+          ? 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in clear English.'
+          : 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in natural spoken Myanmar Unicode.',
     })
   } else {
     parts.push({ text: `Worker message: ${payload.text}` })
@@ -304,6 +341,12 @@ async function callGeminiAssistant(params: {
     const effectiveText = [payload.text, coreData.transcript ?? '']
       .join(' ')
       .trim()
+
+    // Re-evaluate target language once audio transcript is available
+    targetLang = detectResponseLanguage(effectiveText, {
+      history: payload.history,
+      preferredLanguage: payload.preferredLanguage,
+    }).responseLang
 
     // Deterministic safety & RAG grounding ALWAYS run outside the LLM
     const safetyAlerts = detectSafetyAlerts(effectiveText)
@@ -329,7 +372,7 @@ async function callGeminiAssistant(params: {
       const pass2Docs = Array.from(retrievedDocsMap.values()).slice(0, 3)
       const pass2Transcript = coreData.transcript ?? effectiveText
       const pass2Parts: Array<Record<string, unknown>> = [
-        { text: buildSystemPrompt(pass2Docs) },
+        { text: buildSystemPrompt(pass2Docs, targetLang) },
         { text: `Worker message (transcribed from voice): ${pass2Transcript}` },
       ]
       const pass2Core = await invokeGemini(pass2Parts)
@@ -338,6 +381,50 @@ async function callGeminiAssistant(params: {
           ...pass2Core,
           transcript: pass2Core.transcript ?? coreData.transcript,
         }
+      }
+    }
+
+    // Hard post-LLM output language verification & 1-shot auto-repair guard
+    const allowedProperNouns = [
+      payload.worker.name,
+      ...payload.opportunities.map((o) => o.title),
+    ]
+    const langValidation = validateReplyLanguage(coreData.reply, targetLang, {
+      allowedProperNouns,
+    })
+    if (!langValidation.valid) {
+      const repairDocs = Array.from(retrievedDocsMap.values()).slice(0, 3)
+      const repairInstruction =
+        targetLang === 'en'
+          ? `LANGUAGE REPAIR REQUIRED (${langValidation.reason}): Rewrite your previous JSON response strictly in clear English ("language": "en") with ZERO Myanmar Unicode script and ZERO Myanglish in reply, appliedMutations, and confirmActions.`
+          : `LANGUAGE REPAIR REQUIRED (${langValidation.reason}): Rewrite your previous JSON response strictly in warm, natural spoken Myanmar Unicode ("language": "my") — NEVER English prose and NEVER romanized Myanglish.`
+
+      const repaired = await invokeGemini(
+        [
+          { text: buildSystemPrompt(repairDocs, targetLang) },
+          {
+            text: [
+              `Original Worker message: ${effectiveText}`,
+              `Previous draft JSON: ${JSON.stringify(coreData)}`,
+              repairInstruction,
+            ].join('\n\n'),
+          },
+        ],
+        0.15
+      )
+
+      if (
+        repaired &&
+        validateReplyLanguage(repaired.reply, targetLang, { allowedProperNouns })
+          .valid
+      ) {
+        coreData = {
+          ...repaired,
+          transcript: repaired.transcript ?? coreData.transcript,
+        }
+      } else {
+        // Fall back to deterministic orchestrator in the guaranteed target language
+        return null
       }
     }
 
@@ -462,7 +549,7 @@ async function callGeminiAssistant(params: {
 
     return AssistantTurnResponseSchema.parse({
       reply: coreData.reply,
-      language: coreData.language,
+      language: targetLang,
       transcript: coreData.transcript,
       safetyAlerts,
       citations: Array.from(citationMap.values()).slice(0, 3),
@@ -599,12 +686,21 @@ export async function POST(request: Request) {
       return Response.json(geminiResult)
     }
 
+    const fallbackLang = detectResponseLanguage(parsed.data.text, {
+      history: parsed.data.history,
+      preferredLanguage: parsed.data.preferredLanguage,
+    }).responseLang
+
     const fallbackText =
       parsed.data.text.trim() ||
       (imageBase64
-        ? 'လက်မှုလက်ရာ ဓာတ်ပုံ စစ်ဆေးရန်'
+        ? fallbackLang === 'en'
+          ? 'Please inspect this craft photo.'
+          : 'လက်မှုလက်ရာ ဓာတ်ပုံ စစ်ဆေးရန်'
         : audioBase64
-          ? 'အသံဖိုင်ကို အစမ်းစနစ်တွင် စာသားပြောင်းရန် Gemini API Key လိုအပ်ပါသည်။'
+          ? fallbackLang === 'en'
+            ? 'Voice transcription in preview mode requires a Gemini API key.'
+            : 'အသံဖိုင်ကို အစမ်းစနစ်တွင် စာသားပြောင်းရန် Gemini API Key လိုအပ်ပါသည်။'
           : '')
 
     const fallbackResult = runDeterministicAssistant({
@@ -616,6 +712,8 @@ export async function POST(request: Request) {
       opportunities: parsed.data.opportunities,
       applications: parsed.data.applications,
       contextHint: parsed.data.contextHint,
+      preferredLanguage: parsed.data.preferredLanguage,
+      forcedLanguage: fallbackLang,
     })
 
     return Response.json(fallbackResult)
