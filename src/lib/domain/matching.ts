@@ -39,14 +39,19 @@ export interface ReadinessBridge {
  */
 export function evaluateOpportunityMatch(
   worker: Profile | null,
-  opportunity: Opportunity
+  opportunity: Opportunity,
+  lang: 'my' | 'en' = 'my'
 ): MatchEvaluation {
+  const t = (my: string, en: string) => (lang === 'my' ? my : en)
   if (!worker) {
     return {
       eligible: false,
       skillReady: false,
       timeFit: false,
-      reason: 'ကိုက်ညီမှုစစ်ဆေးရန် လုပ်သားအဖြစ် ဝင်ရောက်ပြီး စတင်သတ်မှတ်မှုကို ဖြည့်သွင်းပါ။',
+      reason: t(
+        'ကိုက်ညီမှုစစ်ဆေးရန် လုပ်သားအဖြစ် ဝင်ရောက်ပြီး စတင်သတ်မှတ်မှုကို ဖြည့်သွင်းပါ။',
+        'Sign in as a Worker and complete Onboarding to check eligibility.'
+      ),
     }
   }
 
@@ -60,7 +65,10 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: false,
-      reason: `${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်၍ အထောက်အထား အတည်ပြုချက်ရယူပြီး တစ်နေ့အနည်းဆုံး ${opportunity.daily_minutes_needed} မိနစ် အားလပ်ချိန်သတ်မှတ်ပါ။`,
+      reason: t(
+        `${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်၍ အထောက်အထား အတည်ပြုချက်ရယူပြီး တစ်နေ့အနည်းဆုံး ${opportunity.daily_minutes_needed} မိနစ် အားလပ်ချိန်သတ်မှတ်ပါ။`,
+        `Complete the ${opportunity.skill_required} Learning Path with an approved Practice Sample and set at least ${opportunity.daily_minutes_needed} min/day.`
+      ),
     }
   }
 
@@ -69,7 +77,10 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: false,
       timeFit: true,
-      reason: `အလုပ်အသင့်ဖြစ်ရန် ${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်ပြီး အထောက်အထား အတည်ပြုချက် ရယူပါ။`,
+      reason: t(
+        `အလုပ်အသင့်ဖြစ်ရန် ${opportunity.skill_required} သင်ယူမှုလမ်းကြောင်းကို ပြီးမြောက်ပြီး အထောက်အထား အတည်ပြုချက် ရယူပါ။`,
+        `Complete the ${opportunity.skill_required} Learning Path and get an approved Practice Sample to become Work-Ready.`
+      ),
     }
   }
 
@@ -78,7 +89,10 @@ export function evaluateOpportunityMatch(
       eligible: false,
       skillReady: true,
       timeFit: false,
-      reason: `တစ်နေ့ ${opportunity.daily_minutes_needed} မိနစ် လိုအပ်ပါသည် (သင့်ပရိုဖိုင်တွင် တစ်နေ့ ${worker.daily_minutes} မိနစ် သတ်မှတ်ထားသည်)။`,
+      reason: t(
+        `တစ်နေ့ ${opportunity.daily_minutes_needed} မိနစ် လိုအပ်ပါသည် (သင့်ပရိုဖိုင်တွင် တစ်နေ့ ${worker.daily_minutes} မိနစ် သတ်မှတ်ထားသည်)။`,
+        `Requires ${opportunity.daily_minutes_needed} min/day (your profile is set to ${worker.daily_minutes} min/day).`
+      ),
     }
   }
 
@@ -86,16 +100,21 @@ export function evaluateOpportunityMatch(
     eligible: true,
     skillReady: true,
     timeFit: true,
-    reason: `ကိုက်ညီသည် - ${opportunity.skill_required} ကျွမ်းကျင်မှု အလုပ်အသင့်ဖြစ်ပြီး သင့်တစ်နေ့ ${worker.daily_minutes} မိနစ် အချိန်ဇယားနှင့် ကိုက်ညီပါသည်။`,
+    reason: t(
+      `ကိုက်ညီသည် - ${opportunity.skill_required} ကျွမ်းကျင်မှု အလုပ်အသင့်ဖြစ်ပြီး သင့်တစ်နေ့ ${worker.daily_minutes} မိနစ် အချိန်ဇယားနှင့် ကိုက်ညီပါသည်။`,
+      `Matched — Work-Ready in ${opportunity.skill_required} and fits your ${worker.daily_minutes} min/day schedule.`
+    ),
   }
 }
 
 export function evaluateOpportunityFit(
   worker: Profile | null,
   opportunity: Opportunity,
-  householdItems: HouseholdItem[] = []
+  householdItems: HouseholdItem[] = [],
+  lang: 'my' | 'en' = 'my'
 ): OpportunityFitEvaluation {
-  const match = evaluateOpportunityMatch(worker, opportunity)
+  const t = (my: string, en: string) => (lang === 'my' ? my : en)
+  const match = evaluateOpportunityMatch(worker, opportunity, lang)
   if (!worker) {
     return {
       match,
@@ -132,17 +151,26 @@ export function evaluateOpportunityFit(
   const reasonsMy: string[] = [match.reason]
   if (!workModeFit) {
     reasonsMy.push(
-      `လုပ်ငန်းပုံစံ (${oppMode}) သည် သင့်ရွေးချယ်ထားသော (${workerMode}) နှင့် ကွဲပြားနေပါသည်။`
+      t(
+        `လုပ်ငန်းပုံစံ (${oppMode}) သည် သင့်ရွေးချယ်ထားသော (${workerMode}) နှင့် ကွဲပြားနေပါသည်။`,
+        `Work mode (${oppMode}) differs from your preference (${workerMode}).`
+      )
     )
   }
   if (!locationFit) {
     reasonsMy.push(
-      `တည်နေရာ (${opportunity.location}) သည် သင့်မြို့နယ် (${worker.location}) နှင့် မတူညီပါ။`
+      t(
+        `တည်နေရာ (${opportunity.location}) သည် သင့်မြို့နယ် (${worker.location}) နှင့် မတူညီပါ။`,
+        `Location (${opportunity.location}) differs from your area (${worker.location}).`
+      )
     )
   }
   if (pendingHouseholdMins > 180) {
     reasonsMy.push(
-      `ယနေ့အိမ်မှုကိစ္စ (${pendingHouseholdMins} မိနစ်) များနေသဖြင့် အချိန်ဇယားကို ချိန်ညှိရန် အကြံပြုပါသည်။`
+      t(
+        `ယနေ့အိမ်မှုကိစ္စ (${pendingHouseholdMins} မိနစ်) များနေသဖြင့် အချိန်ဇယားကို ချိန်ညှိရန် အကြံပြုပါသည်။`,
+        `Today's Household Routine (${pendingHouseholdMins} min) is heavy — consider adjusting your schedule.`
+      )
     )
   }
 
@@ -160,8 +188,10 @@ export function buildReadinessBridge(
   worker: Profile | null,
   opportunity: Opportunity,
   modules: LearningModule[],
-  progress: WorkerModuleProgress[]
+  progress: WorkerModuleProgress[],
+  lang: 'my' | 'en' = 'my'
 ): ReadinessBridge {
+  const t = (my: string, en: string) => (lang === 'my' ? my : en)
   const neededSkill = opportunity.skill_required
   const completedIds = new Set(
     progress
@@ -190,12 +220,18 @@ export function buildReadinessBridge(
   const parts: string[] = []
   if (missingModules.length > 0) {
     parts.push(
-      `${neededSkill} သင်ခန်းစာ ${missingModules.length} ခု (${totalMissingMinutes} မိနစ် · ခန့်မှန်း ${estimatedDays} ရက်) ပြီးမြောက်ပါက ဤအလုပ်ကို လျှောက်ထားနိုင်ပါမည်။`
+      t(
+        `${neededSkill} သင်ခန်းစာ ${missingModules.length} ခု (${totalMissingMinutes} မိနစ် · ခန့်မှန်း ${estimatedDays} ရက်) ပြီးမြောက်ပါက ဤအလုပ်ကို လျှောက်ထားနိုင်ပါမည်။`,
+        `Complete ${missingModules.length} ${neededSkill} Learning Modules (${totalMissingMinutes} min · est. ${estimatedDays} days) to qualify.`
+      )
     )
   }
   if (extraDailyMinutesNeeded > 0) {
     parts.push(
-      `တစ်နေ့အားလပ်ချိန်ကို နောက်ထပ် ${extraDailyMinutesNeeded} မိနစ် တိုးမြှင့်သတ်မှတ်ရန် လိုအပ်ပါသည်။`
+      t(
+        `တစ်နေ့အားလပ်ချိန်ကို နောက်ထပ် ${extraDailyMinutesNeeded} မိနစ် တိုးမြှင့်သတ်မှတ်ရန် လိုအပ်ပါသည်။`,
+        `Increase daily available time by ${extraDailyMinutesNeeded} min/day.`
+      )
     )
   }
 
@@ -207,6 +243,9 @@ export function buildReadinessBridge(
     extraDailyMinutesNeeded,
     summaryMy:
       parts.join(' ') ||
-      'သင်သည် ဤအလုပ်အခွင့်အလမ်းအတွက် အဆင်သင့်ဖြစ်နေပါပြီ။',
+      t(
+        'သင်သည် ဤအလုပ်အခွင့်အလမ်းအတွက် အဆင်သင့်ဖြစ်နေပါပြီ။',
+        'You are ready for this Opportunity.'
+      ),
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Package } from 'lucide-react'
 import photos from '@/lib/data/material-photos.json'
+import { useLanguage } from '@/lib/i18n/language-context'
 import styles from '../learn.module.css'
 
 type Credit = { src: string }
@@ -14,6 +15,7 @@ function MaterialPhoto({ src }: { src?: string }) {
 }
 
 export function MaterialCards({ materials }: { materials: string[] }) {
+  const { t } = useLanguage()
   const track = useRef<HTMLDivElement>(null)
   const [edges,setEdges] = useState({ left: false, right: false })
   useEffect(() => {
@@ -31,13 +33,13 @@ export function MaterialCards({ materials }: { materials: string[] }) {
   }
   return <section className={styles.lessonSection}>
     <div className={styles.sectionHeading}>
-      <h2>လိုအပ်သော ပစ္စည်းများနှင့် ကိရိယာများ</h2>
+      <h2>{t('လိုအပ်သော ပစ္စည်းများနှင့် ကိရိယာများ', 'Materials & Tools Needed')}</h2>
       <div className={styles.scrollControls}>
-        <button type="button" disabled={!edges.left} aria-label="Scroll materials left" onClick={() => scroll(-1)}><ChevronLeft size={17} /></button>
-        <button type="button" disabled={!edges.right} aria-label="Scroll materials right" onClick={() => scroll(1)}><ChevronRight size={17} /></button>
+        <button type="button" disabled={!edges.left} aria-label={t('ဘယ်ဘက်သို့ ရွှေ့ရန်', 'Scroll materials left')} onClick={() => scroll(-1)}><ChevronLeft size={17} /></button>
+        <button type="button" disabled={!edges.right} aria-label={t('ညာဘက်သို့ ရွှေ့ရန်', 'Scroll materials right')} onClick={() => scroll(1)}><ChevronRight size={17} /></button>
       </div>
     </div>
-    <div className={styles.materialTrack} ref={track} tabIndex={0} role="region" aria-label="Materials, scroll horizontally">
+    <div className={styles.materialTrack} ref={track} tabIndex={0} role="region" aria-label={t('လိုအပ်သော ပစ္စည်းများ', 'Materials, scroll horizontally')}>
       {materials.map(name => <div className={styles.materialCard} key={name}>
         <MaterialPhoto src={images[name]?.src} />
         <span>{name}</span>

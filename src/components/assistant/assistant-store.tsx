@@ -6,10 +6,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
+import { useRouter } from 'next/navigation'
 import { useHer } from '@/lib/data/her-store'
+import {
+  extractItemReminderTime,
+  isDueWithinWindow,
+  isRecurringDaily,
+  parseRelativeSeconds,
+  playReminderChime,
+  toggleDailyTag,
+} from '@/lib/voice/reminders'
 import type {
   AssistantAppliedMutation,
   AssistantContextHint,
@@ -20,9 +30,24 @@ import type {
 } from '@/types/assistant'
 import type { HouseholdItem } from '@/types/domain'
 
+export interface ActiveReminder {
+  itemId: string
+  title: string
+  timeLabel: string
+}
+
+export interface NextAlarmInfo {
+  itemId: string
+  title: string
+  timeLabel: string
+  minutesAway: number
+  secondsAway: number
+}
+
 interface AssistantContextValue {
   isOpen: boolean
   busy: boolean
+  lastError: string | null
   privateMode: boolean
   autoSpeak: boolean
   liveVoiceAvailable: boolean
@@ -30,15 +55,28 @@ interface AssistantContextValue {
   messages: AssistantMessage[]
   undoStack: UndoEntry[]
   activeHint: AssistantContextHint | null
+  activeReminders: ActiveReminder[]
+  nextAlarm: NextAlarmInfo | null
+  snoozedUntil: Record<string, string>
   openAssistant: (hint?: AssistantContextHint) => void
   closeAssistant: () => void
+  clearAssistantError: () => void
+  dismissReminder: (itemId: string) => void
+  snoozeReminder: (itemId: string, minutes?: number) => void
   togglePrivateMode: () => void
   toggleAutoSpeak: () => void
   clearChat: () => void
   sendText: (text: string, hint?: AssistantContextHint) => Promise<void>
   sendAudio: (blob: Blob, mimeType: string, hint?: AssistantContextHint) => Promise<void>
+  sendWithPhoto: (file: File, text?: string, hint?: AssistantContextHint) => Promise<void>
+  playMorningBriefing: () => Promise<void>
+  replaySpeech: (text: string) => Promise<void>
   undoLast: (entryId?: string) => Promise<void>
   toggleHouseholdDone: (itemId: string) => Promise<void>
+  toggleHouseholdDaily: (itemId: string) => Promise<void>
+  removeHouseholdItem: (itemId: string) => Promise<void>
+  addQuickAlarm: (title: string, timeHHMM: string) => Promise<void>
+  triggerVoiceAlarm: (itemId?: string) => Promise<void>
 }
 
 const AssistantContext = createContext<AssistantContextValue | null>(null)
@@ -133,6 +171,7 @@ function applyMutationsToSnapshot(
 }
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
+  const router = useRouter()
   const {
     currentUser,
     householdItems,
@@ -145,12 +184,50 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   const [isOpen, setIsOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [lastError, setLastError] = useState<string | null>(null)
   const [privateMode, setPrivateMode] = useState(false)
   const [autoSpeak, setAutoSpeak] = useState(true)
   const [geminiConfigured, setGeminiConfigured] = useState(false)
   const [messages, setMessages] = useState<AssistantMessage[]>([])
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([])
   const [activeHint, setActiveHint] = useState<AssistantContextHint | null>(null)
+  const [activeReminders, setActiveReminders] = useState<ActiveReminder[]>([])
+  const [snoozedUntil, setSnoozedUntil] = useState<Record<string, string>>({})
+  const [clockTick, setClockTick] = useState(0)
+  const firedKeysRef = useRef<Set<string>>(new Set())
+  const relativeDeadlinesRef = useRef<Map<string, number>>(new Map())
+  const relativeTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+  const photoUrlsRef = useRef<string[]>([])
+  const snoozeTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const lastDailyResetRef = useRef<string>('')
+
+  const revokePhotoUrls = useCallback(() => {
+    for (const url of photoUrlsRef.current) {
+      URL.revokeObjectURL(url)
+    }
+    photoUrlsRef.current = []
+  }, [])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Best-effort PWA service worker registration
+      })
+    }
+    void import('@/lib/voice/turn-audio').then((mod) => {
+      mod.installAudioUnlockListener()
+    })
+    return () => {
+      revokePhotoUrls()
+      for (const t of Object.values(snoozeTimersRef.current)) {
+        clearTimeout(t)
+      }
+      for (const t of relativeTimersRef.current.values()) {
+        clearTimeout(t)
+      }
+      relativeTimersRef.current.clear()
+    }
+  }, [revokePhotoUrls])
 
   useEffect(() => {
     fetch('/api/health')
@@ -169,10 +246,257 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!currentUser || currentUser.role !== 'worker') {
       setIsOpen(false)
+      revokePhotoUrls()
       setMessages([])
       setUndoStack([])
+      setActiveReminders([])
+      setSnoozedUntil({})
     }
-  }, [currentUser])
+  }, [currentUser, revokePhotoUrls])
+
+  // Daily auto-reset for recurring [daily] Household Routine items
+  useEffect(() => {
+    if (!currentUser || currentUser.role !== 'worker') return
+    const today = new Date().toISOString().slice(0, 10)
+    if (lastDailyResetRef.current === `${currentUser.id}:${today}`) return
+
+    const staleDone = householdItems.filter(
+      (item) =>
+        item.done &&
+        isRecurringDaily(item) &&
+        item.updated_at.slice(0, 10) < today
+    )
+    lastDailyResetRef.current = `${currentUser.id}:${today}`
+    if (staleDone.length === 0) return
+
+    const prev = buildSnapshot(currentUser, householdItems)
+    const nowIso = new Date().toISOString()
+    const next: PersonalSnapshot = {
+      ...prev,
+      householdItems: prev.householdItems.map((item) =>
+        item.done && isRecurringDaily(item) && item.updated_at.slice(0, 10) < today
+          ? { ...item, done: false, updated_at: nowIso }
+          : item
+      ),
+    }
+    void commitPersonalSnapshot(next)
+  }, [currentUser, householdItems, commitPersonalSnapshot])
+
+  const speakAlarmAnnouncement = useCallback(
+    async (rem: ActiveReminder) => {
+      playReminderChime()
+      const workerName = currentUser?.name || ''
+      const spokenText = `မင်္ဂလာပါ ${workerName} ရှင်။ ${rem.timeLabel} အချိန်ရောက်ပါပြီ။ ${rem.title} လုပ်ဖို့ သတိပေးပါတယ်ရှင်။`
+      try {
+        const voiceMod = await import('@/lib/voice/turn-audio')
+        await voiceMod.speakBurmeseReply(spokenText, {
+          useGeminiTts: geminiConfigured,
+        })
+      } catch {
+        // Ignore playback error
+      }
+    },
+    [currentUser?.name, geminiConfigured]
+  )
+
+  // Triple-redundant alarm scheduler:
+  // 1) Exact ms setTimeout for relative-second alarms ("in 5s") & next clock alarm
+  // 2) Fast interval (1s when <60s away, else 5s) with 2-minute catch-up window
+  // 3) visibilitychange + focus immediate check
+  useEffect(() => {
+    if (!currentUser || currentUser.role !== 'worker') return
+
+    const triggerDue = (dueList: ActiveReminder[]) => {
+      if (dueList.length === 0) return
+      setActiveReminders((prev) => [
+        ...dueList,
+        ...prev.filter((r) => !dueList.some((n) => n.itemId === r.itemId)),
+      ])
+      void speakAlarmAnnouncement(dueList[0])
+      if (
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        window.Notification.permission === 'granted'
+      ) {
+        for (const rem of dueList) {
+          new window.Notification(`LatTwel သတိပေးချက် (${rem.timeLabel})`, {
+            body: rem.title,
+          })
+        }
+      }
+    }
+
+    const checkNow = () => {
+      const now = new Date()
+      const nowMs = now.getTime()
+      const currentHour = now.getHours()
+      const currentMinute = now.getMinutes()
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+      const newlyDue: ActiveReminder[] = []
+
+      for (const item of householdItems) {
+        if (item.done) continue
+
+        const relSecs = parseRelativeSeconds(item.time_window)
+        if (relSecs !== null) {
+          const deadline = relativeDeadlinesRef.current.get(item.id)
+          if (deadline !== undefined && nowMs >= deadline) {
+            const relKey = `rel:${item.id}:${deadline}`
+            if (!firedKeysRef.current.has(relKey)) {
+              firedKeysRef.current.add(relKey)
+              const d = new Date(deadline)
+              newlyDue.push({
+                itemId: item.id,
+                title: item.title,
+                timeLabel: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`,
+              })
+            }
+          }
+          continue
+        }
+
+        const parsed = extractItemReminderTime(item)
+        if (!parsed) continue
+        if (!isDueWithinWindow(parsed, currentHour, currentMinute, 2)) continue
+
+        if (parsed.second !== undefined) {
+          const targetSec = parsed.hour24 * 3600 + parsed.minute * 60 + parsed.second
+          const nowSec = currentHour * 3600 + currentMinute * 60 + now.getSeconds()
+          if (nowSec < targetSec) continue
+        }
+
+        const key = `${todayKey}:${item.id}:${parsed.label}`
+        if (firedKeysRef.current.has(key)) continue
+        firedKeysRef.current.add(key)
+        newlyDue.push({
+          itemId: item.id,
+          title: item.title,
+          timeLabel: parsed.label,
+        })
+      }
+
+      triggerDue(newlyDue)
+    }
+
+    // Arm exact setTimeout for any new relative-second items ("in 5s")
+    for (const item of householdItems) {
+      if (item.done) continue
+      const relSecs = parseRelativeSeconds(item.time_window)
+      if (relSecs === null) continue
+      if (!relativeDeadlinesRef.current.has(item.id)) {
+        const deadline = Date.now() + relSecs * 1000
+        relativeDeadlinesRef.current.set(item.id, deadline)
+        const timer = setTimeout(() => {
+          relativeTimersRef.current.delete(item.id)
+          checkNow()
+          setClockTick((t) => t + 1)
+        }, relSecs * 1000 + 40)
+        relativeTimersRef.current.set(item.id, timer)
+      }
+    }
+
+    // Schedule exact millisecond timeout for the next upcoming clock alarm today
+    let nextTimeout: ReturnType<typeof setTimeout> | null = null
+    const now = new Date()
+    const nowDayMs =
+      (now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) * 1000 +
+      now.getMilliseconds()
+
+    let earliestDeltaMs = Infinity
+    for (const item of householdItems) {
+      if (item.done || parseRelativeSeconds(item.time_window) !== null) continue
+      const parsed = extractItemReminderTime(item)
+      if (!parsed) continue
+      const targetMs =
+        (parsed.hour24 * 3600 + parsed.minute * 60 + (parsed.second ?? 0)) * 1000
+      const delta = targetMs - nowDayMs
+      if (delta > 0 && delta < earliestDeltaMs) {
+        earliestDeltaMs = delta
+      }
+    }
+    if (Number.isFinite(earliestDeltaMs)) {
+      nextTimeout = setTimeout(() => {
+        checkNow()
+        setClockTick((t) => t + 1)
+      }, earliestDeltaMs + 100)
+    }
+
+    checkNow()
+    const hasActiveRel = householdItems.some(
+      (i) => !i.done && parseRelativeSeconds(i.time_window) !== null
+    )
+    const interval = setInterval(
+      () => {
+        checkNow()
+        setClockTick((t) => t + 1)
+      },
+      hasActiveRel ? 1000 : 5000
+    )
+
+    const onWake = () => {
+      checkNow()
+      setClockTick((t) => t + 1)
+    }
+    window.addEventListener('focus', onWake)
+    document.addEventListener('visibilitychange', onWake)
+
+    return () => {
+      if (nextTimeout) clearTimeout(nextTimeout)
+      clearInterval(interval)
+      window.removeEventListener('focus', onWake)
+      document.removeEventListener('visibilitychange', onWake)
+    }
+  }, [currentUser, householdItems, speakAlarmAnnouncement])
+
+  const nextAlarm = useMemo<NextAlarmInfo | null>(() => {
+    void clockTick
+    if (!currentUser || currentUser.role !== 'worker') return null
+    const now = new Date()
+    const nowMs = now.getTime()
+    const nowDaySecs =
+      now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()
+    let best: NextAlarmInfo | null = null
+
+    for (const item of householdItems) {
+      if (item.done) continue
+
+      const relSecs = parseRelativeSeconds(item.time_window)
+      if (relSecs !== null) {
+        const deadline = relativeDeadlinesRef.current.get(item.id)
+        if (deadline !== undefined) {
+          const secsAway = Math.ceil((deadline - nowMs) / 1000)
+          if (secsAway > 0 && (!best || secsAway < best.secondsAway)) {
+            const d = new Date(deadline)
+            best = {
+              itemId: item.id,
+              title: item.title,
+              timeLabel: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`,
+              minutesAway: Math.max(1, Math.ceil(secsAway / 60)),
+              secondsAway: secsAway,
+            }
+          }
+        }
+        continue
+      }
+
+      const parsed = extractItemReminderTime(item)
+      if (!parsed) continue
+      let diffSecs =
+        parsed.hour24 * 3600 + parsed.minute * 60 + (parsed.second ?? 0) - nowDaySecs
+      if (diffSecs <= 0) diffSecs += 86400
+      if (!best || diffSecs < best.secondsAway) {
+        best = {
+          itemId: item.id,
+          title: item.title,
+          timeLabel: parsed.label,
+          minutesAway: Math.max(1, Math.ceil(diffSecs / 60)),
+          secondsAway: diffSecs,
+        }
+      }
+    }
+    return best
+  }, [currentUser, householdItems, clockTick])
 
   // Private Safety Mode: wipe memory on pagehide/visibility loss
   useEffect(() => {
@@ -186,8 +510,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   }, [privateMode])
 
   const clearChat = useCallback(() => {
+    revokePhotoUrls()
     setMessages([])
     setUndoStack([])
+    setLastError(null)
+  }, [revokePhotoUrls])
+
+  const clearAssistantError = useCallback(() => {
+    setLastError(null)
   }, [])
 
   const togglePrivateMode = useCallback(() => {
@@ -205,10 +535,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     setAutoSpeak((prev) => !prev)
   }, [])
 
-  const openAssistant = useCallback((hint?: AssistantContextHint) => {
-    if (hint) setActiveHint(hint)
-    setIsOpen(true)
-  }, [])
+  const openAssistant = useCallback(
+    (hint?: AssistantContextHint) => {
+      if (hint) setActiveHint(hint)
+      setIsOpen(false)
+      router.push('/assistant')
+    },
+    [router]
+  )
 
   const closeAssistant = useCallback(() => {
     setIsOpen(false)
@@ -217,7 +551,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const processResponse = useCallback(
     async (
       userDisplayText: string,
-      response: AssistantTurnResponse
+      response: AssistantTurnResponse,
+      imagePreviewUrl?: string
     ) => {
       if (!currentUser || currentUser.role !== 'worker') return
 
@@ -262,6 +597,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         role: 'user',
         text: response.transcript || userDisplayText,
         createdAt: now,
+        imagePreviewUrl,
       }
       const assistantMsg: AssistantMessage = {
         id: crypto.randomUUID(),
@@ -295,6 +631,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const clean = text.trim()
       if (!clean || !currentUser || currentUser.role !== 'worker' || busy) return
       setBusy(true)
+      setLastError(null)
+      void import('@/lib/voice/turn-audio').then((m) => m.unlockAudioNow())
       try {
         const effectiveHint = hint ?? activeHint ?? undefined
         const res = await fetch('/api/ai/assistant', {
@@ -312,9 +650,17 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             contextHint: effectiveHint,
           }),
         })
-        if (!res.ok) return
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null)
+          setLastError(
+            errJson?.error || 'လက်ထောက်နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+          )
+          return
+        }
         const data = (await res.json()) as AssistantTurnResponse
         await processResponse(clean, data)
+      } catch {
+        setLastError('ကွန်ရက်ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။')
       } finally {
         setBusy(false)
       }
@@ -337,10 +683,18 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     async (blob: Blob, mimeType: string, hint?: AssistantContextHint) => {
       if (!currentUser || currentUser.role !== 'worker' || busy) return
       setBusy(true)
+      setLastError(null)
       try {
         const effectiveHint = hint ?? activeHint ?? undefined
+        const ext = mimeType.includes('mp4')
+          ? 'm4a'
+          : mimeType.includes('ogg')
+            ? 'ogg'
+            : mimeType.includes('wav')
+              ? 'wav'
+              : 'webm'
         const form = new FormData()
-        form.append('audio', blob, 'voice-input.webm')
+        form.append('audio', blob, `voice-input.${ext}`)
         form.append(
           'payload',
           JSON.stringify({
@@ -359,9 +713,17 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           method: 'POST',
           body: form,
         })
-        if (!res.ok) return
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null)
+          setLastError(
+            errJson?.error || 'အသံဖိုင် ပေးပို့ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+          )
+          return
+        }
         const data = (await res.json()) as AssistantTurnResponse
         await processResponse('🎤 (အသံဖြင့် မေးမြန်းချက်)', data)
+      } catch {
+        setLastError('အသံဖိုင် ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
       } finally {
         setBusy(false)
       }
@@ -378,6 +740,120 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       applications,
       processResponse,
     ]
+  )
+
+  const sendWithPhoto = useCallback(
+    async (file: File, text = '', hint?: AssistantContextHint) => {
+      if (!currentUser || currentUser.role !== 'worker' || busy) return
+      setBusy(true)
+      setLastError(null)
+      const promptText =
+        text.trim() || 'ဒီလက်မှုလက်ရာ ဓာတ်ပုံကို စစ်ဆေးပြီး အကြံပြုပေးပါ။'
+      const previewUrl = URL.createObjectURL(file)
+      photoUrlsRef.current.push(previewUrl)
+
+      try {
+        const effectiveHint = hint ?? activeHint ?? undefined
+        const form = new FormData()
+        form.append('image', file, file.name || 'craft-photo.jpg')
+        form.append(
+          'payload',
+          JSON.stringify({
+            text: promptText,
+            history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
+            worker: currentUser,
+            householdItems,
+            modules,
+            progress,
+            opportunities,
+            applications,
+            contextHint: effectiveHint,
+          })
+        )
+        const res = await fetch('/api/ai/assistant', {
+          method: 'POST',
+          body: form,
+        })
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => null)
+          setLastError(
+            errJson?.error || 'ဓာတ်ပုံ စစ်ဆေးရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+          )
+          return
+        }
+        const data = (await res.json()) as AssistantTurnResponse
+        await processResponse(promptText, data, previewUrl)
+      } catch {
+        setLastError('ဓာတ်ပုံ ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
+      } finally {
+        setBusy(false)
+      }
+    },
+    [
+      currentUser,
+      busy,
+      activeHint,
+      messages,
+      householdItems,
+      modules,
+      progress,
+      opportunities,
+      applications,
+      processResponse,
+    ]
+  )
+
+  const playMorningBriefing = useCallback(async () => {
+    if (!currentUser || currentUser.role !== 'worker') return
+    const pendingCount = householdItems.filter((i) => !i.done).length
+    const firstTimed = householdItems
+      .filter((i) => !i.done)
+      .map((i) => ({ item: i, time: extractItemReminderTime(i) }))
+      .find((x) => x.time !== null)
+    const nextSession = currentUser.daily_plan_json?.sessions?.[0]
+    const topOpp = opportunities.find((o) => o.status === 'open')
+
+    const parts = [
+      `မင်္ဂလာနံနက်ခင်းပါ ${currentUser.name} ရှင်။`,
+      `ယနေ့ အိမ်မှုလုပ်ငန်းစဉ် ${pendingCount} ခု ရှိပါတယ်။`,
+      firstTimed?.time
+        ? `${firstTimed.time.label} မှာ "${firstTimed.item.title}" သတိပေးချက် ရှိပါတယ်။`
+        : '',
+      nextSession
+        ? `သင်ယူမှုအတွက် ${nextSession.timeWindow} မှာ "${nextSession.title}" (${nextSession.durationMinutes} မိနစ်) စီစဉ်ထားပါတယ်။`
+        : `တစ်နေ့ ${currentUser.daily_minutes} မိနစ် အားလပ်ချိန်နဲ့ လေ့လာနိုင်ပါတယ်။`,
+      topOpp
+        ? `လက်ရှိ "${topOpp.title}" (${topOpp.pay_amount_mmk.toLocaleString()} MMK) အခွင့်အလမ်းလည်း ဖွင့်ထားပါတယ်ရှင်။`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+
+    const now = new Date().toISOString()
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        text: parts,
+        createdAt: now,
+      },
+    ])
+
+    const voiceMod = await import('@/lib/voice/turn-audio')
+    await voiceMod.speakBurmeseReply(parts, {
+      useGeminiTts: geminiConfigured,
+    })
+  }, [currentUser, householdItems, opportunities, geminiConfigured])
+
+  const replaySpeech = useCallback(
+    async (text: string) => {
+      const voiceMod = await import('@/lib/voice/turn-audio')
+      await voiceMod.speakBurmeseReply(text, {
+        useGeminiTts: geminiConfigured,
+      })
+    },
+    [geminiConfigured]
   )
 
   const undoLast = useCallback(
@@ -406,14 +882,148 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         ),
       }
       await commitPersonalSnapshot(next)
+      setActiveReminders((rems) => rems.filter((r) => r.itemId !== itemId))
     },
     [currentUser, householdItems, commitPersonalSnapshot]
+  )
+
+  const toggleHouseholdDaily = useCallback(
+    async (itemId: string) => {
+      if (!currentUser || currentUser.role !== 'worker') return
+      const prev = buildSnapshot(currentUser, householdItems)
+      const now = new Date().toISOString()
+      const next: PersonalSnapshot = {
+        ...prev,
+        householdItems: prev.householdItems.map((item) =>
+          item.id === itemId
+            ? { ...item, notes: toggleDailyTag(item.notes), updated_at: now }
+            : item
+        ),
+      }
+      await commitPersonalSnapshot(next)
+    },
+    [currentUser, householdItems, commitPersonalSnapshot]
+  )
+
+  const removeHouseholdItem = useCallback(
+    async (itemId: string) => {
+      if (!currentUser || currentUser.role !== 'worker') return
+      const prev = buildSnapshot(currentUser, householdItems)
+      const next: PersonalSnapshot = {
+        ...prev,
+        householdItems: prev.householdItems.filter((item) => item.id !== itemId),
+      }
+      const ok = await commitPersonalSnapshot(next)
+      if (ok) {
+        setActiveReminders((rems) => rems.filter((r) => r.itemId !== itemId))
+        setUndoStack((stack) =>
+          [
+            {
+              id: crypto.randomUUID(),
+              label: 'အိမ်မှုတာဝန် ဖယ်ရှားပြီး',
+              prev,
+              createdAt: Date.now(),
+            },
+            ...stack,
+          ].slice(0, 5)
+        )
+      }
+    },
+    [currentUser, householdItems, commitPersonalSnapshot]
+  )
+
+  const addQuickAlarm = useCallback(
+    async (title: string, timeHHMM: string) => {
+      if (!currentUser || currentUser.role !== 'worker') return
+      const cleanTitle = title.trim()
+      if (!cleanTitle) return
+      const prev = buildSnapshot(currentUser, householdItems)
+      const now = new Date().toISOString()
+      const next: PersonalSnapshot = {
+        ...prev,
+        householdItems: [
+          {
+            id: crypto.randomUUID(),
+            worker_id: currentUser.id,
+            title: cleanTitle,
+            category: 'chore',
+            time_window: timeHHMM,
+            estimated_minutes: 15,
+            done: false,
+            notes: '',
+            created_at: now,
+            updated_at: now,
+          },
+          ...prev.householdItems,
+        ],
+      }
+      await commitPersonalSnapshot(next)
+    },
+    [currentUser, householdItems, commitPersonalSnapshot]
+  )
+
+  const dismissReminder = useCallback((itemId: string) => {
+    setActiveReminders((prev) => prev.filter((r) => r.itemId !== itemId))
+  }, [])
+
+  const snoozeReminder = useCallback(
+    (itemId: string, minutes = 15) => {
+      const target = activeReminders.find((r) => r.itemId === itemId)
+      if (!target) return
+      setActiveReminders((prev) => prev.filter((r) => r.itemId !== itemId))
+
+      const wakeAt = new Date(Date.now() + minutes * 60_000)
+      const wakeLabel = `${String(wakeAt.getHours()).padStart(2, '0')}:${String(wakeAt.getMinutes()).padStart(2, '0')}`
+      setSnoozedUntil((prev) => ({ ...prev, [itemId]: wakeLabel }))
+
+      if (snoozeTimersRef.current[itemId]) {
+        clearTimeout(snoozeTimersRef.current[itemId])
+      }
+      snoozeTimersRef.current[itemId] = setTimeout(() => {
+        setSnoozedUntil((prev) => {
+          const copy = { ...prev }
+          delete copy[itemId]
+          return copy
+        })
+        const snoozedRem: ActiveReminder = {
+          ...target,
+          timeLabel: wakeLabel,
+        }
+        setActiveReminders((prev) => [
+          snoozedRem,
+          ...prev.filter((r) => r.itemId !== itemId),
+        ])
+        void speakAlarmAnnouncement(snoozedRem)
+      }, minutes * 60_000)
+    },
+    [activeReminders, speakAlarmAnnouncement]
+  )
+
+  const triggerVoiceAlarm = useCallback(
+    async (itemId?: string) => {
+      const target = itemId
+        ? householdItems.find((i) => i.id === itemId)
+        : householdItems.find((i) => !i.done)
+      const parsed = target ? extractItemReminderTime(target) : null
+      const rem: ActiveReminder = {
+        itemId: target?.id ?? `test-${Date.now()}`,
+        title: target?.title ?? 'မနက် ၅:၀၀ အိမ်မှုတာဝန် စတင်ရန်',
+        timeLabel: parsed?.label ?? '05:00',
+      }
+      setActiveReminders((prev) => [
+        rem,
+        ...prev.filter((r) => r.itemId !== rem.itemId),
+      ])
+      await speakAlarmAnnouncement(rem)
+    },
+    [householdItems, speakAlarmAnnouncement]
   )
 
   const value = useMemo<AssistantContextValue>(
     () => ({
       isOpen,
       busy,
+      lastError,
       privateMode,
       autoSpeak,
       liveVoiceAvailable: geminiConfigured,
@@ -421,34 +1031,61 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       messages,
       undoStack,
       activeHint,
+      activeReminders,
+      nextAlarm,
+      snoozedUntil,
       openAssistant,
       closeAssistant,
+      clearAssistantError,
+      dismissReminder,
+      snoozeReminder,
       togglePrivateMode,
       toggleAutoSpeak,
       clearChat,
       sendText,
       sendAudio,
+      sendWithPhoto,
+      playMorningBriefing,
+      replaySpeech,
       undoLast,
       toggleHouseholdDone,
+      toggleHouseholdDaily,
+      removeHouseholdItem,
+      addQuickAlarm,
+      triggerVoiceAlarm,
     }),
     [
       isOpen,
       busy,
+      lastError,
       privateMode,
       autoSpeak,
       geminiConfigured,
       messages,
       undoStack,
       activeHint,
+      activeReminders,
+      nextAlarm,
+      snoozedUntil,
       openAssistant,
       closeAssistant,
+      clearAssistantError,
+      dismissReminder,
+      snoozeReminder,
       togglePrivateMode,
       toggleAutoSpeak,
       clearChat,
       sendText,
       sendAudio,
+      sendWithPhoto,
+      playMorningBriefing,
+      replaySpeech,
       undoLast,
       toggleHouseholdDone,
+      toggleHouseholdDaily,
+      removeHouseholdItem,
+      addQuickAlarm,
+      triggerVoiceAlarm,
     ]
   )
 

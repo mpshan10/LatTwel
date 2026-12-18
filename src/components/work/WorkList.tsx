@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
+import { craftLabel } from '@/lib/data/craft-catalog'
 import { formatMmk, formatDate } from '@/lib/utils'
 import type { Application, Opportunity } from '@/types/domain'
 
@@ -32,6 +34,7 @@ export function WorkList({
 }: {
   view: 'applicants' | 'vendor' | 'worker'
 }) {
+  const { language, t } = useLanguage()
   const {
     currentUser,
     opportunities,
@@ -50,12 +53,14 @@ export function WorkList({
   const hiring = view === 'applicants'
   const worker = view === 'worker'
   const Icon = hiring ? Users : ArrowLeftRight
-  if (loading) return <p role="status">Loading records…</p>
+  if (loading) return <p role="status">{t('မှတ်တမ်းများ ဖွင့်နေပါသည်…', 'Loading records…')}</p>
   if (currentUser?.role !== (worker ? 'worker' : 'vendor'))
     return (
       <Card>
         <CardTitle>
-          Switch to the {worker ? 'Worker' : 'Vendor'} role to view this page.
+          {worker
+            ? t('ဤစာမျက်နှာကို ကြည့်ရှုရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ။', 'Switch to the Worker role to view this page.')
+            : t('ဤစာမျက်နှာကို ကြည့်ရှုရန် လုပ်ငန်းရှင်အကောင့်သို့ ပြောင်းပါ။', 'Switch to the Vendor role to view this page.')}
         </CardTitle>
       </Card>
     )
@@ -83,20 +88,34 @@ export function WorkList({
   )
   const summary = hiring
     ? [
-        ['Total applicants', records.length],
-        ['Pending', count('Pending')],
-        ['Accepted', count('Accepted')],
-        ['Rejected', count('Rejected')],
+        [t('စုစုပေါင်း လျှောက်ထားသူများ', 'Total applicants'), records.length],
+        [t('စောင့်ဆိုင်းဆဲ', 'Pending'), count('Pending')],
+        [t('လက်ခံပြီး', 'Accepted'), count('Accepted')],
+        [t('ငြင်းပယ်ပြီး', 'Rejected'), count('Rejected')],
       ]
     : [
-        [worker ? 'Active Work' : 'Assigned Work', count('In Progress')],
-        [worker ? 'Submitted Work' : 'Awaiting Review', count('Submitted')],
-        ['Completed Work', count('Completed')],
-        [worker ? 'Total Earnings' : 'Total Paid', formatMmk(paid)],
+        [worker ? t('လုပ်ဆောင်နေဆဲ အလုပ်', 'Active Work') : t('တာဝန်ပေးထားသော အလုပ်', 'Assigned Work'), count('In Progress')],
+        [worker ? t('တင်ပြပြီး အလုပ်', 'Submitted Work') : t('စစ်ဆေးရန် စောင့်ဆိုင်းဆဲ', 'Awaiting Review'), count('Submitted')],
+        [t('ပြီးမြောက်ပြီး အလုပ်', 'Completed Work'), count('Completed')],
+        [worker ? t('စုစုပေါင်း ရရှိငွေ', 'Total Earnings') : t('စုစုပေါင်း ပေးချေငွေ', 'Total Paid'), formatMmk(paid, language)],
       ]
   const filters = hiring
     ? ['All', 'Pending', 'Accepted', 'Rejected']
     : ['All', 'Pending', 'In Progress', 'Submitted', 'Completed', 'Paid']
+  const filterLabel = (f: string) => {
+    if (language === 'en') return f
+    const map: Record<string, string> = {
+      All: 'အားလုံး',
+      Pending: 'စောင့်ဆိုင်းဆဲ',
+      Accepted: 'လက်ခံပြီး',
+      Rejected: 'ငြင်းပယ်ပြီး',
+      'In Progress': 'လုပ်ဆောင်နေဆဲ',
+      Submitted: 'တင်ပြပြီး',
+      Completed: 'ပြီးမြောက်ပြီး',
+      Paid: 'ငွေပေးချေပြီး',
+    }
+    return map[f] ?? f
+  }
   const visible = records.filter((a) => {
     const label = hiring ? decision(a) : stage(a)
     const matches =
@@ -119,14 +138,14 @@ export function WorkList({
     a: RecordWithOpportunity,
     action: 'accept' | 'reject' | 'pay'
   ) {
-    const name = a.worker?.name || 'this worker'
+    const name = a.worker?.name || t('ဤလုပ်သား', 'this worker')
     const title = a.opportunity.title
     const prompt =
       action === 'accept'
-        ? `Assign “${title}” to ${name}? All other pending applicants will be marked not selected.`
+        ? t(`“${title}” ကို ${name} အား တာဝန်ပေးမည်လား? ကျန်လျှောက်ထားသူများကို ရွေးချယ်မခံရဟု မှတ်သားပါမည်။`, `Assign “${title}” to ${name}? All other pending applicants will be marked not selected.`)
         : action === 'reject'
-          ? `Reject ${name} for “${title}”? This application will be closed.`
-          : `Approve “${title}” and record ${formatMmk(a.opportunity.pay_amount_mmk)} as paid to ${name}? No money will be transferred.`
+          ? t(`“${title}” အတွက် ${name} ကို ငြင်းပယ်မည်လား? ဤလျှောက်လွှာကို ပိတ်ပါမည်။`, `Reject ${name} for “${title}”? This application will be closed.`)
+          : t(`“${title}” ကို အတည်ပြုပြီး ${name} အား ${formatMmk(a.opportunity.pay_amount_mmk, language)} ပေးချေပြီးဟု မှတ်သားမည်လား?`, `Approve “${title}” and record ${formatMmk(a.opportunity.pay_amount_mmk, language)} as paid to ${name}? No money will be transferred.`)
     if (!window.confirm(prompt)) return
     setMessage('')
     const run =
@@ -138,10 +157,10 @@ export function WorkList({
     if (await run(a.id))
       setMessage(
         action === 'accept'
-          ? 'Worker assigned. View the work in Transactions.'
+          ? t('လုပ်သားအား တာဝန်ပေးပြီးပါပြီ။ အလုပ်နှင့် ငွေစာရင်းတွင် ကြည့်ရှုနိုင်ပါသည်။', 'Worker assigned. View the work in Transactions.')
           : action === 'reject'
-            ? 'Application rejected.'
-            : 'Work approved and payment recorded.'
+            ? t('လျှောက်လွှာကို ငြင်းပယ်ပြီးပါပြီ။', 'Application rejected.')
+            : t('လက်ရာကို အတည်ပြုပြီး ငွေပေးချေမှု မှတ်တမ်းတင်ပြီးပါပြီ။', 'Work approved and payment recorded.')
       )
   }
   return (
@@ -149,17 +168,17 @@ export function WorkList({
       <div className="space-y-2">
         <Badge>
           <Icon className="h-3.5 w-3.5" />
-          {worker ? 'Worker' : 'Vendor'}
+          {worker ? t('လုပ်သား', 'Worker') : t('လုပ်ငန်းရှင်', 'Vendor')}
         </Badge>
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
-          {hiring ? 'Applicants' : 'Transactions'}
+        <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.75rem] md:leading-tight">
+          {hiring ? t('လျှောက်ထားသူများ', 'Applicants') : t('အလုပ်နှင့် ငွေစာရင်း', 'Transactions')}
         </h1>
-        <p className="text-sm md:text-base text-[#625b6e]">
+        <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber md:text-[17px] md:leading-[1.65]">
           {hiring
-            ? 'Review applications and connect with Work-Ready workers.'
+            ? t('လျှောက်လွှာများကို စစ်ဆေးပြီး အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများနှင့် ချိတ်ဆက်ပါ။', 'Review applications and connect with Work-Ready workers.')
             : worker
-              ? 'Follow your assigned work, submissions, and payment history.'
-              : 'Track assigned work, review submissions, and manage payment records.'}
+              ? t('သင့်အလုပ်များ၊ တင်ပြချက်များနှင့် ငွေပေးချေမှု မှတ်တမ်းများကို ကြည့်ရှုပါ။', 'Follow your assigned work, submissions, and payment history.')
+              : t('တာဝန်ပေးထားသော အလုပ်များ၊ တင်ပြချက်များနှင့် ငွေပေးချေမှု မှတ်တမ်းများကို စီမံပါ။', 'Track assigned work, review submissions, and manage payment records.')}
         </p>
       </div>
       <div className="space-y-3">
@@ -167,7 +186,7 @@ export function WorkList({
           {summary.map(([label, value]) => (
             <Card key={label} className="p-5 md:p-5">
               <CardDescription>{label}</CardDescription>
-              <div className="mt-1 text-xl font-black tracking-tight break-words">
+              <div className="mt-1.5 break-words font-display text-2xl font-semibold leading-8 tracking-tight tabular-nums">
                 {value}
               </div>
             </Card>
@@ -175,34 +194,36 @@ export function WorkList({
         </div>
         {!hiring && (
           <CardDescription>
-            Pending work includes work in progress and submissions awaiting
-            review. Approval records completed work as paid.
+            {t(
+              'စောင့်ဆိုင်းဆဲ အလုပ်များတွင် လုပ်ဆောင်နေဆဲနှင့် စစ်ဆေးရန်စောင့်ဆိုင်းဆဲ တင်ပြချက်များ ပါဝင်ပါသည်။ အတည်ပြုပြီးပါက ငွေပေးချေပြီးဟု မှတ်တမ်းတင်ပါမည်။',
+              'Pending work includes work in progress and submissions awaiting review. Approval records completed work as paid.'
+            )}
           </CardDescription>
         )}
         {mode === 'local-preview' && (
-          <Badge variant="neutral">Local Preview · Sample records</Badge>
+          <Badge variant="neutral">{t('အစမ်းကြည့်ရှုမှု · နမူနာမှတ်တမ်းများ', 'Local Preview · Sample records')}</Badge>
         )}
       </div>
       <div className="space-y-5">
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
             type="search"
-            aria-label="Search records"
+            aria-label={t('မှတ်တမ်းများ ရှာဖွေရန်', 'Search records')}
             placeholder={
               worker
-                ? 'Search vendor or opportunity'
-                : 'Search applicant or opportunity'
+                ? t('လုပ်ငန်းရှင် သို့မဟုတ် အလုပ်အမည် ရှာဖွေရန်', 'Search vendor or opportunity')
+                : t('လျှောက်ထားသူ သို့မဟုတ် အလုပ်အမည် ရှာဖွေရန်', 'Search applicant or opportunity')
             }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <select
-            aria-label="Opportunity"
-            className="min-w-0 rounded-2xl border border-border bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-accent"
+            aria-label={t('အလုပ်အခွင့်အလမ်း', 'Opportunity')}
+            className="min-w-0 rounded-xl border border-nude-hairline bg-linen-canvas px-4 py-3 text-[15px] text-espresso-ink transition-colors duration-150 focus:border-honey-butter focus:outline-none focus:ring-2 focus:ring-honey-butter"
             value={opportunity}
             onChange={(e) => setOpportunity(e.target.value)}
           >
-            <option value="">All opportunities</option>
+            <option value="">{t('အလုပ်အခွင့်အလမ်းအားလုံး', 'All opportunities')}</option>
             {(worker ? records.map((a) => a.opportunity) : owned).map((o) => (
               <option key={o.id} value={o.id}>
                 {o.title}
@@ -219,12 +240,12 @@ export function WorkList({
               variant={filter === f ? 'accent' : 'outline'}
               onClick={() => setFilter(f)}
             >
-              {f}
+              {filterLabel(f)}
             </Button>
           ))}
         </div>
         {message && (
-          <p role="status" className="text-sm font-semibold text-accent">
+          <p role="status" className="rounded-xl border border-honey-butter bg-petal-cream px-4 py-3 text-sm font-medium text-espresso-on-honey">
             {message}
           </p>
         )}
@@ -232,17 +253,17 @@ export function WorkList({
           <Card>
             <CardTitle>
               {records.length
-                ? 'No matching records'
+                ? t('ကိုက်ညီသော မှတ်တမ်း မတွေ့ပါ', 'No matching records')
                 : hiring
-                  ? 'No applications yet'
-                  : 'No assigned work yet'}
+                  ? t('လျှောက်လွှာ မရှိသေးပါ', 'No applications yet')
+                  : t('တာဝန်ပေးထားသော အလုပ် မရှိသေးပါ', 'No assigned work yet')}
             </CardTitle>
             <CardDescription>
               {records.length
-                ? 'Try another filter or search.'
+                ? t('အခြားစစ်ထုတ်မှု သို့မဟုတ် ရှာဖွေမှုကို စမ်းကြည့်ပါ။', 'Try another filter or search.')
                 : hiring
-                  ? 'Applications for your opportunities will appear here.'
-                  : 'Accepted applications will appear here.'}
+                  ? t('သင့်အလုပ်အခွင့်အလမ်းများအတွက် လျှောက်လွှာများ ဤနေရာတွင် ပေါ်လာပါမည်။', 'Applications for your opportunities will appear here.')
+                  : t('လက်ခံထားသော လျှောက်လွှာများ ဤနေရာတွင် ပေါ်လာပါမည်။', 'Accepted applications will appear here.')}
             </CardDescription>
           </Card>
         )}
@@ -260,7 +281,7 @@ export function WorkList({
                     {hiring && a.worker?.name && (
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-petal-cream text-sm font-bold text-golden-ochre"
                       >
                         {a.worker.name
                           .trim()
@@ -271,19 +292,19 @@ export function WorkList({
                           .toUpperCase()}
                       </span>
                     )}
-                    {hiring ? a.worker?.name || 'Worker' : o.title}
+                    {hiring ? a.worker?.name || t('လုပ်သား', 'Worker') : o.title}
                   </CardTitle>
                   <CardDescription>
                     {hiring
                       ? o.title
                       : worker
                         ? o.vendor_name
-                        : a.worker?.name || 'Worker'}
+                        : a.worker?.name || t('လုပ်သား', 'Worker')}
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {hiring && a.worker?.is_work_ready && (
-                    <Badge variant="success">Work-Ready</Badge>
+                    <Badge variant="success">{t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')}</Badge>
                   )}
                   <Badge
                     variant={
@@ -294,37 +315,37 @@ export function WorkList({
                           : 'default'
                     }
                   >
-                    {hiring ? decision(a) : stage(a)}
+                    {filterLabel(hiring ? decision(a) : stage(a))}
                   </Badge>
                   {!hiring && (
                     <Badge
                       variant={a.status === 'paid' ? 'success' : 'warning'}
                     >
-                      {a.status === 'paid' ? 'Paid' : 'Payment pending'}
+                      {a.status === 'paid' ? t('ငွေပေးချေပြီး', 'Paid') : t('ငွေပေးချေရန် စောင့်ဆိုင်းဆဲ', 'Payment pending')}
                     </Badge>
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                <span className="capitalize">{o.skill_required}</span>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] leading-5 text-warm-umber">
+                <span className="capitalize">{craftLabel(o.skill_required, language)}</span>
                 {hiring ? (
                   <>
-                    {a.worker && <span>{a.worker.daily_minutes} min/day</span>}
-                    <span>Applied {formatDate(a.created_at)}</span>
+                    {a.worker && <span>{a.worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</span>}
+                    <span>{t('လျှောက်ထားသည့်ရက်', 'Applied')} {formatDate(a.created_at)}</span>
                   </>
                 ) : (
                   <>
-                    <span>{o.quantity} pieces</span>
-                    <span>Due {formatDate(o.deadline_date)}</span>
-                    <strong className="text-foreground">
-                      {formatMmk(o.pay_amount_mmk)}
+                    <span>{o.quantity} {t('ခု', 'pieces')}</span>
+                    <span>{t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date)}</span>
+                    <strong className="font-mono font-medium tabular-nums text-golden-ochre">
+                      {formatMmk(o.pay_amount_mmk, language)}
                     </strong>
                   </>
                 )}
               </div>
-              <details className="rounded-2xl bg-muted p-4 text-sm">
-                <summary className="cursor-pointer font-semibold text-accent">
-                  {review ? 'Review Submission' : 'View Details'}
+              <details className="rounded-2xl border border-nude-hairline bg-sandstone-band p-4 text-sm">
+                <summary className="cursor-pointer font-semibold text-golden-ochre">
+                  {review ? t('တင်ပြချက် စစ်ဆေးရန်', 'Review Submission') : t('အသေးစိတ် ကြည့်ရန်', 'View Details')}
                 </summary>
                 <div className="mt-4 space-y-3">
                   {!worker && (a.worker?.bio || a.worker?.previewBio) && (
@@ -332,35 +353,36 @@ export function WorkList({
                   )}
                   {!hiring && !worker && a.worker && (
                     <p>
-                      {a.worker.name} · {a.worker.daily_minutes} min/day ·{' '}
-                      {a.worker.skills.join(', ')}
+                      {a.worker.name} · {a.worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')} ·{' '}
+                      {a.worker.skills.map(s => craftLabel(s, language)).join(', ')}
                     </p>
                   )}
                   <p>{o.description}</p>
                   <OpportunityTerms
                     opportunity={o}
                     preview={mode === 'local-preview'}
+                    language={language}
                   />
                   {hiring ? (
                     <>
                       <p>
-                        Skills · {a.worker?.skills.join(', ') || 'None listed'}
+                        {t('ကျွမ်းကျင်မှုများ', 'Skills')} · {a.worker?.skills.map(s => craftLabel(s, language)).join(', ') || t('မဖော်ပြထားပါ', 'None listed')}
                       </p>
                       <p>
-                        {o.quantity} pieces · {formatMmk(o.pay_amount_mmk)} ·
-                        Due {formatDate(o.deadline_date)}
+                        {o.quantity} {t('ခု', 'pieces')} · {formatMmk(o.pay_amount_mmk, language)} ·{' '}
+                        {t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date)}
                       </p>
                     </>
                   ) : (
-                    <p>Updated {formatDate(a.updated_at)}</p>
+                    <p>{t('ပြင်ဆင်သည့်ရက်', 'Updated')} {formatDate(a.updated_at)}</p>
                   )}
                   {hiring && photo && (
                     <figure>
                       <figcaption className="mb-2 font-semibold">
-                        Practice Sample
+                        {t('လေ့ကျင့်နမူနာ', 'Practice Sample')}
                       </figcaption>
                       <img
-                        className="max-h-96 rounded-2xl object-contain"
+                        className="max-h-96 rounded-xl object-contain"
                         src={photo}
                         alt="Applicant practice sample"
                       />
@@ -382,23 +404,23 @@ export function WorkList({
                     variant="accent"
                     onClick={() => act(a, 'accept')}
                   >
-                    Accept Applicant
+                    {t('လျှောက်ထားသူကို လက်ခံမည်', 'Accept Applicant')}
                   </Button>
                   <Button
                     disabled={busy}
                     variant="outline"
                     onClick={() => act(a, 'reject')}
                   >
-                    Reject Applicant
+                    {t('ငြင်းပယ်မည်', 'Reject Applicant')}
                   </Button>
                 </div>
               )}
               {worker && a.status === 'assigned' && (
                 <Link
                   href="/assignments"
-                  className="inline-block text-sm font-semibold text-accent hover:underline"
+                  className="inline-block text-sm font-semibold text-golden-ochre hover:underline"
                 >
-                  Submit in My Work →
+                  {t('ကျွန်မ၏ အလုပ်များတွင် တင်ပြရန် →', 'Submit in My Work →')}
                 </Link>
               )}
             </Card>

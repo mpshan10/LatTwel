@@ -1,0 +1,16 @@
+{
+  "name": "LatTwel — ကိုယ်ရေးလက်ထောက်",
+  "short_name": "LatTwel",
+  "description": "အိမ်မှုတာဝန်နှင့် သတိပေးချက် · သင်ယူမှု · လက်မှုအလုပ်အခွင့်အလမ်းများ",
+  "start_url": "/assistant",
+  "display": "standalone",
+  "background_color": "#faf4ea",
+  "theme_color": "#eccfa0",
+  "icons": [
+    {
+      "src": "/learn-crochet-hero.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

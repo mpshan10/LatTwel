@@ -1,16 +1,40 @@
 import { z } from 'zod'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import {
+  callGeminiGenerateContentWithFallback,
   checkRateLimit,
   getGeminiApiKey,
-  getGeminiTtsModel,
+  getGeminiTtsModelCandidates,
   pcm24kToWavBuffer,
+  stripMarkdownForSpeech,
 } from '@/lib/ai/gemini'
 
 const SpeechRequestSchema = z.object({
   text: z.string().trim().min(1).max(800),
   voiceName: z.enum(['Kore', 'Aoede', 'Puck', 'Charon', 'Fenrir']).default('Kore'),
 })
+
+const MAX_TTS_CACHE_ENTRIES = 30
+const ttsCache = new Map<string, Uint8Array>()
+
+function getCachedTts(key: string): Uint8Array | null {
+  const hit = ttsCache.get(key)
+  if (!hit) return null
+  // Refresh LRU order
+  ttsCache.delete(key)
+  ttsCache.set(key, hit)
+  return hit
+}
+
+function setCachedTts(key: string, audio: Uint8Array) {
+  if (ttsCache.has(key)) {
+    ttsCache.delete(key)
+  } else if (ttsCache.size >= MAX_TTS_CACHE_ENTRIES) {
+    const oldestKey = ttsCache.keys().next().value
+    if (oldestKey) ttsCache.delete(oldestKey)
+  }
+  ttsCache.set(key, audio)
+}
 
 export async function POST(request: Request) {
   try {
@@ -47,8 +71,7 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Invalid speech request.' }, { status: 400 })
     }
 
-    const apiKey = getGeminiApiKey()
-    if (!apiKey) {
+    if (!getGeminiApiKey()) {
       return Response.json(
         {
           error: 'Gemini TTS unavailable without GEMINI_API_KEY.',
@@ -58,67 +81,76 @@ export async function POST(request: Request) {
       )
     }
 
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 15000)
-
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getGeminiTtsModel())}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: parsed.data.text }] }],
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: {
-                    voiceName: parsed.data.voiceName,
-                  },
-                },
-              },
-            },
-          }),
-        }
-      )
-
-      if (!res.ok) {
-        return Response.json(
-          { error: 'Speech synthesis failed.', fallback: 'browser-tts' },
-          { status: 502 }
-        )
-      }
-
-      const payload = await res.json()
-      const inlineData = payload?.candidates?.[0]?.content?.parts?.[0]?.inlineData
-      const base64Audio: string | undefined = inlineData?.data
-      const mimeType: string = inlineData?.mimeType || 'audio/pcm'
-
-      if (!base64Audio) {
-        return Response.json(
-          { error: 'Empty audio response.', fallback: 'browser-tts' },
-          { status: 502 }
-        )
-      }
-
-      const rawBytes = Buffer.from(base64Audio, 'base64')
-      const outBuffer =
-        mimeType.includes('wav')
-          ? rawBytes
-          : pcm24kToWavBuffer(rawBytes, 24000, 1, 16)
-
-      return new Response(new Uint8Array(outBuffer), {
+    const spokenText = stripMarkdownForSpeech(parsed.data.text) || parsed.data.text
+    const cacheKey = `${parsed.data.voiceName}:${spokenText}`
+    const cachedAudio = getCachedTts(cacheKey)
+    if (cachedAudio) {
+      return new Response(new Uint8Array(cachedAudio), {
         status: 200,
         headers: {
           'Content-Type': 'audio/wav',
           'Cache-Control': 'no-store',
         },
       })
-    } finally {
-      clearTimeout(timeout)
     }
+
+    const ttsRes = await callGeminiGenerateContentWithFallback(
+      getGeminiTtsModelCandidates(),
+      {
+        contents: [{ parts: [{ text: spokenText }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: parsed.data.voiceName,
+              },
+            },
+          },
+        },
+      },
+      15000
+    )
+
+    if (!ttsRes.ok) {
+      return Response.json(
+        { error: 'Speech synthesis failed.', fallback: 'browser-tts' },
+        { status: 502 }
+      )
+    }
+
+    const payload = ttsRes.data as {
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }>
+        }
+      }>
+    }
+    const inlineData = payload?.candidates?.[0]?.content?.parts?.[0]?.inlineData
+    const base64Audio = inlineData?.data
+    const mimeType = inlineData?.mimeType || 'audio/pcm'
+
+    if (!base64Audio) {
+      return Response.json(
+        { error: 'Empty audio response.', fallback: 'browser-tts' },
+        { status: 502 }
+      )
+    }
+
+    const rawBytes = Buffer.from(base64Audio, 'base64')
+    const outBuffer = mimeType.toLowerCase().includes('wav')
+      ? rawBytes
+      : pcm24kToWavBuffer(rawBytes, 24000, 1, 16)
+    const audioBytes = new Uint8Array(outBuffer)
+    setCachedTts(cacheKey, audioBytes)
+
+    return new Response(audioBytes, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/wav',
+        'Cache-Control': 'no-store',
+      },
+    })
   } catch {
     return Response.json(
       { error: 'Speech service error.', fallback: 'browser-tts' },

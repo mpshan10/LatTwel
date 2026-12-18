@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import {
+  callGeminiGenerateContentWithFallback,
+  getGeminiModelCandidates,
+  isGeminiConfigured,
+} from '@/lib/ai/gemini'
+import {
   buildFallbackDailyPlan,
   GeminiScheduleOutputSchema,
 } from '@/lib/domain/schedule'
@@ -32,8 +37,7 @@ async function generateWithGemini(input: {
   householdItems: HouseholdItem[]
   remainingModules: LearningModule[]
 }): Promise<DailyPlan | null> {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey || apiKey.includes('your-gemini-api-key')) {
+  if (!isGeminiConfigured()) {
     return null
   }
 
@@ -63,28 +67,23 @@ async function generateWithGemini(input: {
     'Return strictly JSON matching: { "summary": string, "sessions": [{ "day": number, "timeWindow": string, "moduleId": string | null, "title": string, "durationMinutes": number, "focus": string }] }.',
   ].join('\n')
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 10000)
-
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    const res = await callGeminiGenerateContentWithFallback(
+      getGeminiModelCandidates(),
       {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.4,
-          },
-        }),
-      }
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.4,
+        },
+      },
+      12000
     )
 
     if (!res.ok) return null
-    const payload = await res.json()
+    const payload = res.data as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>
+    }
     const rawText: string | undefined =
       payload?.candidates?.[0]?.content?.parts?.[0]?.text
 
@@ -100,8 +99,6 @@ async function generateWithGemini(input: {
     }
   } catch {
     return null
-  } finally {
-    clearTimeout(timeout)
   }
 }
 

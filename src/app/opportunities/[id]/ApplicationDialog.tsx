@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
 import { formatDate, formatMmk } from '@/lib/utils'
 import type { Opportunity, Profile } from '@/types/domain'
 import { itemRate } from '../summary'
@@ -13,41 +14,42 @@ import { itemRate } from '../summary'
 type Props = { opp: Opportunity; worker: Profile; applied: boolean; eligible: boolean }
 
 export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
-  const { mode, submitReviewedApplication, busy, error } = useHer()
+  const { language, t } = useLanguage()
+  const { submitReviewedApplication, busy, error } = useHer()
   const dialog = useRef<HTMLDialogElement>(null)
   const [message, setMessage] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
-  const vendor = opp.vendor_name || 'the Vendor'
+  const vendor = opp.vendor_name || t('လုပ်ငန်းရှင်', 'the Vendor')
   const close = () => dialog.current?.close()
 
   return <>
     {applied || sent ? (
-      <div className="flex flex-wrap items-center gap-2 font-semibold text-emerald-800">
-        <CheckCircle2 size={18}/> Applied
-        <Link href="/assignments?view=applications" className="underline">Track in My Work</Link>
+      <div className="flex flex-wrap items-center gap-2 font-semibold text-golden-ochre">
+        <CheckCircle2 size={18}/> {t('လျှောက်ထားပြီး', 'Applied')}
+        <Link href="/assignments?view=applications" className="underline">{t('ကျွန်မ၏ အလုပ်များတွင် ကြည့်ရန်', 'Track in My Work')}</Link>
       </div>
     ) : (
       <Button className="w-full whitespace-normal px-2" variant="accent" disabled={busy || !eligible}
         onClick={() => dialog.current?.showModal()}>
-        Apply for this Opportunity <ArrowRight size={16}/>
+        {t('ဤအလုပ်အခွင့်အလမ်းကို လျှောက်ထားရန်', 'Apply for this Opportunity')} <ArrowRight size={16}/>
       </Button>
     )}
     <dialog ref={dialog} aria-labelledby="application-title"
       onCancel={event => { if (busy) event.preventDefault() }}
       onClose={() => { setConfirmed(false); setMessage(''); setFailed(false) }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[92vw] max-w-lg overflow-y-auto rounded-3xl bg-white p-5 text-[#141218] shadow-xl backdrop:bg-[#181024]/50 backdrop:backdrop-blur-sm sm:p-7">
-      <button type="button" aria-label="Close" onClick={close} disabled={busy}
-        className="absolute top-4 right-4 cursor-pointer rounded-full bg-[#f2ecfc] p-2"><X size={18}/></button>
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[92vw] max-w-lg overflow-y-auto rounded-2xl border border-nude-hairline bg-creamy-ivory p-6 text-espresso-ink shadow-modal backdrop:bg-espresso-ink/55 backdrop:backdrop-blur-[2px] sm:p-8">
+      <button type="button" aria-label={t('ပိတ်ရန်', 'Close')} onClick={close} disabled={busy}
+        className="absolute top-4 right-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-petal-cream text-espresso-on-honey transition-colors duration-150 hover:bg-almond-beige"><X size={18}/></button>
       {sent ? (
         <div role="status" className="animate-fade-up space-y-4 py-5 text-center">
-          <CheckCircle2 className="mx-auto text-emerald-600" size={50}/>
-          <h2 id="application-title" className="text-2xl font-bold">Application submitted!</h2>
-          <p>Your Application for {opp.title} was sent to {vendor}.</p>
+          <CheckCircle2 className="mx-auto text-golden-ochre" size={50}/>
+          <h2 id="application-title" className="font-display text-2xl font-bold tracking-tight">{t('လျှောက်လွှာ တင်သွင်းပြီးပါပြီ!', 'Application submitted!')}</h2>
+          <p>{t(`${opp.title} အတွက် သင့်လျှောက်လွှာကို ${vendor} ထံ ပေးပို့ပြီးပါပြီ။`, `Your Application for ${opp.title} was sent to ${vendor}.`)}</p>
           <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
-            <Link href="/opportunities" className="text-[#5b34b4]">Browse more</Link>
-            <Link href="/assignments?view=applications" className="rounded-2xl bg-[#5b34b4] px-5 py-3 text-white">View My Work</Link>
+            <Link href="/opportunities" className="text-golden-ochre">{t('နောက်ထပ် ရှာဖွေရန်', 'Browse more')}</Link>
+            <Link href="/assignments?view=applications" className="rounded-full bg-honey-butter px-5 py-3 text-espresso-on-honey">{t('ကျွန်မ၏ အလုပ်များ ကြည့်ရန်', 'View My Work')}</Link>
           </div>
         </div>
       ) : (
@@ -60,52 +62,52 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
             dialog.current?.scrollTo(0, 0)
           } else setFailed(true)
         }}>
-          <h2 id="application-title" className="pr-9 text-2xl font-bold">Review Application</h2>
-          <section className="overflow-hidden rounded-2xl border border-[#e7e2ee]">
+          <h2 id="application-title" className="pr-9 font-display text-2xl font-bold tracking-tight">{t('လျှောက်လွှာ စစ်ဆေးအတည်ပြုရန်', 'Review Application')}</h2>
+          <section className="overflow-hidden rounded-2xl border border-nude-hairline">
             <div className="space-y-3 p-4">
               <div>
-                <p className="mb-1 text-xs font-semibold text-[#625b6e]">{vendor}</p>
-                <h3 className="text-lg leading-tight font-bold">{opp.title}</h3>
+                <p className="mb-1 text-xs font-semibold text-warm-umber">{vendor}</p>
+                <h3 className="font-sans text-lg font-semibold leading-snug">{opp.title}</h3>
               </div>
-              <dl className="space-y-2 border-t border-[#eeeaf4] pt-3 text-[#625b6e]">
+              <dl className="space-y-2 border-t border-nude-hairline pt-3 text-warm-umber">
                 <div className="flex flex-wrap justify-between gap-1">
-                  <dt>Deadline</dt>
-                  <dd className="font-medium text-[#141218]">{formatDate(opp.deadline_date)}</dd>
+                  <dt>{t('နောက်ဆုံးရက်', 'Deadline')}</dt>
+                  <dd className="font-medium text-espresso-ink">{formatDate(opp.deadline_date)}</dd>
                 </div>
                 <div className="flex flex-wrap justify-between gap-1">
-                  <dt>{opp.quantity} pieces</dt>
-                  <dd className="font-medium text-[#141218]">{itemRate(opp)}</dd>
+                  <dt>{opp.quantity} {t('ခု', 'pieces')}</dt>
+                  <dd className="font-medium text-espresso-ink">{itemRate(opp)}</dd>
                 </div>
               </dl>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 bg-[#f6f2fd] px-4 py-3 font-semibold text-[#5b34b4]">
-              Total payout <strong className="text-lg tabular-nums">{formatMmk(opp.pay_amount_mmk)}</strong>
+            <div className="flex flex-wrap items-center justify-between gap-1 border-t border-nude-hairline bg-petal-cream px-4 py-3 font-semibold text-golden-ochre">
+              {t('စုစုပေါင်း လုပ်ခ', 'Total payout')} <strong className="text-lg tabular-nums">{formatMmk(opp.pay_amount_mmk, language)}</strong>
             </div>
           </section>
           <section className="space-y-1">
-            <h3 className="font-bold">Profile shared with {vendor}</h3>
-            <p>{worker.name} · Work-Ready · {opp.skill_required} · {worker.daily_minutes} min/day</p>
+            <h3 className="font-sans text-sm font-semibold text-espresso-ink">{t(`${vendor} ထံ မျှဝေမည့် ပရိုဖိုင်`, `Profile shared with ${vendor}`)}</h3>
+            <p>{worker.name} · {t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')} · {opp.skill_required} · {worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</p>
             {worker.practice_sample_url && <details>
-              <summary className="cursor-pointer font-semibold text-[#5b34b4]">View Practice Sample</summary>
+              <summary className="cursor-pointer font-semibold text-golden-ochre">{t('လေ့ကျင့်နမူနာ ကြည့်ရန်', 'View Practice Sample')}</summary>
               <img src={worker.practice_sample_url} alt="Practice Sample" className="mt-2 h-32 rounded-xl"/>
             </details>}
           </section>
           <label className="block space-y-2">
-            <span className="font-semibold">Message to Vendor (optional)</span>
+            <span className="font-semibold">{t('လုပ်ငန်းရှင်ထံ စာတို (မထည့်လည်းရသည်)', 'Message to Vendor (optional)')}</span>
             <Textarea rows={3} maxLength={500} value={message} disabled={busy}
-              placeholder="Tell the Vendor about your experience or how you plan to finish the pieces."
+              placeholder={t('သင့်အတွေ့အကြုံ သို့မဟုတ် လက်ရာများကို မည်သို့ပြီးစီးအောင် ပြုလုပ်မည်ကို ရေးသားပါ။', 'Tell the Vendor about your experience or how you plan to finish the pieces.')}
               onChange={event => setMessage(event.target.value)}/>
-            <span className="block text-right text-xs text-[#625b6e]">{message.length}/500</span>
+            <span className="block text-right text-xs text-warm-umber">{message.length}/500</span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" required checked={confirmed} disabled={busy}
-              className="mt-0.5 size-4 shrink-0 accent-[#5b34b4]" onChange={event => setConfirmed(event.target.checked)}/>
-            I can finish all {opp.quantity} pieces by {formatDate(opp.deadline_date)}.
+              className="mt-0.5 size-4 shrink-0 accent-golden-ochre" onChange={event => setConfirmed(event.target.checked)}/>
+            {t(`${formatDate(opp.deadline_date)} မတိုင်မီ ${opp.quantity} ခုလုံး ပြီးစီးအောင် ပြုလုပ်နိုင်ပါသည်။`, `I can finish all ${opp.quantity} pieces by ${formatDate(opp.deadline_date)}.`)}
           </label>
-          {failed && <p role="alert" className="text-red-700">{error || 'Unable to apply. Please try again.'}</p>}
+          {failed && <p role="alert" className="text-brick-error">{error || t('လျှောက်ထား၍မရပါ။ ထပ်မံကြိုးစားပါ။', 'Unable to apply. Please try again.')}</p>}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" disabled={busy} onClick={close}>Cancel</Button>
-            <Button type="submit" variant="accent" disabled={!confirmed || busy}>{busy ? 'Sending…' : 'Submit Application'}</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={close}>{t('မလုပ်တော့ပါ', 'Cancel')}</Button>
+            <Button type="submit" variant="accent" disabled={!confirmed || busy}>{busy ? t('ပေးပို့နေပါသည်…', 'Sending…') : t('လျှောက်လွှာ တင်သွင်းမည်', 'Submit Application')}</Button>
           </div>
         </form>
       )}
