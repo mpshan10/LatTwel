@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -10,8 +11,8 @@ import {
   ChevronDown,
   ChevronUp,
   EyeOff,
+  HeartHandshake,
   Mic,
-  PhoneCall,
   RotateCcw,
   Send,
   ShieldAlert,
@@ -19,6 +20,7 @@ import {
   MessageSquareText,
   Square,
   Trash2,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -26,7 +28,6 @@ import {
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
 import { useAssistant } from './assistant-store'
-import { LiveCallOverlay } from './LiveCallOverlay'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { GuidanceCitation } from '@/types/assistant'
@@ -53,11 +54,17 @@ const STARTER_CHIPS = [
   },
 ]
 
-function CitationCard({ citation }: { citation: GuidanceCitation }) {
+function CitationCard({
+  citation,
+  defaultLang,
+}: {
+  citation: GuidanceCitation
+  defaultLang?: 'my' | 'en'
+}) {
   const { language, t } = useLanguage()
   const [overrideLang, setOverrideLang] = useState<'my' | 'en' | null>(null)
   const [expanded, setExpanded] = useState(false)
-  const lang = overrideLang ?? language
+  const lang = overrideLang ?? defaultLang ?? language
 
   return (
     <div className="rounded-2xl border border-nude-hairline bg-linen-canvas p-3.5 text-xs space-y-2">
@@ -116,7 +123,7 @@ export function AssistantDrawer() {
     lastError,
     privateMode,
     autoSpeak,
-    liveVoiceAvailable,
+    geminiConfigured,
     messages,
     undoStack,
     activeHint,
@@ -140,7 +147,6 @@ export function AssistantDrawer() {
   const [recordSeconds, setRecordSeconds] = useState(0)
   const [voiceNote, setVoiceNote] = useState<string | null>(null)
   const [, setHasOpenedOnce] = useState(false)
-  const [liveCallOpen, setLiveCallOpen] = useState(false)
   const [expandedReceipts, setExpandedReceipts] = useState<Record<string, boolean>>({})
   const [showUndoToast, setShowUndoToast] = useState(false)
 
@@ -208,7 +214,7 @@ export function AssistantDrawer() {
 
     try {
       const mod = await import('@/lib/voice/turn-audio')
-      if (!liveVoiceAvailable) {
+      if (!geminiConfigured) {
         // Preview fallback: try browser speech recognition first if available
         try {
           setRecording(true)
@@ -283,9 +289,6 @@ export function AssistantDrawer() {
       aria-label={t('LatTwel Intelligence လက်ထောက်', 'LatTwel Intelligence Assistant')}
       className="fixed bottom-0 right-0 z-50 flex h-[86dvh] w-full flex-col rounded-t-2xl border border-nude-hairline bg-creamy-ivory pb-[env(safe-area-inset-bottom)] [overflow-wrap:anywhere] shadow-modal md:bottom-5 md:right-5 md:h-[min(640px,calc(100dvh-2.5rem))] md:w-[400px] md:rounded-2xl md:pb-0"
     >
-      {liveCallOpen && (
-        <LiveCallOverlay onClose={() => setLiveCallOpen(false)} />
-      )}
 
       {/* Zone 1: Header (Safety & Escape) */}
       <header className="flex items-center justify-between gap-2 border-b border-nude-hairline px-5 py-4">
@@ -443,6 +446,12 @@ export function AssistantDrawer() {
         ) : (
           messages.map((msg) => {
             const resp = msg.response
+            const turnLang: 'my' | 'en' =
+              resp?.language === 'en'
+                ? 'en'
+                : resp?.language === 'my'
+                  ? 'my'
+                  : language
             const receiptExpanded = expandedReceipts[msg.id] ?? false
             const canUndo =
               msg.undoEntryId && undoStack.some((u) => u.id === msg.undoEntryId)
@@ -474,9 +483,9 @@ export function AssistantDrawer() {
                           ) : (
                             <AlertTriangle className="h-4 w-4 text-golden-ochre" />
                           )}
-                          {language === 'my' ? alert.titleMy : alert.titleEn}
+                          {turnLang === 'my' ? alert.titleMy : alert.titleEn}
                         </p>
-                        <p className="leading-relaxed">{language === 'my' ? alert.bodyMy : alert.bodyEn}</p>
+                        <p className="leading-relaxed">{turnLang === 'my' ? alert.bodyMy : alert.bodyEn}</p>
                         {alert.helplines && (
                           <ul className="list-disc pl-4 font-semibold space-y-0.5">
                             {alert.helplines.map((h) => (
@@ -601,8 +610,60 @@ export function AssistantDrawer() {
                             }}
                           >
                             <BookOpen className="h-3.5 w-3.5" />
-                            {t('သင်ခန်းစာ ဖွင့်ရန်', 'Open Module')} — {action.title}
+                            {turnLang === 'my' ? 'သင်ခန်းစာ ဖွင့်ရန်' : 'Open Module'} — {action.title}
                           </Button>
+                        )
+                      }
+                      if (action.type === 'open_community') {
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-2xl border border-honey-butter bg-petal-cream p-3.5 text-xs space-y-2"
+                          >
+                            <p className="font-bold text-golden-ochre flex items-center gap-1.5">
+                              <Users className="h-3.5 w-3.5" />
+                              {turnLang === 'my' ? action.nameMy : action.nameEn}
+                            </p>
+                            <p className="text-warm-umber leading-relaxed">{action.reason}</p>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                closeAssistant()
+                                router.push(`/circle/${action.slug}` as Route)
+                              }}
+                            >
+                              {turnLang === 'my' ? 'Community ဝင်ကြည့်ရန်' : 'Open Community'}
+                            </Button>
+                          </div>
+                        )
+                      }
+                      if (action.type === 'connect_peer') {
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-2xl border border-nude-hairline bg-linen-canvas p-3.5 text-xs space-y-2"
+                          >
+                            <p className="font-bold text-espresso-ink flex items-center gap-1.5">
+                              <HeartHandshake className="h-3.5 w-3.5 text-golden-ochre" />
+                              {action.workerName} · {action.sharedTopic}
+                            </p>
+                            <p className="text-warm-umber leading-relaxed">{action.reason}</p>
+                            <Button
+                              size="sm"
+                              variant="accent"
+                              onClick={() => {
+                                closeAssistant()
+                                router.push(
+                                  `/circle?chat=${encodeURIComponent(action.workerId)}&prefill=${encodeURIComponent(action.icebreaker)}` as Route
+                                )
+                              }}
+                            >
+                              {turnLang === 'my'
+                                ? `${action.workerName} နှင့် စကားပြောရန်`
+                                : `Chat with ${action.workerName}`}
+                            </Button>
+                          </div>
                         )
                       }
                       return (
@@ -615,13 +676,13 @@ export function AssistantDrawer() {
                             router.push('/onboarding')
                           }}
                         >
-                          {t('အချိန်ဇယား ပြင်ဆင်ရန်', 'Update Schedule')}
+                          {turnLang === 'my' ? 'အချိန်ဇယား ပြင်ဆင်ရန်' : 'Update Schedule'}
                         </Button>
                       )
                     })}
 
                     {resp?.citations.map((cit) => (
-                      <CitationCard key={cit.id} citation={cit} />
+                      <CitationCard key={cit.id} citation={cit} defaultLang={turnLang} />
                     ))}
                   </div>
                 )}
@@ -657,25 +718,6 @@ export function AssistantDrawer() {
               <VolumeX className="h-3.5 w-3.5" />
             )}
             {t('အသံဖြင့်ပြန်ဖြေ', 'Auto-speak')}
-          </button>
-
-          <button
-            type="button"
-            disabled={!liveVoiceAvailable}
-            onClick={() => setLiveCallOpen(true)}
-            title={
-              liveVoiceAvailable
-                ? t('တိုက်ရိုက်ဖုန်းခေါ် မေးမြန်းရန်', 'Start live voice call')
-                : t('အစမ်းကြည့်ရှုမှုတွင် စာနှင့် အခြေခံအသံစနစ်ဖြင့် အသုံးပြုနေပါသည်။', 'Local preview uses text and basic voice.')
-            }
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
-              liveVoiceAvailable
-                ? 'bg-honey-butter text-espresso-on-honey hover:bg-honey-butter-hover cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter'
-                : 'bg-creamy-ivory/70 text-warm-umber border border-nude-hairline cursor-not-allowed'
-            }`}
-          >
-            <PhoneCall className="h-3.5 w-3.5" />
-            {t('တိုက်ရိုက်ဖုန်းခေါ်မေးရန်', 'Live Voice Call')}
           </button>
         </div>
 

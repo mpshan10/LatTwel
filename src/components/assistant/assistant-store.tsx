@@ -12,6 +12,9 @@ import {
 } from 'react'
 import { useRouter } from 'next/navigation'
 import { useHer } from '@/lib/data/her-store'
+import { useLanguage } from '@/lib/i18n/language-context'
+import { DEFAULT_COMMUNITIES } from '@/lib/circle/catalog'
+import type { PeerWorkerSummary } from '@/types/domain'
 import {
   extractItemReminderTime,
   isDueWithinWindow,
@@ -50,7 +53,6 @@ interface AssistantContextValue {
   lastError: string | null
   privateMode: boolean
   autoSpeak: boolean
-  liveVoiceAvailable: boolean
   geminiConfigured: boolean
   messages: AssistantMessage[]
   undoStack: UndoEntry[]
@@ -100,8 +102,10 @@ function buildSnapshot(
 function applyMutationsToSnapshot(
   prev: PersonalSnapshot,
   workerId: string,
-  mutations: AssistantAppliedMutation[]
+  mutations: AssistantAppliedMutation[],
+  lang: 'my' | 'en' = 'my'
 ): { next: PersonalSnapshot; labels: string[] } {
+  const isEn = lang === 'en'
   const now = new Date().toISOString()
   let nextProfile = { ...prev.profile }
   let nextItems = [...prev.householdItems]
@@ -122,17 +126,25 @@ function applyMutationsToSnapshot(
         updated_at: now,
       }))
       nextItems = [...added, ...nextItems]
-      labels.push(`အိမ်မှုစာရင်း ${added.length} ခု ထည့်ပြီး`)
+      labels.push(
+        isEn
+          ? `Added ${added.length} household item${added.length === 1 ? '' : 's'}`
+          : `အိမ်မှုစာရင်း ${added.length} ခု ထည့်ပြီး`
+      )
     } else if (mutation.type === 'toggle_household_item') {
       nextItems = nextItems.map((item) =>
         item.id === mutation.itemId
           ? { ...item, done: mutation.done, updated_at: now }
           : item
       )
-      labels.push('အိမ်မှုတာဝန် အခြေအနေပြောင်းပြီး')
+      labels.push(
+        isEn
+          ? 'Updated household task status'
+          : 'အိမ်မှုတာဝန် အခြေအနေပြောင်းပြီး'
+      )
     } else if (mutation.type === 'remove_household_item') {
       nextItems = nextItems.filter((item) => item.id !== mutation.itemId)
-      labels.push('အိမ်မှုတာဝန် ဖယ်ရှားပြီး')
+      labels.push(isEn ? 'Removed household task' : 'အိမ်မှုတာဝန် ဖယ်ရှားပြီး')
     } else if (mutation.type === 'update_daily_plan') {
       nextProfile = {
         ...nextProfile,
@@ -143,7 +155,7 @@ function applyMutationsToSnapshot(
           sessions: mutation.sessions,
         },
       }
-      labels.push('နေ့စဉ်အစီအစဉ် ပြန်ညှိပြီး')
+      labels.push(isEn ? 'Adjusted Daily Plan' : 'နေ့စဉ်အစီအစဉ် ပြန်ညှိပြီး')
     } else if (mutation.type === 'update_preferences') {
       nextProfile = {
         ...nextProfile,
@@ -160,7 +172,9 @@ function applyMutationsToSnapshot(
           ? { work_mode: mutation.work_mode }
           : {}),
       }
-      labels.push('ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ပြီး')
+      labels.push(
+        isEn ? 'Updated profile preferences' : 'ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ပြီး'
+      )
     }
   }
 
@@ -172,8 +186,11 @@ function applyMutationsToSnapshot(
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
+  const { language } = useLanguage()
   const {
     currentUser,
+    profiles,
+    posts,
     householdItems,
     modules,
     progress,
@@ -181,6 +198,28 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     applications,
     commitPersonalSnapshot,
   } = useHer()
+
+  const previewPeers = useMemo<PeerWorkerSummary[]>(
+    () =>
+      profiles
+        .filter((p) => p.role === 'worker' && p.peer_matching_enabled !== false)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          bio: p.bio ?? p.previewBio ?? '',
+          skill_goal: p.skill_goal,
+          craft_interests: p.craft_interests ?? [],
+          skills: p.skills,
+          is_work_ready: p.is_work_ready,
+          work_mode: p.work_mode ?? 'remote',
+          daily_minutes: p.daily_minutes,
+          location: p.location ?? null,
+          peer_matching_enabled: p.peer_matching_enabled ?? true,
+          joined_community_slugs: ['caregiving-balance', 'general-lounge'],
+          posts_count: posts.filter((post) => post.author_id === p.id).length,
+        })),
+    [profiles, posts]
+  )
 
   const [isOpen, setIsOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -560,11 +599,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       let mutationLabels: string[] | undefined
 
       if (response.appliedMutations.length > 0) {
+        const turnLang: 'my' | 'en' = response.language === 'en' ? 'en' : 'my'
         const prev = buildSnapshot(currentUser, householdItems)
         const { next, labels } = applyMutationsToSnapshot(
           prev,
           currentUser.id,
-          response.appliedMutations
+          response.appliedMutations,
+          turnLang
         )
         if (response.updatedDailyPlan) {
           next.profile = {
@@ -581,7 +622,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             [
               {
                 id: entryId,
-                label: labels.join(' · ') || 'အပြောင်းအလဲ',
+                label: labels.join(' · ') || (turnLang === 'en' ? 'Update' : 'အပြောင်းအလဲ'),
                 prev,
                 createdAt: Date.now(),
               },
@@ -647,6 +688,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
+            preferredLanguage: language,
             contextHint: effectiveHint,
           }),
         })
@@ -675,6 +720,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
+      language,
       processResponse,
     ]
   )
@@ -706,6 +754,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
+            preferredLanguage: language,
             contextHint: effectiveHint,
           })
         )
@@ -721,7 +773,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           return
         }
         const data = (await res.json()) as AssistantTurnResponse
-        await processResponse('🎤 (အသံဖြင့် မေးမြန်းချက်)', data)
+        await processResponse(
+          language === 'en' ? '🎤 (Voice message)' : '🎤 (အသံဖြင့် မေးမြန်းချက်)',
+          data
+        )
       } catch {
         setLastError('အသံဖိုင် ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
       } finally {
@@ -738,6 +793,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
+      language,
       processResponse,
     ]
   )
@@ -748,7 +806,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       setBusy(true)
       setLastError(null)
       const promptText =
-        text.trim() || 'ဒီလက်မှုလက်ရာ ဓာတ်ပုံကို စစ်ဆေးပြီး အကြံပြုပေးပါ။'
+        text.trim() ||
+        (language === 'en'
+          ? 'Please inspect this handmade craft photo and give me feedback.'
+          : 'ဒီလက်မှုလက်ရာ ဓာတ်ပုံကို စစ်ဆေးပြီး အကြံပြုပေးပါ။')
       const previewUrl = URL.createObjectURL(file)
       photoUrlsRef.current.push(previewUrl)
 
@@ -767,6 +828,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             progress,
             opportunities,
             applications,
+            communities: DEFAULT_COMMUNITIES,
+            peers: previewPeers,
+            circlePosts: posts,
+            preferredLanguage: language,
             contextHint: effectiveHint,
           })
         )
@@ -799,6 +864,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       progress,
       opportunities,
       applications,
+      previewPeers,
+      posts,
+      language,
       processResponse,
     ]
   )
@@ -1026,7 +1094,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       lastError,
       privateMode,
       autoSpeak,
-      liveVoiceAvailable: geminiConfigured,
       geminiConfigured,
       messages,
       undoStack,

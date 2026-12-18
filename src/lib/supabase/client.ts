@@ -1,10 +1,15 @@
 'use client'
 
 import { createBrowserClient } from '@supabase/ssr'
-import { getSupabaseConfig } from './config'
+import { getBrowserSupabaseUrl, getSupabaseConfig } from './config'
 
 export function createBrowserSupabaseClient() {
-  const { url, anonKey, isConfigured } = getSupabaseConfig()
+  const { anonKey, isConfigured, authCookieName } = getSupabaseConfig()
   if (!isConfigured) return null
-  return createBrowserClient(url, anonKey)
+  const browserUrl = getBrowserSupabaseUrl()
+  return createBrowserClient(
+    browserUrl,
+    anonKey,
+    authCookieName ? { cookieOptions: { name: authCookieName } } : undefined
+  )
 }

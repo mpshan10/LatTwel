@@ -135,6 +135,22 @@ export const AssistantConfirmActionSchema = z.discriminatedUnion('type', [
     type: z.literal('open_onboarding'),
     reason: z.string(),
   }),
+  z.object({
+    type: z.literal('open_community'),
+    communityId: z.string(),
+    slug: z.string(),
+    nameEn: z.string(),
+    nameMy: z.string(),
+    reason: z.string(),
+  }),
+  z.object({
+    type: z.literal('connect_peer'),
+    workerId: z.string(),
+    workerName: z.string(),
+    sharedTopic: z.string(),
+    icebreaker: z.string(),
+    reason: z.string(),
+  }),
 ])
 
 export type AssistantConfirmAction = z.infer<typeof AssistantConfirmActionSchema>

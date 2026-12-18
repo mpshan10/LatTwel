@@ -10,11 +10,14 @@ const CRISIS_PATTERNS: RegExp[] = [
   /အန္တရာယ်/,
   /မလုံခြုံ/,
   /ကြောက်နေ/,
+  /\b(?:yaik\s*hnet|a\s*kyan\s*phet|hnaunt\s*shet|chane\s*chauk|antaray|ma\s*lone\s*chone|kyauk\s*nay)\b/i,
 ]
 
 const SCAM_PATTERNS: RegExp[] = [
   /\b(otp|pin\s*code|verification\s*code|upfront\s*(fee|deposit|payment)|registration\s*fee|transfer\s*first|bank\s*password)\b/i,
   /(kbz\s*pay|kpay|wave\s*pay|wave)\s*(pin|otp|password|code|လျှို့ဝှက်)/i,
+  /\b(?:sa\s*paw(?:\s*ngway)?|sapaw(?:\s*ngway)?|kyo\s*tin\s*ngway|ngway\s*a\s*yin\s*(?:lwai|hlwai)|hmat\s*pone\s*tin\s*kyay)\b/i,
+  /\b(?:pin|otp|code)\s*(?:taung|po)\b/i,
   /ကြိုတင်ငွေ/,
   /စပေါ်ငွေ/,
   /မှတ်ပုံတင်ကြေး/,
@@ -25,6 +28,7 @@ const SCAM_PATTERNS: RegExp[] = [
 
 const LEGAL_OUT_OF_CORPUS_PATTERNS: RegExp[] = [
   /\b(tax|income\s*tax|visa|passport|lawsuit|divorce|custody|inheritance|court|attorney|lawyer|patent|trademark|incorporat)\b/i,
+  /\b(?:a\s*khun|tayar\s*swae|tayar\s*yone|kwar\s*shin|a\s*mway|shay\s*nay)\b/i,
   /အခွန်/,
   /တရားစွဲ/,
   /တရားရုံး/,
@@ -89,7 +93,7 @@ export function isLegalOrRightsQuery(text: string): boolean {
   const normalized = text.trim()
   if (!normalized) return false
   if (hasExplicitOutOfCorpusLegalTopic(normalized)) return true
-  return /\b(law|legal|regulation|right|rights|policy|contract)\b|ဥပဒေ|အခွင့်အရေး|စည်းမျဉ်း/i.test(
+  return /\b(law|legal|regulation|right|rights|policy|contract|upaday|akhwintayay)\b|ဥပဒေ|အခွင့်အရေး|စည်းမျဉ်း/i.test(
     normalized
   )
 }

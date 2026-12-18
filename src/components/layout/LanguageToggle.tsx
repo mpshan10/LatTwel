@@ -17,7 +17,7 @@ export function LanguageToggle({ className }: { className?: string }) {
       role="group"
       aria-label={t('ဘာသာစကား ရွေးချယ်ရန်', 'Language selector')}
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-full border border-nude-hairline bg-linen-canvas p-1',
+        'inline-flex shrink-0 flex-nowrap items-center gap-0.5 whitespace-nowrap rounded-full border border-nude-hairline bg-linen-canvas p-1',
         className
       )}
     >
@@ -35,7 +35,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             aria-pressed={active}
             onClick={() => setLanguage(option.code)}
             className={cn(
-              'cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter',
+              'shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter',
               active
                 ? 'bg-honey-butter text-espresso-on-honey'
                 : 'text-warm-umber hover:text-espresso-ink'

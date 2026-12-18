@@ -11,7 +11,11 @@ import {
   type ReactNode,
 } from 'react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
-import { getSupabaseConfig } from '@/lib/supabase/config'
+import {
+  extractHerUploadObjectPath,
+  getSupabaseConfig,
+  toCanonicalHerUploadUrl,
+} from '@/lib/supabase/config'
 import { useHer } from '@/lib/data/her-store'
 import { checkPhoto } from '@/lib/data/work-photos'
 import { detectSafetyAlerts } from '@/lib/ai/safety'
@@ -247,14 +251,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
       const commMap = new Map(enrichedCommunities.map((c) => [c.id, c]))
 
       // Sign Circle Post photos from private her-uploads bucket
-      const prefix =
-        getSupabaseConfig().url.replace(/\/$/, '') + '/storage/v1/object/public/her-uploads/'
-      const objectPath = (url: string | null) => {
-        if (!url) return null
-        if (url.startsWith('circle-posts/')) return url
-        if (url.startsWith(prefix)) return decodeURIComponent(url.slice(prefix.length))
-        return null
-      }
+      const objectPath = (url: string | null) =>
+        extractHerUploadObjectPath(url, 'circle-posts/')
       const paths = [...new Set(rawPosts.map((p) => objectPath(p.image_url)).filter((p): p is string => !!p))]
       const signed = new Map<string, string>()
       if (paths.length > 0) {
@@ -725,8 +723,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
               .from('her-uploads')
               .upload(path, imageFile, { contentType: imageFile.type })
             if (upErr) throw new Error(upErr.message)
-            const { data } = supabase.storage.from('her-uploads').getPublicUrl(path)
-            imageUrl = data.publicUrl
+            imageUrl = toCanonicalHerUploadUrl(path)
           } else {
             imageUrl = await fileToDataUrl(imageFile)
           }

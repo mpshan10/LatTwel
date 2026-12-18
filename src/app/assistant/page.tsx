@@ -1,5 +1,6 @@
 'use client'
 
+import type { Route } from 'next'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -16,10 +17,10 @@ import {
   ChevronUp,
   Clock,
   EyeOff,
+  HeartHandshake,
   Mic,
   PanelRightClose,
   PanelRightOpen,
-  PhoneCall,
   Repeat,
   RotateCcw,
   Scale,
@@ -30,6 +31,7 @@ import {
   Square,
   Sun,
   Trash2,
+  Users,
   UtensilsCrossed,
   Volume2,
   VolumeX,
@@ -38,7 +40,6 @@ import {
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
 import { useAssistant } from '@/components/assistant/assistant-store'
-import { LiveCallOverlay } from '@/components/assistant/LiveCallOverlay'
 import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/matching'
 import { extractItemReminderTime, isRecurringDaily } from '@/lib/voice/reminders'
 import { formatMmk } from '@/lib/utils'
@@ -128,32 +129,38 @@ const MODE_CONFIG: Record<
     icon: Briefcase,
     starters: [
       {
-        labelMy: 'လက်ရှိ ကျွန်မနဲ့ ကိုက်ညီတဲ့ အလုပ်အခွင့်အလမ်းတွေ ဘာရှိလဲ',
-        labelEn: 'Which open Opportunities match me right now?',
-        promptMy: 'လက်ရှိ LatTwel မှာ ကျွန်မနဲ့ ကိုက်ညီတဲ့ အလုပ်အခွင့်အလမ်းတွေ ဘာတွေရှိလဲ။ ဘယ်လိုလျှောက်ရမလဲ။',
-        promptEn: 'Which open Opportunities on LatTwel match me right now and how do I apply?',
+        labelMy: 'ဝင်ငွေရဖို့ ဘယ်ကျွမ်းကျင်မှုတွေ သင်ယူနိုင်ပြီး ဘယ်အလုပ်တွေ ရှိလဲ',
+        labelEn: 'Which skills can I learn & which Opportunities match?',
+        promptMy: 'LatTwel မှာ ဝင်ငွေရဖို့ ဘယ်ကျွမ်းကျင်မှုတွေ သင်ယူနိုင်လဲ။ ဘယ်အလုပ်တွေနဲ့ ကိုက်ညီလဲ။',
+        promptEn: 'Which skills can I learn on LatTwel to earn income, and which Opportunities match me?',
       },
       {
-        labelMy: 'Work-Ready ဖြစ်အောင် ဘယ်သင်ခန်းစာတွေ ကျန်သေးလဲ',
-        labelEn: 'Which Learning Modules do I still need for Work-Ready?',
-        promptMy: 'အလုပ်လျှောက်နိုင်တဲ့ Work-Ready ဖြစ်ဖို့ ကျွန်မ ဘယ်သင်ခန်းစာတွေ ထပ်ပြီးမြောက်ဖို့ လိုသေးလဲ။',
-        promptEn: 'Which Learning Modules do I still need to complete to become Work-Ready?',
+        labelMy: 'Crochet အတွက် Learning Partner အဖြစ် လေ့ကျင့်ပေးပါ',
+        labelEn: 'Coach me as my Crochet Learning Partner',
+        promptMy: 'ဇာထိုးပညာ (Crochet) အတွက် ကျွန်မရဲ့ Learning Partner အဖြစ် နောက်တစ်ဆင့် သင်ခန်းစာကို လေ့ကျင့်သင်ပြပေးပါ။',
+        promptEn: 'Be my Learning Partner for crochet and coach me step by step on my next module.',
       },
       {
-        labelMy: 'လက်ရှိတာဝန်ပေးထားတဲ့ အလုပ်ကို ဘယ်လိုတင်ပြပြီး ငွေထုတ်ရမလဲ',
-        labelEn: 'How do I submit assigned work and get paid?',
-        promptMy: 'တာဝန်ပေးထားတဲ့ အလုပ်ပြီးသွားရင် ဓာတ်ပုံဘယ်လိုတင်ပြပြီး MMK လုပ်ခ ဘယ်လိုရယူရမလဲ။',
-        promptEn: 'Once I finish an assigned Opportunity, how do I upload my Work Submission and get paid in MMK?',
+        labelMy: 'ကလေးနှင့် မိသားစုအတွက် စကားပြောအကြံဉာဏ်ယူနိုင်မယ့် Community ရှာပေးပါ',
+        labelEn: 'Find a Community & someone to talk to about family & kids',
+        promptMy: 'ကလေးတွေနဲ့ အဆင်ပြေပြီး ပျော်ရွှင်တဲ့မိသားစုဖြစ်အောင် တခြားအိမ်ရှင်မတွေနဲ့ စကားပြောပြီး အကြံဉာဏ်ယူချင်ပါတယ်။ ဘယ်သူနဲ့ပြောနိုင်ပြီး ဘယ် Community ဝင်ရမလဲ။',
+        promptEn: 'I want advice on dealing with my children and building a happy family from other homemakers. Which Community should I join and who can I talk to?',
       },
     ],
   },
 }
 
-function CitationCard({ citation }: { citation: GuidanceCitation }) {
+function CitationCard({
+  citation,
+  defaultLang,
+}: {
+  citation: GuidanceCitation
+  defaultLang?: 'my' | 'en'
+}) {
   const { language, t } = useLanguage()
   const [overrideLang, setOverrideLang] = useState<'my' | 'en' | null>(null)
   const [expanded, setExpanded] = useState(false)
-  const lang = overrideLang ?? language
+  const lang = overrideLang ?? defaultLang ?? language
 
   return (
     <div className="rounded-2xl border border-nude-hairline bg-linen-canvas p-4 text-xs space-y-2">
@@ -214,7 +221,6 @@ export default function AssistantPage() {
     lastError,
     privateMode,
     autoSpeak,
-    liveVoiceAvailable,
     geminiConfigured,
     messages,
     undoStack,
@@ -247,7 +253,6 @@ export default function AssistantPage() {
   const [handsFree, setHandsFree] = useState(true)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const [voiceNote, setVoiceNote] = useState<string | null>(null)
-  const [liveCallOpen, setLiveCallOpen] = useState(false)
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [mealPlannerOpen, setMealPlannerOpen] = useState(false)
@@ -399,7 +404,7 @@ export default function AssistantPage() {
 
     try {
       const mod = await import('@/lib/voice/turn-audio')
-      if (!liveVoiceAvailable) {
+      if (!geminiConfigured) {
         try {
           setRecording(true)
           const transcript = await mod.startBrowserSpeechRecognition('my-MM')
@@ -648,10 +653,6 @@ export default function AssistantPage() {
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Left: Full Conversation + Voice-First Composer */}
         <div className="relative flex w-full flex-1 flex-col rounded-2xl border border-nude-hairline bg-creamy-ivory shadow-ambient min-h-[540px] max-h-[72vh]">
-          {liveCallOpen && (
-            <LiveCallOverlay onClose={() => setLiveCallOpen(false)} />
-          )}
-
           <div className="flex-1 overflow-y-auto p-6 space-y-4">
             {undoStack[0] && (
               <div className="sticky top-0 z-10 flex items-center justify-between gap-3 rounded-2xl border border-honey-butter bg-petal-cream px-4 py-2.5 text-xs font-semibold text-golden-ochre">
@@ -704,6 +705,12 @@ export default function AssistantPage() {
             ) : (
               messages.map((msg) => {
                 const resp = msg.response
+                const turnLang: 'my' | 'en' =
+                  resp?.language === 'en'
+                    ? 'en'
+                    : resp?.language === 'my'
+                      ? 'my'
+                      : language
                 const receiptExpanded = expandedReceipts[msg.id] ?? false
                 const canUndo =
                   msg.undoEntryId &&
@@ -746,9 +753,9 @@ export default function AssistantPage() {
                               ) : (
                                 <AlertTriangle className="h-4 w-4 text-golden-ochre" />
                               )}
-                              {language === 'my' ? alert.titleMy : alert.titleEn}
+                              {turnLang === 'my' ? alert.titleMy : alert.titleEn}
                             </p>
-                            <p className="leading-relaxed">{language === 'my' ? alert.bodyMy : alert.bodyEn}</p>
+                            <p className="leading-relaxed">{turnLang === 'my' ? alert.bodyMy : alert.bodyEn}</p>
                             {alert.helplines && (
                               <ul className="list-disc pl-4 font-semibold space-y-0.5">
                                 {alert.helplines.map((h) => (
@@ -878,8 +885,59 @@ export default function AssistantPage() {
                                 onClick={() => router.push(`/learn/${action.moduleId}`)}
                               >
                                 <BookOpen className="h-3.5 w-3.5" />
-                                {t('သင်ခန်းစာ ဖွင့်ရန်', 'Open Module')} — {action.title}
+                                {turnLang === 'my' ? 'သင်ခန်းစာ ဖွင့်ရန်' : 'Open Module'} — {action.title}
                               </Button>
+                            )
+                          }
+                          if (action.type === 'open_community') {
+                            return (
+                              <div
+                                key={idx}
+                                className="rounded-2xl border border-honey-butter bg-petal-cream p-4 text-xs space-y-2"
+                              >
+                                <p className="font-bold text-golden-ochre flex items-center gap-1.5">
+                                  <Users className="h-4 w-4" />
+                                  {turnLang === 'my' ? action.nameMy : action.nameEn}
+                                </p>
+                                <p className="text-warm-umber leading-relaxed">{action.reason}</p>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => router.push(`/circle/${action.slug}` as Route)}
+                                >
+                                  {turnLang === 'my' ? 'Community ဝင်ကြည့်ရန်' : 'Open Community'}
+                                </Button>
+                              </div>
+                            )
+                          }
+                          if (action.type === 'connect_peer') {
+                            return (
+                              <div
+                                key={idx}
+                                className="rounded-2xl border border-nude-hairline bg-linen-canvas p-4 text-xs space-y-2"
+                              >
+                                <p className="font-bold text-espresso-ink flex items-center gap-1.5">
+                                  <HeartHandshake className="h-4 w-4 text-golden-ochre" />
+                                  {action.workerName} · {action.sharedTopic}
+                                </p>
+                                <p className="text-warm-umber leading-relaxed">{action.reason}</p>
+                                <p className="rounded-xl bg-creamy-ivory px-3 py-2 text-espresso-ink italic">
+                                  “{action.icebreaker}”
+                                </p>
+                                <Button
+                                  size="sm"
+                                  variant="accent"
+                                  onClick={() =>
+                                    router.push(
+                                      `/circle?chat=${encodeURIComponent(action.workerId)}&prefill=${encodeURIComponent(action.icebreaker)}` as Route
+                                    )
+                                  }
+                                >
+                                  {turnLang === 'my'
+                                    ? `${action.workerName} နှင့် စကားပြောရန်`
+                                    : `Chat with ${action.workerName}`}
+                                </Button>
+                              </div>
                             )
                           }
                           return (
@@ -889,13 +947,13 @@ export default function AssistantPage() {
                               variant="outline"
                               onClick={() => router.push('/onboarding')}
                             >
-                              {t('အချိန်ဇယား ပြင်ဆင်ရန်', 'Update Schedule')}
+                              {turnLang === 'my' ? 'အချိန်ဇယား ပြင်ဆင်ရန်' : 'Update Schedule'}
                             </Button>
                           )
                         })}
 
                         {resp?.citations.map((cit) => (
-                          <CitationCard key={cit.id} citation={cit} />
+                          <CitationCard key={cit.id} citation={cit} defaultLang={turnLang} />
                         ))}
                       </div>
                     )}
@@ -963,20 +1021,6 @@ export default function AssistantPage() {
                   </button>
                 )}
               </div>
-
-              <button
-                type="button"
-                disabled={!liveVoiceAvailable}
-                onClick={() => setLiveCallOpen(true)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
-                  liveVoiceAvailable
-                    ? 'bg-honey-butter text-espresso-on-honey hover:bg-honey-butter-hover cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter'
-                    : 'bg-creamy-ivory/70 text-warm-umber border border-nude-hairline cursor-not-allowed'
-                }`}
-              >
-                <PhoneCall className="h-3.5 w-3.5" />
-                {t('တိုက်ရိုက်ဖုန်းခေါ်မေးရန်', 'Live Voice Call')}
-              </button>
             </div>
 
             {mealPlannerOpen && activeMode === 'household' && (

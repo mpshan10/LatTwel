@@ -7,17 +7,28 @@ import type {
 } from '../../types/assistant.ts'
 import type {
   Application,
+  CirclePost,
+  Community,
   HouseholdItem,
   LearningModule,
+  LearningPartnerRequest,
   Opportunity,
+  PeerWorkerSummary,
   Profile,
   WorkerModuleProgress,
 } from '../../types/domain.ts'
+import { DEFAULT_COMMUNITIES } from '../circle/catalog.ts'
 import { buildReadinessBridge, evaluateOpportunityFit } from '../domain/matching.ts'
 import { buildFallbackDailyPlan } from '../domain/schedule.ts'
+import { detectResponseLanguage, type ResponseLanguage } from './language.ts'
 import { getGuidanceById, retrieveVerifiedGuidance } from './retriever.ts'
 import { detectSafetyAlerts } from './safety.ts'
 import { isAlarmRequest, parseClockTime, parseRelativeSeconds } from './time-parser.ts'
+import {
+  executeAiTool,
+  resolveSkillSlug,
+  type AssistantDataContext,
+} from './tools.ts'
 
 export interface OrchestratorInput {
   text: string
@@ -27,16 +38,16 @@ export interface OrchestratorInput {
   progress: WorkerModuleProgress[]
   opportunities: Opportunity[]
   applications: Application[]
+  communities?: Community[]
+  joinedCommunityIds?: string[]
+  peers?: PeerWorkerSummary[]
+  partnerRequests?: LearningPartnerRequest[]
+  circlePosts?: CirclePost[]
+  dataCtx?: AssistantDataContext
   contextHint?: AssistantContextHint
   transcript?: string
-}
-
-function detectLanguage(text: string): 'my' | 'en' | 'mixed' {
-  const hasMy = /[\u1000-\u109F]/.test(text)
-  const hasEn = /[a-zA-Z]{2,}/.test(text)
-  if (hasMy && hasEn) return 'mixed'
-  if (hasEn) return 'en'
-  return 'my'
+  preferredLanguage?: ResponseLanguage
+  forcedLanguage?: ResponseLanguage
 }
 
 function dedupeCitations(citations: GuidanceCitation[]): GuidanceCitation[] {
@@ -53,8 +64,28 @@ export function runDeterministicAssistant(
 ): AssistantTurnResponse {
   const query = input.text.trim()
   const lower = query.toLowerCase()
-  const lang = detectLanguage(query)
+  const detected = detectResponseLanguage(query, {
+    preferredLanguage: input.preferredLanguage,
+  })
+  const lang: ResponseLanguage = input.forcedLanguage ?? detected.responseLang
   const isEnglishOnly = lang === 'en'
+
+  const dataCtx: AssistantDataContext = input.dataCtx ?? {
+    worker: input.worker,
+    modules: input.modules,
+    progress: input.progress,
+    opportunities: input.opportunities,
+    applications: input.applications,
+    householdItems: input.householdItems,
+    communities:
+      input.communities && input.communities.length > 0
+        ? input.communities
+        : DEFAULT_COMMUNITIES,
+    joinedCommunityIds: input.joinedCommunityIds ?? [],
+    peers: input.peers ?? [],
+    partnerRequests: input.partnerRequests ?? [],
+    circlePosts: input.circlePosts ?? [],
+  }
 
   const safetyAlerts = detectSafetyAlerts(query)
   const rag = retrieveVerifiedGuidance(query, 3)
@@ -100,11 +131,11 @@ export function runDeterministicAssistant(
 
   // 2. Household emergency / busy / meal / grocery / chore intents
   const isEmergencyOrBusy =
-    /\b(sick|fever|ill|tired|overwhelmed|busy|reschedule|move today|cannot practice|can't practice)\b|နေမကောင်း|ဖျား|အလုပ်ရှုပ်|မအား|ပင်ပန်း|ရွှေ့/i.test(
+    /\b(sick|fever|ill|tired|overwhelmed|busy|reschedule|move today|cannot practice|can't practice|nay\s*ma\s*kaung|phyar|alote\s*shote|ma\s*ar|ma\s*arr|pin\s*pan|shway|shwae)\b|နေမကောင်း|ဖျား|အလုပ်ရှုပ်|မအား|ပင်ပန်း|ရွှေ့/i.test(
       lower
     )
   const wantsMealOrGrocery =
-    /\b(dinner|lunch|meal|cook|food|grocery|groceries|shopping|market)\b|ညစာ|နေ့လယ်စာ|ချက်|ဟင်း|ဈေးဝယ်/i.test(
+    /\b(dinner|lunch|meal|cook|food|grocery|groceries|shopping|market|nyar\s*sar|nyasar|nyarsar|nay\s*lae\s*sar|chet|hinn|zay\s*wal|zay\s*wai)\b|ညစာ|နေ့လယ်စာ|ချက်|ဟင်း|ဈေးဝယ်/i.test(
       lower
     )
   const wantsAlarm = isAlarmRequest(query)
@@ -113,7 +144,7 @@ export function runDeterministicAssistant(
   const wantsHousehold =
     wantsMealOrGrocery ||
     wantsAlarm ||
-    /\b(chore|clean|laundry|household|task|routine|family|kid|child)\b|အိမ်မှု|သန့်ရှင်း|ကလေး|မိသားစု/i.test(
+    /\b(chore|clean|laundry|household|task|routine|family|kid|child|eain\s*hmu|kalay|khalay)\b|အိမ်မှု|သန့်ရှင်း|ကလေး|မိသားစု/i.test(
       lower
     )
 
@@ -121,11 +152,16 @@ export function runDeterministicAssistant(
     const normalizedQuery = query.replace(/[၀-၉]/g, (c) =>
       String('၀၁၂၃၄၅၆၇၈၉'.indexOf(c))
     )
-    const budgetMatch = normalizedQuery.match(/(\d{3,6})\s*(mmk|ks|ကျပ်)/i)
+    const budgetMatch = normalizedQuery.match(/(\d{3,6})\s*(mmk|ks|kyat|kyats|ကျပ်)/i)
     const budgetLabel = budgetMatch
       ? `${Number(budgetMatch[1]).toLocaleString()} MMK`
-      : '၅,၀၀၀ MMK'
-    const isDaily = /daily|every\s*day|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
+      : isEnglishOnly
+        ? '5,000 MMK'
+        : '၅,၀၀၀ MMK'
+    const isDaily = /daily|every\s*day|nay\s*tine|nay\s*sin|နေ့စဉ်|နေ့တိုင်း/i.test(lower)
+    const noteBase = isEnglishOnly
+      ? 'Suggested by LatTwel Intelligence'
+      : 'LatTwel Intelligence မှ အကြံပြုထားသည်'
     const itemsToAdd = [
       {
         title: isEnglishOnly
@@ -134,9 +170,7 @@ export function runDeterministicAssistant(
         category: 'meal' as const,
         time_window: '17:30',
         estimated_minutes: 30,
-        notes: isDaily
-          ? '[daily] LatTwel Intelligence မှ အကြံပြုထားသည်'
-          : 'LatTwel Intelligence မှ အကြံပြုထားသည်',
+        notes: isDaily ? `[daily] ${noteBase}` : noteBase,
       },
       {
         title: isEnglishOnly
@@ -190,7 +224,343 @@ export function runDeterministicAssistant(
     )
   }
 
-  // 3. Adaptive Learning Schedule / Reschedule / Readiness Bridge
+  // 3. Mode 3: Family/Communication/Community/Peer, Skill Learning Partner, Specific Opportunity Roadmap, Which Skills to Learn
+  const wantsCommunityOrPeer =
+    /\b(communit(?:y|ies)|talk\s*to\s*someone|someone\s*to\s*talk|chat\s*with|advice\s*for\s*a?\s*happy\s*family|happy\s*family|difficulty\s*dealing\s*with\s*(?:my\s*)?(?:child|children|kids)|housewife|housewives|homemaker|lonely|alone|peer\s*match|other\s*mothers|other\s*workers)\b|စကားပြော|အကြံဉာဏ်|အိမ်ရှင်မ|ပျော်ရွှင်|အဖော်|အသိုင်းအဝိုင်း|sakarr\s*pyaw|eain\s*shin\s*ma|mitharsu|mi\s*thar\s*su|aphaw/i.test(
+      lower
+    )
+
+  const mentionsExplicitSkill = resolveSkillSlug(query)
+  const wantsLearningPartner =
+    Boolean(mentionsExplicitSkill) &&
+    /\b(learning\s*partner|coach|mentor|guide\s*me|teach\s*me|how\s*to\s*(?:do|make|stitch|practice)|step\s*by\s*step|next\s*module)\b|လေ့ကျင့်|သင်ပေး|အဖော်|လမ်းညွှန်|thin\s*pay|pyaw\s*pya/i.test(
+      lower
+    ) &&
+    !/\b(opportunity|opportunities|job|jobs|get\s*the|unlock|acquire)\b|အလုပ်|အခွင့်အလမ်း/i.test(
+      lower
+    )
+
+  const matchedSpecificOpp = dataCtx.opportunities
+    .filter((o) => o.status === 'open')
+    .find((o) => {
+      const titleTokens = o.title
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((t) => t.length >= 4 && !['with', 'from', 'that', 'this'].includes(t))
+      const hits = titleTokens.filter((t) => lower.includes(t)).length
+      return hits >= 2 || (o.title.length >= 6 && lower.includes(o.title.toLowerCase()))
+    })
+
+  const wantsSpecificOppRoadmap =
+    Boolean(matchedSpecificOpp) &&
+    /\b(how|learn|skill|skills|unlock|acquire|qualify|get\s*the|roadmap|module)\b|ဘယ်လို|သင်ခန်းစာ|ကျွမ်းကျင်မှု|bhalo|thin/i.test(
+      lower
+    )
+
+  const wantsWhichSkills =
+    /\b(which\s*skills?|what\s*skills?|skills?\s*to\s*learn|recommend\s*a?\s*skill|learn\s*which)\b|ဘယ်ကျွမ်းကျင်မှု|ဘာသင်|ဘာ\s*skill|bhar\s*skill|skill\s*tway/i.test(
+      lower
+    )
+
+  if (wantsCommunityOrPeer) {
+    const rec = executeAiTool(
+      'recommend_communities_and_peers',
+      {
+        topic: query,
+        skill: mentionsExplicitSkill ?? undefined,
+        needsEmotionalOrFamilySupport: true,
+      },
+      dataCtx,
+      lang
+    ) as {
+      communities: Array<{
+        id: string
+        slug: string
+        nameEn: string
+        nameMy: string
+        reason: string
+      }>
+      peers: Array<{
+        id: string
+        name: string
+        sharedTopic: string
+        icebreaker: string
+        reason: string
+      }>
+      relatedPosts: Array<{ title: string }>
+    }
+
+    const topComm = rec.communities[0]
+    const topPeer = rec.peers[0]
+
+    if (topComm) {
+      confirmActions.push({
+        type: 'open_community',
+        communityId: topComm.id,
+        slug: topComm.slug,
+        nameEn: topComm.nameEn,
+        nameMy: topComm.nameMy,
+        reason: topComm.reason,
+      })
+    }
+    if (topPeer) {
+      confirmActions.push({
+        type: 'connect_peer',
+        workerId: topPeer.id,
+        workerName: topPeer.name,
+        sharedTopic: topPeer.sharedTopic,
+        icebreaker: topPeer.icebreaker,
+        reason: topPeer.reason,
+      })
+    }
+
+    if (isEnglishOnly) {
+      const parts = [
+        'You do not have to carry family and caregiving stress alone—talking with other Workers who balance home and children can really help.',
+      ]
+      if (topComm) {
+        parts.push(`Recommended Community: "${topComm.nameEn}" — ${topComm.reason}`)
+      }
+      if (topPeer) {
+        parts.push(`Someone to talk to: ${topPeer.name} — ${topPeer.reason}`)
+      }
+      if (rec.relatedPosts[0]) {
+        parts.push(`Related Circle discussion: "${rec.relatedPosts[0].title}"`)
+      }
+      replyParts.push(parts.join('\n\n'))
+    } else {
+      const parts = [
+        'ကလေးများနှင့် မိသားစုတာဝန်များကြား စိတ်ဖိစီးမှုများကို တစ်ဦးတည်း ခံစားနေစရာမလိုပါဘူးရှင်။ အတွေ့အကြုံတူ လုပ်သားအချင်းချင်း စကားပြောဖလှယ်နိုင်ပါတယ်။',
+      ]
+      if (topComm) {
+        parts.push(`အကြံပြု Community — "${topComm.nameMy}" (${topComm.reason})`)
+      }
+      if (topPeer) {
+        parts.push(`စကားပြောဆွေးနွေးနိုင်သူ — ${topPeer.name} (${topPeer.reason})`)
+      }
+      if (rec.relatedPosts[0]) {
+        parts.push(`ဆက်စပ်ဆွေးနွေးချက် — "${rec.relatedPosts[0].title}"`)
+      }
+      replyParts.push(parts.join('\n\n'))
+    }
+  } else if (wantsLearningPartner && mentionsExplicitSkill) {
+    const guide = executeAiTool(
+      'get_skill_learning_partner_guide',
+      { skill: mentionsExplicitSkill },
+      dataCtx,
+      lang
+    ) as {
+      found: boolean
+      skillLabelEn?: string
+      skillLabelMy?: string
+      completedCount?: number
+      totalModules?: number
+      activeModule?: {
+        id: string
+        skill: string
+        title: string
+        durationMinutes: number
+        materials: string[]
+        steps: string[]
+        assessment: { photoGuidance: string; criteria: string[] }
+        latestAssessmentStatus: string | null
+        latestFeedback: string | null
+      }
+    }
+
+    if (guide.found && guide.activeModule) {
+      const mod = guide.activeModule
+      confirmActions.push({
+        type: 'open_learning_module',
+        moduleId: mod.id,
+        title: mod.title,
+        skill: mod.skill,
+      })
+
+      const stepPreview = mod.steps.slice(0, 2).join(' | ')
+      const materialsPreview = mod.materials.slice(0, 4).join(', ')
+      const feedbackNote =
+        mod.latestAssessmentStatus === 'revision' && mod.latestFeedback
+          ? isEnglishOnly
+            ? `Reviewer feedback to fix first: "${mod.latestFeedback}"`
+            : `ပြန်လည်ပြင်ဆင်ရန် မှတ်ချက် — "${mod.latestFeedback}"`
+          : ''
+
+      if (isEnglishOnly) {
+        replyParts.push(
+          [
+            `I will be your ${guide.skillLabelEn} Learning Partner! You have completed ${guide.completedCount}/${guide.totalModules} modules.`,
+            `Active Module: "${mod.title}" (${mod.durationMinutes} min).`,
+            materialsPreview ? `Materials needed: ${materialsPreview}.` : '',
+            stepPreview ? `First steps: ${stepPreview}.` : '',
+            `Practice Sample tip: ${mod.assessment.photoGuidance}`,
+            feedbackNote,
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+        )
+      } else {
+        replyParts.push(
+          [
+            `${guide.skillLabelMy} အတွက် သင့် Learning Partner အဖြစ် အတူလေ့ကျင့်ပေးပါမယ်ရှင်။ လက်ရှိ ${guide.completedCount}/${guide.totalModules} ခု ပြီးမြောက်ထားပါတယ်။`,
+            `ဆက်လက်လေ့လာရန် သင်ခန်းစာ — "${mod.title}" (${mod.durationMinutes} မိနစ်)။`,
+            materialsPreview ? `လိုအပ်သောပစ္စည်းများ — ${materialsPreview}။` : '',
+            stepPreview ? `စတင်လုပ်ဆောင်ရန် — ${stepPreview}။` : '',
+            `ဓာတ်ပုံတင်ရန် အကြံပြုချက် — ${mod.assessment.photoGuidance}`,
+            feedbackNote,
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+        )
+      }
+    }
+  } else if (wantsSpecificOppRoadmap && matchedSpecificOpp) {
+    const roadmapRes = executeAiTool(
+      'get_opportunity_learning_roadmap',
+      { opportunityId: matchedSpecificOpp.id },
+      dataCtx,
+      lang
+    ) as {
+      found: boolean
+      opportunity?: {
+        id: string
+        title: string
+        payAmountMmk: number
+        dailyMinutesNeeded: number
+        skillRequired: string
+      }
+      eligible?: boolean
+      roadmap?: {
+        neededSkill: string
+        estimatedDays: number
+        extraDailyMinutesNeeded: number
+        summary: string
+        missingModules: Array<{
+          id: string
+          orderIndex: number
+          title: string
+          durationMinutes: number
+          materials: string[]
+        }>
+      }
+    }
+
+    if (roadmapRes.found && roadmapRes.opportunity && roadmapRes.roadmap) {
+      const opp = roadmapRes.opportunity
+      const rm = roadmapRes.roadmap
+      const firstMod = rm.missingModules[0]
+      if (firstMod) {
+        confirmActions.push({
+          type: 'open_learning_module',
+          moduleId: firstMod.id,
+          title: firstMod.title,
+          skill: opp.skillRequired,
+        })
+      }
+      if (rm.extraDailyMinutesNeeded > 0) {
+        confirmActions.push({
+          type: 'open_onboarding',
+          reason: rm.summary,
+        })
+      }
+
+      const modList = rm.missingModules
+        .map((m, idx) => `${idx + 1}. ${m.title} (${m.durationMinutes} min)`)
+        .join('\n')
+
+      if (isEnglishOnly) {
+        replyParts.push(
+          [
+            `To acquire "${opp.title}" (${opp.payAmountMmk.toLocaleString()} MMK, ${opp.dailyMinutesNeeded} min/day), you need Work-Ready status in ${opp.skillRequired}.`,
+            rm.missingModules.length > 0
+              ? `Your ${rm.missingModules.length}-step Learning Path (~${rm.estimatedDays} day(s) at ${input.worker.daily_minutes} min/day):\n${modList}`
+              : 'You have completed all required Learning Modules for this skill!',
+            rm.extraDailyMinutesNeeded > 0
+              ? `Also increase your daily availability by ${rm.extraDailyMinutesNeeded} min/day in Onboarding.`
+              : '',
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+        )
+      } else {
+        replyParts.push(
+          [
+            `"${opp.title}" (${opp.payAmountMmk.toLocaleString()} MMK · တစ်နေ့ ${opp.dailyMinutesNeeded} မိနစ်) ကို ရယူနိုင်ရန် ${opp.skillRequired} ကျွမ်းကျင်မှု Work-Ready ဖြစ်ရန် လိုအပ်ပါသည်။`,
+            rm.missingModules.length > 0
+              ? `သင်ယူရမည့် အဆင့် ${rm.missingModules.length} ဆင့် (ခန့်မှန်း ${rm.estimatedDays} ရက်):\n${modList}`
+              : 'ဤကျွမ်းကျင်မှုအတွက် သင်ခန်းစာအားလုံး ပြီးမြောက်ပြီးပါပြီ။',
+            rm.extraDailyMinutesNeeded > 0
+              ? `တစ်နေ့အားလပ်ချိန်ကို နောက်ထပ် ${rm.extraDailyMinutesNeeded} မိနစ် တိုးမြှင့်သတ်မှတ်ပါ။`
+              : '',
+          ]
+            .filter(Boolean)
+            .join('\n\n')
+        )
+      }
+    }
+  } else if (wantsWhichSkills) {
+    const skillsRes = executeAiTool(
+      'list_skills_and_learning_paths',
+      {},
+      dataCtx,
+      lang
+    ) as {
+      skills: Array<{
+        slug: string
+        labelEn: string
+        labelMy: string
+        hasLearningPath: boolean
+        totalModules: number
+        remainingModules: number
+        estimatedDays: number
+        openOpportunitiesCount: number
+        maxPayMmk: number
+        firstRemainingModule: {
+          id: string
+          title: string
+          durationMinutes: number
+          skill: string
+        } | null
+      }>
+    }
+
+    const withPaths = skillsRes.skills.filter((s) => s.hasLearningPath)
+    const topPick = withPaths.find((s) => s.firstRemainingModule) ?? withPaths[0]
+    if (topPick?.firstRemainingModule) {
+      confirmActions.push({
+        type: 'open_learning_module',
+        moduleId: topPick.firstRemainingModule.id,
+        title: topPick.firstRemainingModule.title,
+        skill: topPick.firstRemainingModule.skill,
+      })
+    }
+
+    if (isEnglishOnly) {
+      const lines = withPaths.slice(0, 6).map((s) => {
+        const payInfo =
+          s.openOpportunitiesCount > 0
+            ? `${s.openOpportunitiesCount} open Opportunity(s) up to ${s.maxPayMmk.toLocaleString()} MMK`
+            : 'Learning Path ready'
+        return `- ${s.labelEn}: ${s.totalModules} modules (~${s.estimatedDays} day(s) left) — ${payInfo}`
+      })
+      replyParts.push(
+        `Here are the craft skills you can learn on LatTwel:\n${lines.join('\n')}\n\nTell me any skill name if you want me to be your Learning Partner!`
+      )
+    } else {
+      const lines = withPaths.slice(0, 6).map((s) => {
+        const payInfo =
+          s.openOpportunitiesCount > 0
+            ? `ဖွင့်ထားသောအလုပ် ${s.openOpportunitiesCount} ခု (အများဆုံး ${s.maxPayMmk.toLocaleString()} MMK)`
+            : 'သင်ယူမှုလမ်းကြောင်း အသင့်ရှိ'
+        return `- ${s.labelMy} (${s.labelEn}): သင်ခန်းစာ ${s.totalModules} ခု (${payInfo})`
+      })
+      replyParts.push(
+        `LatTwel တွင် သင်ယူနိုင်သော လက်မှုကျွမ်းကျင်မှုများမှာ:\n${lines.join('\n')}\n\nမည်သည့်ကျွမ်းကျင်မှုကို အတူလေ့ကျင့်ချင်သလဲ ပြောပြနိုင်ပါတယ်ရှင်။`
+      )
+    }
+  }
+
+  // 4. Adaptive Learning Schedule / Reschedule / Readiness Bridge
   const completedIds = new Set(
     input.progress
       .filter((p) => p.worker_id === input.worker.id && p.completed)
@@ -202,11 +572,15 @@ export function runDeterministicAssistant(
     : undefined
 
   const wantsSchedule =
-    isEmergencyOrBusy ||
-    input.contextHint?.focusTopic === 'schedule' ||
-    /\b(schedule|daily plan|reschedule|learn|study|module|readiness|unlock)\b|နေ့စဉ်အစီအစဉ်|သင်ခန်းစာ|အချိန်ဇယား|ညှိ/i.test(
-      lower
-    )
+    !wantsCommunityOrPeer &&
+    !wantsLearningPartner &&
+    !wantsSpecificOppRoadmap &&
+    !wantsWhichSkills &&
+    (isEmergencyOrBusy ||
+      input.contextHint?.focusTopic === 'schedule' ||
+      /\b(schedule|daily plan|reschedule|learn|study|module|readiness|unlock|thinkhansar|thang\s*khan\s*sar|thin\s*khan\s*sar|a\s*chain|achain|pyan\s*nyi|nyi\s*pay)\b|နေ့စဉ်အစီအစဉ်|သင်ခန်းစာ|အချိန်ဇယား|ညှိ/i.test(
+        lower
+      ))
 
   if (wantsSchedule) {
     const targetSkill = targetOpp?.skill_required || input.worker.skill_goal || 'crochet'
@@ -226,6 +600,7 @@ export function runDeterministicAssistant(
           : 'ယနေ့ မိသားစုအရေးပေါ်အခြေအနေ'
         : undefined,
       startDay: isEmergencyOrBusy ? 2 : 1,
+      lang,
     })
 
     updatedDailyPlan = nextPlan
@@ -271,24 +646,28 @@ export function runDeterministicAssistant(
 
   // 5. Opportunity Matching & Readiness Bridge
   const wantsMatching =
-    input.contextHint?.page === 'opportunities' ||
-    input.contextHint?.page === 'opportunity-detail' ||
-    input.contextHint?.focusTopic === 'matching' ||
-    /\b(opportunity|opportunities|job|work|match|apply|order|earn)\b|အလုပ်|အခွင့်အလမ်း|ကိုက်ညီ|လျှောက်/i.test(
-      lower
-    )
+    !wantsCommunityOrPeer &&
+    !wantsLearningPartner &&
+    !wantsSpecificOppRoadmap &&
+    !wantsWhichSkills &&
+    (input.contextHint?.page === 'opportunities' ||
+      input.contextHint?.page === 'opportunity-detail' ||
+      input.contextHint?.focusTopic === 'matching' ||
+      /\b(opportunity|opportunities|job|jobs|work|match|apply|order|earn|alote|a\s*lote|lyauk|shauk)\b|အလုပ်|အခွင့်အလမ်း|ကိုက်ညီ|လျှောက်/i.test(
+        lower
+      ))
 
   if (wantsMatching) {
     const openOpps = input.opportunities.filter((o) => o.status === 'open')
     const candidate = targetOpp ?? openOpps
       .map((opp) => ({
         opp,
-        fit: evaluateOpportunityFit(input.worker, opp, input.householdItems),
+        fit: evaluateOpportunityFit(input.worker, opp, input.householdItems, lang),
       }))
       .sort((a, b) => b.fit.fitScore - a.fit.fitScore)[0]?.opp
 
     if (candidate) {
-      const fit = evaluateOpportunityFit(input.worker, candidate, input.householdItems)
+      const fit = evaluateOpportunityFit(input.worker, candidate, input.householdItems, lang)
       if (fit.match.eligible) {
         const alreadyApplied = input.applications.some(
           (a) => a.worker_id === input.worker.id && a.opportunity_id === candidate.id
@@ -313,7 +692,8 @@ export function runDeterministicAssistant(
           input.worker,
           candidate,
           input.modules,
-          input.progress
+          input.progress,
+          lang
         )
         if (bridge.missingModules[0]) {
           confirmActions.push({
@@ -339,7 +719,7 @@ export function runDeterministicAssistant(
 
   // 6. Craft Photo Coach fallback when photo/quality check requested offline
   if (
-    /(\bphoto\b|\bcraft\b|\bstitch\b|ဓာတ်ပုံ|လက်ရာ|စစ်ဆေး)/i.test(lower) &&
+    /(\bphoto\b|\bcraft\b|\bstitch\b|\bdat\s*pone\b|\bdatpone\b|\blet\s*yar\b|ဓာတ်ပုံ|လက်ရာ|စစ်ဆေး)/i.test(lower) &&
     replyParts.length === 0
   ) {
     replyParts.push(
@@ -362,7 +742,7 @@ export function runDeterministicAssistant(
   if (replyParts.length === 0) {
     const pendingCount = input.householdItems.filter((i) => !i.done).length
     const isGreeting =
-      /^(hi|hello|hey|good\s*(morning|afternoon|evening)|mingalaba|မင်္ဂလာပါ|ဟယ်လို)[!.\s]*$/i.test(
+      /^(hi+|hello+|hey+|good\s*(morning|afternoon|evening)|mingalaba|mingalarbar|mingalarpar|nay\s*kaung\s*lar|hi\s*par|hello\s*par|မင်္ဂလာပါ|ဟယ်လို)[!.,?\s]*$/i.test(
         query
       )
     if (isGreeting) {

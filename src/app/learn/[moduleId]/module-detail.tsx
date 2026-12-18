@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import type { Route } from 'next'
 import { useCallback, useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { craftImage, craftLabel } from '@/lib/data/craft-catalog'
+import { craftLabel } from '@/lib/data/craft-catalog'
+import { OpportunityPhoto } from '@/app/opportunities/OpportunityPhoto'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
 import { formatMmk } from '@/lib/utils'
@@ -58,7 +60,6 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
   const completed = new Set(progress.filter(item => item.worker_id === worker.id && item.completed).map(item => item.module_id))
   const done = completed.has(module.id)
   const pathCompleted = path.filter(item => completed.has(item.id)).length
-  const verifiedTechniques = liveTechniques(path,completed)
   const remainingMinutes = path.reduce((total, item) => total + (completed.has(item.id) ? 0 : item.duration_minutes), 0)
   const related = mode === 'local-preview' ? [] : opportunities.filter(item => item.status === 'open' && item.skill_required.trim().toLowerCase() === module.skill.trim().toLowerCase()).slice(0, 3)
 
@@ -96,7 +97,6 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
     <p className="text-sm text-warm-umber">{t(`ကျန်ရှိချိန် ${remainingMinutes} မိနစ်`, `${remainingMinutes} min remaining`)}</p>
     <span className={styles.status + " " + statusColor}>{status}</span>
     <Badge variant={worker.is_work_ready && worker.skills.includes(module.skill) ? "success" : "neutral"}>{worker.is_work_ready && worker.skills.includes(module.skill) ? craftLabel(module.skill, language) + t(' အလုပ်အသင့်ဖြစ်ပြီး', ' Work-Ready') : t('အလုပ်အသင့်ဖြစ်ရန် ကျန်ရှိသည်', 'Not yet Work-Ready')}</Badge>
-    {live && !!verifiedTechniques.length && <div className="flex flex-wrap gap-2">{verifiedTechniques.map(skill => <Badge key={skill} variant="success"><CheckCircle2 size={13} /> {skill}</Badge>)}</div>}
   </>
   const steps = tutorial?.steps ?? module.steps.map((step, i): [string,string] => [t('လေ့ကျင့်ခန်း ' + (i + 1), 'Step ' + (i + 1)), step])
   const checklist = tutorial?.checklist ?? module.steps
@@ -151,15 +151,17 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
         {<ProofOfLearning moduleId={module.id} craft={module.skill} sample={tutorial?.sample ?? { description:module.summary, quality:module.steps }} attempts={attempts} canSubmit={canComplete} live={live} reload={reload} />}
 
         <section className={styles.lessonSection}><h2>{t('ဆက်စပ် အလုပ်အခွင့်အလမ်းများ', 'Related Opportunities')}</h2>
-          {related.length ? related.map(item => { const match = evaluateOpportunityMatch(worker,item,language); return <div className={styles.related} key={item.id}>
-            <div className={styles.jobImage} style={{ backgroundImage: craftImage(module.skill) ? "url(" + craftImage(module.skill) + ")" : undefined }} aria-hidden="true" />
-            <div className="space-y-2.5">
-            <h3>{item.title}</h3><p>{item.vendor_name ?? t('လုပ်ငန်းရှင်', 'Vendor')} · {t(`တစ်နေ့ ${item.daily_minutes_needed} မိနစ်`, `${item.daily_minutes_needed} min/day`)} · <strong className="font-mono tabular-nums text-golden-ochre">{formatMmk(item.pay_amount_mmk, language)}</strong></p>
-            <Badge className="capitalize" variant="neutral">{craftLabel(item.skill_required, language)}</Badge>
-            <p>{item.material_availability === "provided" ? t('ကုန်ကြမ်း ထောက်ပံ့ပေးသည်', 'Materials provided') : item.material_availability === "available" ? t('ကုန်ကြမ်း ရရှိနိုင်သည်', 'Materials available') : item.material_availability === "awaiting" ? t('ကုန်ကြမ်း စောင့်ဆိုင်းဆဲ', 'Awaiting materials') : t('ကုန်ကြမ်းအခြေအနေ အတည်မပြုရသေးပါ', 'Material status not specified')}</p>
-            <p>{match.eligible ? t('လျှောက်ထားနိုင်သည်', 'Ready to apply') : match.reason} {!match.skillReady && path.some(item => item.requires_practice_sample) && <Link className={styles.textLink} href={moduleHref((path.find(item => !completed.has(item.id)) ?? module).id)}> {t('သင်ခန်းစာ လိုအပ်ချက်များ ကြည့်ရန်', 'View Learning Module requirements')}</Link>}</p>
-            <Link href={{ pathname: '/opportunities', hash: 'opportunity-' + item.id }} className={styles.outlineLink}>{t('အလုပ်အခွင့်အလမ်း ကြည့်ရန်', 'View Opportunity')} <ArrowRight size={15} /></Link>
-          </div></div> }) : <p>{t('ဤကျွမ်းကျင်မှုနှင့် ကိုက်ညီသော ဖွင့်လှစ်ထားသည့် အလုပ်အခွင့်အလမ်း လောလောဆယ် မရှိသေးပါ။', 'No open Opportunities match this skill right now.')}</p>}
+          {related.length ? <div className="grid gap-3">{related.map(item => { const match = evaluateOpportunityMatch(worker,item,language); return <article className="overflow-hidden rounded-xl border border-nude-hairline bg-creamy-ivory sm:grid sm:grid-cols-[150px_minmax(0,1fr)]" key={item.id}>
+            <div className="relative h-40 bg-petal-cream sm:h-full sm:min-h-44"><OpportunityPhoto skill={item.skill_required} title={item.title}/></div>
+            <div className="min-w-0 space-y-2 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-base font-semibold leading-snug">{item.title}</h3><Badge className="capitalize" variant="neutral">{craftLabel(item.skill_required, language)}</Badge></div>
+              <p className="text-sm text-warm-umber">{item.vendor_name ?? t('လုပ်ငန်းရှင်', 'Vendor')} · {t(`တစ်နေ့ ${item.daily_minutes_needed} မိနစ်`, `${item.daily_minutes_needed} min/day`)}</p>
+              <p className="font-mono text-base font-semibold tabular-nums text-golden-ochre">{formatMmk(item.pay_amount_mmk, language)}</p>
+              <p className="text-sm text-warm-umber">{item.material_provider === 'vendor' ? t('လုပ်ငန်းရှင်က ပစ္စည်းများ ပံ့ပိုးမည်', 'Vendor provides materials') : item.material_provider === 'worker' ? t('လုပ်သားက ပစ္စည်းများ စီစဉ်မည်', 'Worker provides materials') : null}</p>
+              <p className="text-sm text-warm-umber">{match.eligible ? t('လျှောက်ထားနိုင်သည်', 'Ready to apply') : match.reason}</p>
+              <Link href={`/opportunities/${encodeURIComponent(item.id)}` as Route} className="inline-flex items-center gap-1.5 text-sm font-semibold text-golden-ochre hover:underline">{t('အလုပ်အခွင့်အလမ်း ကြည့်ရန်', 'View Opportunity')} <ArrowRight size={15} /></Link>
+            </div>
+          </article> })}</div> : <p>{t('ဤကျွမ်းကျင်မှုနှင့် ကိုက်ညီသော ဖွင့်လှစ်ထားသည့် အလုပ်အခွင့်အလမ်း လောလောဆယ် မရှိသေးပါ။', 'No open Opportunities match this skill right now.')}</p>}
         </section>
 
         {(error) && <p role="alert" className="text-sm font-medium text-brick-error">{error}</p>}
@@ -172,9 +174,4 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
       <aside className={styles.desktopNav} aria-label={t('သင်ယူမှု လမ်းညွှန်', 'Learning Path')}><div className={styles.pathContent}>{nav}</div></aside>
     </div>
   </div>
-}
-
-
-function liveTechniques(path: LearningModule[], completed: ReadonlySet<string>) {
-  return [...new Set(path.filter(module => module.requires_practice_sample && completed.has(module.id)).flatMap(module => moduleTutorial(module)?.skills ?? []))]
 }
