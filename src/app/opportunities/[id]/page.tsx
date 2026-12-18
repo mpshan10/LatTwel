@@ -54,13 +54,13 @@ export default function OpportunityDetails() {
             <div className="space-y-3 p-5">
               <p className="text-xs font-medium text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
               <p className="break-words font-sans text-lg font-semibold text-espresso-ink">{vendor}</p>
-              <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{opp.location?.trim() || example?.city || t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
-              <div className="border-t border-nude-hairline pt-3 text-sm">
-                {t('ခက်ခဲမှုအဆင့်', 'Difficulty')} · {example ? `${example.difficulty}/5` : t('မသတ်မှတ်ထားပါ', 'Not specified')}
-                {example && <div aria-hidden="true" className="mt-2 flex gap-1">
+              {(opp.location?.trim() || example?.city) && <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{opp.location?.trim() || example?.city}</p>}
+              {example && <div className="border-t border-nude-hairline pt-3 text-sm">
+                {t('ခက်ခဲမှုအဆင့်', 'Difficulty')} · {example.difficulty}/5
+                <div aria-hidden="true" className="mt-2 flex gap-1">
                   {[1,2,3,4,5].map(n => <span key={n} className={`h-2 flex-1 rounded-full ${n <= example.difficulty ? 'bg-honey-butter' : 'bg-nude-hairline'}`}/>)}
-                </div>}
-              </div>
+                </div>
+              </div>}
               {example && <p className="text-xs text-warm-umber">{t('နမူနာ မြို့နယ်နှင့် ခက်ခဲမှုအဆင့်', 'Sample city and difficulty')}</p>}
             </div>
           </div>
