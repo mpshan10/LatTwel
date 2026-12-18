@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { resolveAiLanguage } from './language.ts'
 import type { AssistantContextHint, AssistantRecommendation } from '../../types/assistant.ts'
 import type { AdvisorInput } from './advisor-response.ts'
 import type { AdvisorData } from './advisor-data.ts'
@@ -50,8 +51,7 @@ export function planTurn({text,language='my',history,contextHint: hint}: Turn) {
       /work submission|assigned work|submit.{0,20}work|paid in mmk|တာဝန်ပေးထား|ငွေထုတ်|set (an? )?alarm|remind me|နှိုးစက်/i.test(text) ||
       !matching && !chosen && !(continuingLesson || lesson || peer || community || job || discovery))) return null
 
-  if (/(?:in|use|reply|answer|respond)\s+(?:in )?(?:myanmar|burmese)|မြန်မာလို|မြန်မာဘာသာဖြင့်/i.test(text)) language='my'
-  else if (/(?:in|use|reply|answer|respond)\s+(?:in )?english|အင်္ဂလိပ်လို/i.test(text)) language='en'
+  language = resolveAiLanguage({ text, selectedLanguage: language, defaultLanguage: 'my' })
   const recent = history.filter(m=>m.role==='user').slice(-4).reverse()
   const previous = recent[0]?.text ?? ''
   const follow = /^(yes|no|[a-d]|\d+)[.! ]*$|next|again|more|continue|answer|simpl|နောက်ထပ်|ဆက်သင်/i.test(text)

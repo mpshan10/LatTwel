@@ -17,6 +17,7 @@ import {
 } from '@/lib/ai/retriever'
 import { buildReadinessBridge, evaluateOpportunityFit } from '@/lib/domain/matching'
 import { detectSafetyAlerts } from '@/lib/ai/safety'
+import { aiLanguageInstruction, replyMatchesLanguage, resolveAiLanguage } from '@/lib/ai/language'
 import {
   getMyanmarNow,
   isAlarmRequest,
@@ -107,6 +108,12 @@ async function callGeminiAssistant(params: {
   imageMime?: string
 }): Promise<AssistantTurnResponse | null> {
   const { payload, audioBase64, audioMime, imageBase64, imageMime } = params
+  const resolvedLanguage = resolveAiLanguage({
+    text: payload.text,
+    selectedLanguage: payload.language,
+    defaultLanguage: 'my',
+  })
+  payload.language = resolvedLanguage
   const hasTextQuery = payload.text.trim().length > 0
   const initialRag = hasTextQuery
     ? retrieveVerifiedGuidance(payload.text, 3)
@@ -163,9 +170,7 @@ async function callGeminiAssistant(params: {
       'You are LatTwel Intelligence, a warm, empathetic, practical personal assistant for Workers in Myanmar balancing caregiving, household routines, skill learning, and handmade craft production.',
       'Follow canonical terms: Worker (never say woman/mother/housewife), Vendor, Opportunity, Application, Daily Plan, Household Routine, Verified Guidance.',
       'CONVERSATION & LANGUAGE RULES:',
-      payload.language
-        ? `Answer in ${payload.language === 'en' ? 'English' : 'Burmese (Myanmar Unicode)'}. Preserve names, quoted messages and original transcripts. Keep replies warm, concise and voice-friendly.`
-        : '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
+      `SELECTED RESPONSE LANGUAGE: ${resolvedLanguage === 'en' ? 'English' : 'Burmese (Myanmar Unicode)'}. ${aiLanguageInstruction(resolvedLanguage)} Keep replies warm, concise and voice-friendly. Never change language solely because database or tool results are in English.`,
       '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken words into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
       '- CRAFT PHOTO COACH (when an image is attached): Warmly inspect the Worker handmade craft photo (stitch neatness, flat edges, yarn ends woven in, visual quality, approximate count if multiple pieces). Praise her effort first in natural spoken Burmese, give 1-2 gentle polish tips, and clearly tell her whether it looks ready to submit as a Practice Sample or Work Submission.',
       '- MMK BUDGET MEAL PLANNER (when MMK budget, family size, or ingredients on hand are mentioned): Suggest practical Myanmar home-cooked meals within that MMK budget using ingredients on hand, estimate total market cost in MMK, and add both a "meal" item and itemized "grocery" item into appliedMutations.add_household_items.',
@@ -266,7 +271,11 @@ async function callGeminiAssistant(params: {
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
     if (!rawText) return null
     const parsed = GeminiCoreSchema.safeParse(extractJsonText(rawText))
-    return parsed.success ? parsed.data : null
+    if (!parsed.success) return null
+    return {
+      ...parsed.data,
+      language: resolvedLanguage,
+    }
   }
 
   const parts: Array<Record<string, unknown>> = [
@@ -305,6 +314,7 @@ async function callGeminiAssistant(params: {
   try {
     let coreData = await invokeGemini(parts)
     if (!coreData) return null
+    if (!replyMatchesLanguage(coreData.reply, resolvedLanguage)) return null
 
     const effectiveText = [payload.text, coreData.transcript ?? '']
       .join(' ')

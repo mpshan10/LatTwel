@@ -18,6 +18,7 @@ import { buildFallbackDailyPlan } from '../domain/schedule.ts'
 import { getGuidanceById, retrieveVerifiedGuidance } from './retriever.ts'
 import { detectSafetyAlerts } from './safety.ts'
 import { isAlarmRequest, parseClockTime, parseRelativeSeconds } from './time-parser.ts'
+import { resolveAiLanguage } from './language.ts'
 
 export interface OrchestratorInput {
   text: string
@@ -30,14 +31,6 @@ export interface OrchestratorInput {
   contextHint?: AssistantContextHint
   language?: 'my' | 'en'
   transcript?: string
-}
-
-function detectLanguage(text: string): 'my' | 'en' | 'mixed' {
-  const hasMy = /[\u1000-\u109F]/.test(text)
-  const hasEn = /[a-zA-Z]{2,}/.test(text)
-  if (hasMy && hasEn) return 'mixed'
-  if (hasEn) return 'en'
-  return 'my'
 }
 
 function dedupeCitations(citations: GuidanceCitation[]): GuidanceCitation[] {
@@ -54,7 +47,11 @@ export function runDeterministicAssistant(
 ): AssistantTurnResponse {
   const query = input.text.trim()
   const lower = query.toLowerCase()
-  const lang = input.language ?? detectLanguage(query)
+  const lang = resolveAiLanguage({
+    text: query,
+    selectedLanguage: input.language,
+    defaultLanguage: 'my',
+  })
   const isEnglishOnly = lang === 'en'
 
   const safetyAlerts = detectSafetyAlerts(query)

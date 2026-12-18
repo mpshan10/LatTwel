@@ -23,6 +23,9 @@
 - [x] Craft assessment suite: 19/19 passing.
 - [x] TypeScript: passing.
 - [x] Production build: passing; build reports only Turbopack dynamic-filesystem tracing warnings in the knowledge retriever.
+- [x] Central Myanmar language suite: 5/5 passing.
+- [ ] Live Gemini Burmese response verification: blocked because GEMINI_API_KEY is not configured.
+- [ ] Browser visual/voice verification: blocked by unavailable real AI credentials; fallback UI can still be browser-tested.
 
 ## Completed in this takeover
 - [x] Resolved the remaining opportunity-detail merge marker.
