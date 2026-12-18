@@ -2,7 +2,7 @@
 
 import type { Route } from 'next'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Check,
   Clock,
@@ -40,6 +40,7 @@ export default function CirclePage() {
     unreadMessagesCount,
     joinCommunity,
     leaveCommunity,
+    openChatWith,
   } = useCircle()
 
   const [tab, setTab] = useState<CircleTab>('feed')
@@ -47,6 +48,30 @@ export default function CirclePage() {
   const [sort, setSort] = useState<CircleSort>('hot')
   const [flairFilter, setFlairFilter] = useState<CircleTag | 'All'>('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const deepLinkAppliedRef = useRef(false)
+
+  useEffect(() => {
+    if (loading || deepLinkAppliedRef.current || typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const tabParam = params.get('tab')
+    const chatParam = params.get('chat')
+    const prefillParam = params.get('prefill')
+
+    if (
+      tabParam === 'feed' ||
+      tabParam === 'communities' ||
+      tabParam === 'peers' ||
+      tabParam === 'messages'
+    ) {
+      setTab(tabParam)
+    }
+    if (chatParam) {
+      deepLinkAppliedRef.current = true
+      openChatWith(chatParam, prefillParam || undefined)
+    } else if (tabParam) {
+      deepLinkAppliedRef.current = true
+    }
+  }, [loading, openChatWith])
 
   const visiblePosts = sortCirclePosts(
     filterCirclePosts(posts, {

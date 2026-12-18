@@ -14,6 +14,12 @@ import {
   type ResponseLanguage,
 } from '@/lib/ai/language'
 import {
+  GEMINI_TOOL_DECLARATIONS,
+  executeAiTool,
+  loadAssistantDataContext,
+  type AssistantDataContext,
+} from '@/lib/ai/tools'
+import {
   getAllGuidanceIds,
   getGuidanceById,
   retrieveVerifiedGuidance,
@@ -36,9 +42,13 @@ import {
 } from '@/types/assistant'
 import type {
   Application,
+  CirclePost,
+  Community,
   HouseholdItem,
   LearningModule,
+  LearningPartnerRequest,
   Opportunity,
+  PeerWorkerSummary,
   Profile,
   WorkerModuleProgress,
 } from '@/types/domain'
@@ -63,6 +73,11 @@ const ContextPayloadSchema = z.object({
   progress: z.array(z.custom<WorkerModuleProgress>()).max(60).default([]),
   opportunities: z.array(z.custom<Opportunity>()).max(60).default([]),
   applications: z.array(z.custom<Application>()).max(60).default([]),
+  communities: z.array(z.custom<Community>()).max(30).optional(),
+  joinedCommunityIds: z.array(z.string()).max(30).optional(),
+  peers: z.array(z.custom<PeerWorkerSummary>()).max(40).optional(),
+  partnerRequests: z.array(z.custom<LearningPartnerRequest>()).max(40).optional(),
+  circlePosts: z.array(z.custom<CirclePost>()).max(40).optional(),
   preferredLanguage: z.enum(['my', 'en']).optional(),
   contextHint: z
     .object({
@@ -104,12 +119,13 @@ function extractJsonText(rawText: string): unknown {
 
 async function callGeminiAssistant(params: {
   payload: z.infer<typeof ContextPayloadSchema>
+  dataCtx: AssistantDataContext
   audioBase64?: string
   audioMime?: string
   imageBase64?: string
   imageMime?: string
 }): Promise<AssistantTurnResponse | null> {
-  const { payload, audioBase64, audioMime, imageBase64, imageMime } = params
+  const { payload, dataCtx, audioBase64, audioMime, imageBase64, imageMime } = params
   const hasTextQuery = payload.text.trim().length > 0
   const initialRag = hasTextQuery
     ? retrieveVerifiedGuidance(payload.text, 3)
@@ -200,14 +216,25 @@ async function callGeminiAssistant(params: {
       '- RECURRING DAILY ROUTINES: If the Worker says a task repeats every day (e.g. "daily", "every day", "every morning", "နေ့စဉ်", "နေ့တိုင်း"), include "[daily]" inside the item notes field so it automatically repeats every day.',
       'STRICT SAFETY & TRUST RULES:',
       '1. Never invent legal citations. Only cite IDs from VERIFIED_GUIDANCE_DOCS. Ground Mode 2 (Rights & Safety) answers in VERIFIED_GUIDANCE_DOCS summary and keyPointsMy/keyPointsEn. If a legal/tax/visa question is outside those docs, say so honestly in REQUIRED_OUTPUT_LANGUAGE and note it is not formal legal advice.',
-      '2. Never auto-apply to an Opportunity. Only emit "confirm_apply_opportunity" in confirmActions if alreadyApplied is false AND eligible is true (worker.is_work_ready is true AND worker.daily_minutes >= opportunity.daily_minutes_needed). Ground Mode 3 (Software/Opportunities) advice in OPEN_OPPORTUNITIES_WITH_FIT, REMAINING_MODULES, and MY_APPLICATIONS.',
-      '3. Keep appliedMutations strictly to these exact shapes:',
+      '2. Never auto-apply to an Opportunity. Only emit "confirm_apply_opportunity" in confirmActions if alreadyApplied is false AND eligible is true (worker.is_work_ready is true AND worker.daily_minutes >= opportunity.daily_minutes_needed). Ground Mode 3 (Skills, Learning Partner, Opportunities, Communities & Peers) advice in the live data tools.',
+      '3. MODE 3 TOOLS & LEARNING PARTNER / COMMUNITY SUPPORT:',
+      '   - You have live database tools covering EVERY table in LatTwel (skills, modules, steps, assessment rubrics/feedback, opportunities, applications, payouts, household routine, communities, circle posts, peer directory, impact).',
+      '   - Always call the relevant tool(s) BEFORE answering questions about: which skills to learn (`list_skills_and_learning_paths`), how to learn skills to acquire a specific Opportunity (`get_opportunity_learning_roadmap` / `search_opportunities`), step-by-step coaching as a Learning Partner (`get_skill_learning_partner_guide`), or recommending Communities/Peers to talk to (`recommend_communities_and_peers` / `list_communities` / `get_circle_posts`).',
+      '   - When acting as a skill Learning Partner, coach warmly and practically: reference the active Learning Module, required materials, 1-2 concrete steps, photo assessment criteria, and any reviewer revision feedback.',
+      '   - When a Worker wants someone to talk to or advice on children, parenting, happy family life, caregiving stress, or craft buddies, empathize warmly, call `recommend_communities_and_peers`, recommend real Communities and opt-in Peers, and emit `open_community` and `connect_peer` in confirmActions.',
+      '4. Keep appliedMutations strictly to these exact shapes:',
       '   - {"type":"add_household_items","items":[{"title":"...","category":"chore"|"meal"|"grocery"|"family","time_window":"05:00","estimated_minutes":20,"notes":""}]} (IMPORTANT: When the Worker asks for an alarm or reminder at a clock time like "5am", "2:40 PM", or "မနက် ၅ နာရီ", ALWAYS put the exact 24-hour HH:MM time like "05:00" or "14:40" in time_window so the automatic spoken alarm fires on time!)',
       '   - {"type":"toggle_household_item","itemId":"...","done":true}',
       '   - {"type":"remove_household_item","itemId":"..."}',
       '   - {"type":"update_daily_plan","summary":"...","sessions":[{"day":1,"timeWindow":"...","moduleId":"..."|null,"title":"...","durationMinutes":30,"focus":"..."}]}',
       '   - {"type":"update_preferences","daily_minutes":30,"busy_hours":"...","location":"...","work_mode":"remote"|"pickup"|"hybrid"}',
       '    (NOTE: Always emit exact 24-hour HH:MM in time_window when an alarm or reminder is requested, using CURRENT_MYANMAR_TIME to resolve relative times like "in 1 minute".)',
+      '5. Optional confirmActions shapes:',
+      '   - {"type":"confirm_apply_opportunity","opportunityId":"...","title":"...","payAmountMmk":90000,"deadlineDate":"...","reason":"..."}',
+      '   - {"type":"open_learning_module","moduleId":"...","title":"...","skill":"..."}',
+      '   - {"type":"open_onboarding","reason":"..."}',
+      '   - {"type":"open_community","communityId":"...","slug":"...","nameEn":"...","nameMy":"...","reason":"..."}',
+      '   - {"type":"connect_peer","workerId":"...","workerName":"...","sharedTopic":"...","icebreaker":"...","reason":"..."}',
       '',
       `CURRENT_MYANMAR_TIME: ${getMyanmarNow().dateKey} ${getMyanmarNow().hhmmss} (Asia/Yangon)`,
       'WORKER_PROFILE:',
@@ -274,7 +301,7 @@ async function callGeminiAssistant(params: {
     ].join('\n')
   }
 
-  const invokeGemini = async (
+  const invokeGeminiJsonOnly = async (
     parts: Array<Record<string, unknown>>,
     temperature = 0.35
   ): Promise<z.infer<typeof GeminiCoreSchema> | null> => {
@@ -295,8 +322,112 @@ async function callGeminiAssistant(params: {
     }
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text
     if (!rawText) return null
-    const parsed = GeminiCoreSchema.safeParse(extractJsonText(rawText))
-    return parsed.success ? parsed.data : null
+    try {
+      const parsed = GeminiCoreSchema.safeParse(extractJsonText(rawText))
+      return parsed.success ? parsed.data : null
+    } catch {
+      return null
+    }
+  }
+
+  const invokeGemini = async (
+    parts: Array<Record<string, unknown>>,
+    temperature = 0.35,
+    langForTools: ResponseLanguage = targetLang
+  ): Promise<z.infer<typeof GeminiCoreSchema> | null> => {
+    const contents: Array<Record<string, unknown>> = [{ role: 'user', parts }]
+
+    for (let round = 0; round < 3; round += 1) {
+      const res = await callGeminiGenerateContentWithFallback(
+        getGeminiModelCandidates(),
+        {
+          contents,
+          tools: [{ functionDeclarations: GEMINI_TOOL_DECLARATIONS }],
+          generationConfig: {
+            temperature,
+          },
+        },
+        18000
+      )
+      if (!res.ok) {
+        return invokeGeminiJsonOnly(parts, temperature)
+      }
+
+      const data = res.data as {
+        candidates?: Array<{
+          content?: {
+            role?: string
+            parts?: Array<{
+              text?: string
+              functionCall?: { name?: string; args?: Record<string, unknown> }
+            }>
+          }
+        }>
+      }
+      const modelParts = data?.candidates?.[0]?.content?.parts ?? []
+      const fnCalls = modelParts.filter((p) => p.functionCall?.name)
+
+      if (fnCalls.length > 0) {
+        contents.push({
+          role: 'model',
+          parts: modelParts,
+        })
+        const fnResponses = fnCalls.map((p) => {
+          const fnName = p.functionCall!.name!
+          const result = executeAiTool(
+            fnName,
+            p.functionCall?.args,
+            dataCtx,
+            langForTools
+          )
+          return {
+            functionResponse: {
+              name: fnName,
+              response: result,
+            },
+          }
+        })
+        contents.push({
+          role: 'user',
+          parts: fnResponses,
+        })
+        continue
+      }
+
+      const rawText = modelParts
+        .map((p) => p.text ?? '')
+        .join('')
+        .trim()
+      if (!rawText) return null
+
+      try {
+        const parsed = GeminiCoreSchema.safeParse(extractJsonText(rawText))
+        if (parsed.success) return parsed.data
+      } catch {
+        // Model returned plain text after tool use — format cleanly as JSON or wrap
+      }
+
+      const wrapped = await invokeGeminiJsonOnly(
+        [
+          ...parts,
+          {
+            text: `Format the following assistant response strictly into the required JSON schema { "reply": string, "language": "${langForTools}", "citationIds": [], "appliedMutations": [], "confirmActions": [] } without changing its meaning or language:\n\n${rawText}`,
+          },
+        ],
+        0.15
+      )
+      if (wrapped) return wrapped
+
+      return {
+        reply: rawText,
+        language: langForTools,
+        citationIds: [],
+        appliedMutations: [],
+        confirmActions: [],
+      }
+    }
+
+    return null
   }
 
   const parts: Array<Record<string, unknown>> = [
@@ -529,19 +660,62 @@ async function callGeminiAssistant(params: {
       }
     }
 
-    // Filter confirm_apply_opportunity so LLM can never bypass Work-Ready gate
-    const filteredConfirm = validConfirms.filter((action) => {
-      if (action.type !== 'confirm_apply_opportunity') return true
-      const opp = payload.opportunities.find((o) => o.id === action.opportunityId)
-      if (!opp) return false
-      const hasSkill = payload.worker.skills
-        .map((s) => s.toLowerCase())
-        .includes(opp.skill_required.toLowerCase())
-      return (
-        Boolean(payload.worker.is_work_ready && hasSkill) &&
-        payload.worker.daily_minutes >= opp.daily_minutes_needed
-      )
-    })
+    // Filter confirmActions:
+    // - confirm_apply_opportunity: Work-Ready + daily_minutes gate
+    // - open_community: must exist in authoritative dataCtx.communities
+    // - connect_peer: must exist in dataCtx.peers with peer_matching_enabled === true and not self
+    const communityById = new Map(dataCtx.communities.map((c) => [c.id, c]))
+    const communityBySlug = new Map(
+      dataCtx.communities.map((c) => [c.slug.toLowerCase(), c])
+    )
+    const eligiblePeerById = new Map(
+      dataCtx.peers
+        .filter((p) => p.id !== dataCtx.worker.id && p.peer_matching_enabled)
+        .map((p) => [p.id, p])
+    )
+
+    const filteredConfirm: AssistantConfirmAction[] = []
+    for (const action of validConfirms) {
+      if (action.type === 'confirm_apply_opportunity') {
+        const opp = dataCtx.opportunities.find((o) => o.id === action.opportunityId)
+        if (!opp) continue
+        const hasSkill = dataCtx.worker.skills
+          .map((s) => s.toLowerCase())
+          .includes(opp.skill_required.toLowerCase())
+        if (
+          Boolean(dataCtx.worker.is_work_ready && hasSkill) &&
+          dataCtx.worker.daily_minutes >= opp.daily_minutes_needed
+        ) {
+          filteredConfirm.push(action)
+        }
+        continue
+      }
+      if (action.type === 'open_community') {
+        const comm =
+          communityById.get(action.communityId) ??
+          communityBySlug.get(action.slug.toLowerCase())
+        if (!comm) continue
+        filteredConfirm.push({
+          ...action,
+          communityId: comm.id,
+          slug: comm.slug,
+          nameEn: comm.name_en,
+          nameMy: comm.name_my,
+        })
+        continue
+      }
+      if (action.type === 'connect_peer') {
+        const peer = eligiblePeerById.get(action.workerId)
+        if (!peer) continue
+        filteredConfirm.push({
+          ...action,
+          workerId: peer.id,
+          workerName: peer.name,
+        })
+        continue
+      }
+      filteredConfirm.push(action)
+    }
 
     const planMutation = validMutations.find(
       (m) => m.type === 'update_daily_plan'
@@ -674,8 +848,11 @@ export async function POST(request: Request) {
       )
     }
 
+    const dataCtx = await loadAssistantDataContext(supabase, parsed.data)
+
     const geminiResult = await callGeminiAssistant({
       payload: parsed.data,
+      dataCtx,
       audioBase64,
       audioMime,
       imageBase64,
@@ -705,12 +882,18 @@ export async function POST(request: Request) {
 
     const fallbackResult = runDeterministicAssistant({
       text: fallbackText,
-      worker: parsed.data.worker,
-      householdItems: parsed.data.householdItems,
-      modules: parsed.data.modules,
-      progress: parsed.data.progress,
-      opportunities: parsed.data.opportunities,
-      applications: parsed.data.applications,
+      worker: dataCtx.worker,
+      householdItems: dataCtx.householdItems,
+      modules: dataCtx.modules,
+      progress: dataCtx.progress,
+      opportunities: dataCtx.opportunities,
+      applications: dataCtx.applications,
+      communities: dataCtx.communities,
+      joinedCommunityIds: dataCtx.joinedCommunityIds,
+      peers: dataCtx.peers,
+      partnerRequests: dataCtx.partnerRequests,
+      circlePosts: dataCtx.circlePosts,
+      dataCtx,
       contextHint: parsed.data.contextHint,
       preferredLanguage: parsed.data.preferredLanguage,
       forcedLanguage: fallbackLang,
