@@ -10,8 +10,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'LatTwel သတိပေးချက်'
   const options = {
     body: data.body || 'အချိန်သတိပေးချက် ရောက်ရှိပါပြီ။',
-    icon: '/learn-crochet-hero.png',
-    badge: '/learn-crochet-hero.png',
+    icon: '/logo.jpg',
+    badge: '/logo.jpg',
     tag: data.tag || 'lattwel-reminder',
     data: { url: data.url || '/assistant' },
   }

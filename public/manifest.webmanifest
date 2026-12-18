@@ -8,9 +8,9 @@
   "theme_color": "#eccfa0",
   "icons": [
     {
-      "src": "/learn-crochet-hero.png",
+      "src": "/logo.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
