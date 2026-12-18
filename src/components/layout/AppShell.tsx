@@ -134,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             })}
           </nav>
-          <div className="border-t border-nude-hairline p-3">
+          <div className="hidden border-t border-nude-hairline p-3 lg:block">
             <button type="button" onClick={toggleSidebarCollapsed} aria-expanded={!collapsed}
               title={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
               aria-label={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
@@ -167,16 +167,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 LatTwel
               </Link>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <LanguageToggle className="max-sm:p-0.5 max-sm:[&>svg]:hidden max-sm:[&>button]:px-1.5" />
-              {mode === 'local-preview' && (
-                <Badge variant="neutral" className="hidden lg:inline-flex">
+            {mode === 'local-preview' && (
+              <div className="hidden shrink-0 items-center gap-2 lg:flex">
+                <Badge variant="neutral" className="inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-taupe-border" />
                   {t('အစမ်းကြည့်ရှုမှု', 'Local Preview')}
                 </Badge>
-              )}
-            </div>
+              </div>
+            )}
             <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
+              <LanguageToggle className="max-sm:p-0.5 max-sm:[&>svg]:hidden max-sm:[&>button]:px-1.5" />
               {currentUser?.role === 'worker' && <HeaderProfile workerId={currentUser.id} name={currentUser.name} live={mode === 'supabase-live'} active={pathname === '/profile'} label={t('ကိုယ်ရေးအချက်အလက်', 'Profile')} />}
               {currentUser?.role === 'vendor' && <span className="flex min-w-0 items-center gap-2 text-xs font-semibold"><span className="truncate" title={currentUser.name}>{currentUser.name}</span><UserRound className="size-5 shrink-0 text-golden-ochre" aria-hidden="true" /></span>}
               {currentUser && <Button variant="ghost" size="sm" className="size-9 shrink-0 p-0" aria-label={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} title={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} onClick={async () => { await signOut(); router.push('/') }}>

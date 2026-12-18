@@ -18,7 +18,7 @@ import { formatMmk } from '@/lib/utils'
 
 export default function ImpactPage() {
   const { language, t } = useLanguage()
-  const { impact, mode } = useHer()
+  const { impact } = useHer()
 
   return (
     <div className="space-y-10 animate-fade-up">
@@ -28,19 +28,14 @@ export default function ImpactPage() {
             <BarChart3 className="h-3.5 w-3.5" />
             {t('LatTwel အကျိုးသက်ရောက်မှု အစီရင်ခံစာ', 'LatTwel Impact Report')}
           </Badge>
-          <Badge variant={mode === 'supabase-live' ? 'success' : 'neutral'}>
-            {mode === 'supabase-live'
-              ? t('တိုက်ရိုက်ဒေတာ · တိုက်ရိုက်ဒေတာဘေ့စ်', 'Live data · Live Database')
-              : t('နမူနာဒေတာ · အစမ်းကြည့်ရှုမှု', 'Sample data · Local Preview')}
-          </Badge>
         </div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.375rem] md:leading-tight">
           {t('ပွင့်လင်းမြင်သာသော လူမှုအကျိုးသက်ရောက်မှု', 'Transparent Social Impact')}
         </h1>
         <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber md:text-[17px] md:leading-[1.65]">
           {t(
-            'အောက်ပါ ကိန်းဂဏန်းများအားလုံးကို တိုက်ရိုက်မှတ်တမ်းများမှ တွက်ချက်ထားခြင်းဖြစ်ပါသည်။ လုပ်ငန်းရှင်စာမျက်နှာတွင် အလုပ်လက်ရာတစ်ခု အတည်ပြုလိုက်သည်နှင့် ဤကိန်းဂဏန်းများ ချက်ချင်းပြောင်းလဲပါသည်။',
-            'All metrics below are computed from live platform records. Whenever a Vendor approves a Work Submission, these outcomes update immediately.'
+            'ဤအစီရင်ခံစာတွင် အလုပ်ပြီးမြောက်မှု၊ လုပ်ခပေးချေမှုနှင့် လုပ်သားများ၏ ကျွမ်းကျင်မှုများကို ဖော်ပြထားပါသည်။',
+            'This report summarizes completed work, compensation, and Worker skills.'
           )}
         </p>
       </div>

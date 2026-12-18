@@ -6,6 +6,7 @@ import { useOpportunityLanguage } from '@/components/work/OpportunityLanguage'
 import {
   categoryFor,
   productCategories,
+  productDescription,
   productLabel,
 } from '@/lib/domain/products'
 import type { Route } from 'next'
@@ -218,7 +219,7 @@ export default function OpportunitiesPage() {
                     {productLabel(opp.skill_required, opp.title, language)}
                   </h2>
                   <p className="line-clamp-2 text-[13px] leading-5 text-warm-umber">
-                    {opp.description}
+                    {productDescription(opp.skill_required, opp.title, opp.description, language)}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-nude-hairline pt-3">
                     <strong className="font-mono text-sm font-medium leading-5 tabular-nums text-golden-ochre">

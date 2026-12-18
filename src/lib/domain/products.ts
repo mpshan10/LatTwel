@@ -1,4 +1,5 @@
 import catalog from './handmade-products.json'
+import coasterDesigns from '../data/demo-coaster-designs.json'
 
 export type ProductLanguage = 'my' | 'en'
 export const productCategories = catalog
@@ -7,11 +8,24 @@ export function categoryFor(skill: string) {
   return catalog.find((category) => category.key === skill.trim().toLowerCase())
 }
 
+export function demoCoasterDesign(skill: string, title: string) {
+  return skill === 'crochet' ? coasterDesigns.find(item => item.title === title) : undefined
+}
+
+export function productDescription(skill: string, title: string, description: string, language: ProductLanguage) {
+  const design = demoCoasterDesign(skill, title)
+  return language === 'my' && description === design?.description ? design.descriptionMy : description
+}
+
 export function productLabel(
   skill: string,
   title: string,
   language: ProductLanguage
 ) {
+  if (language === 'my' && skill === 'crochet') {
+    const design = demoCoasterDesign(skill, title)
+    if (design) return design.titleMy
+  }
   return (
     categoryFor(skill)?.products.find((product) => product.en === title)?.[
       language
