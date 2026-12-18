@@ -88,15 +88,15 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
 
       <div className="flex flex-col items-center gap-6">
         <div
-          className={`flex h-28 w-28 items-center justify-center rounded-full transition-all ${
+          className={`flex h-28 w-28 items-center justify-center rounded-full transition-[background-color,box-shadow,color] duration-150 ${
             state === 'speaking'
-              ? 'bg-honey-butter ring-8 ring-honey-butter/30 scale-105'
+              ? 'bg-honey-butter ring-2 ring-honey-butter/30 scale-105'
               : state === 'listening'
-                ? 'bg-golden-ochre/80 ring-4 ring-honey-butter/20 animate-pulse'
+                ? 'bg-golden-ochre/80 ring-2 ring-honey-butter/20'
                 : 'bg-creamy-ivory/10'
           }`}
         >
-          <Mic className="h-10 w-10 text-linen-canvas" />
+          <Mic className={`h-10 w-10 ${state === 'speaking' ? 'text-espresso-on-honey' : 'text-linen-canvas'}`} />
         </div>
         <p className="text-center text-sm leading-relaxed text-petal-cream max-w-xs">
           {errorMsg || STATUS_LABELS[state][language]}

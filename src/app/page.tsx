@@ -5,9 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
-  Briefcase,
-  Sparkles,
+  Scissors,
   Store,
   UserRound,
 } from 'lucide-react'
@@ -15,7 +13,6 @@ import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { formatMmk } from '@/lib/utils'
 
 export default function LandingPage() {
@@ -44,7 +41,7 @@ export default function LandingPage() {
       <section className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 shadow-ambient md:p-14">
         <div className="max-w-3xl space-y-7">
           <Badge>
-            <Sparkles className="h-3.5 w-3.5" />
+            <Scissors className="h-3.5 w-3.5" />
             {t(
               'လိုအပ်ချက်အခြေပြု အချိန်ညှိလုပ်ငန်း · လက်မှုပညာ ပလက်ဖောင်း',
               'Demand-driven flexible work · Handmade craft platform'
@@ -127,17 +124,12 @@ export default function LandingPage() {
 
       <section className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-golden-ochre">
-              {t('LatTwel လုပ်ဆောင်ပုံ', 'How LatTwel works')}
-            </p>
-            <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.5] tracking-[-0.25px] text-espresso-ink md:text-[2.375rem] md:leading-[1.3] md:tracking-[-0.5px]">
-              {t(
-                'လေ့ကျင့်မှုမှ တရားမျှတသော ဝင်ငွေဆီသို့ အဆင့် (၃) ဆင့်',
-                'Three steps from training to fair income'
-              )}
-            </h2>
-          </div>
+          <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.5] tracking-[-0.25px] text-espresso-ink md:text-[2.375rem] md:leading-[1.3] md:tracking-[-0.5px]">
+            {t(
+              'လေ့ကျင့်မှုမှ တရားမျှတသော ဝင်ငွေဆီသို့ အဆင့် (၃) ဆင့်',
+              'Three steps from training to fair income'
+            )}
+          </h2>
           <p className="max-w-md text-[13px] leading-5 text-warm-umber">
             {t(
               'အပေါ်ဘားရှိ လုပ်သား / လုပ်ငန်းရှင် ခလုတ်ဖြင့် အချိန်မရွေး ပြောင်းလဲကြည့်ရှုနိုင်ပါသည်။',
@@ -146,46 +138,52 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
-            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <CardTitle>{t('၀၁။ ကိုယ်ပိုင် နေ့စဉ်အစီအစဉ်', '01. Personalized Daily Plan')}</CardTitle>
-            <CardDescription className="mt-3.5">
+        <ol className="grid gap-px overflow-hidden rounded-2xl border border-nude-hairline bg-nude-hairline md:grid-cols-3">
+          <li className="bg-creamy-ivory p-6 md:p-8">
+            <span className="font-display text-[2rem] font-bold leading-none text-golden-ochre">
+              01
+            </span>
+            <h3 className="mt-4 font-sans text-xl font-semibold leading-[1.4] text-espresso-ink">
+              {t('ကိုယ်ပိုင် နေ့စဉ်အစီအစဉ်', 'Personalized Daily Plan')}
+            </h3>
+            <p className="mt-2.5 text-[15px] leading-[1.6] text-warm-umber">
               {t(
                 'သင့်အိမ်မှုကိစ္စ အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်ကို ထည့်သွင်းပါ။ LatTwel မှ လက်တွေ့ကျသော သင်ယူမှုလမ်းကြောင်းနှင့် လေ့ကျင့်နမူနာ အဆင့်များကို စီစဉ်ပေးပါမည်။',
                 'Enter your busy caregiving hours and daily available minutes. LatTwel builds a practical Learning Path and Practice Sample plan around your schedule.'
               )}
-            </CardDescription>
-          </Card>
+            </p>
+          </li>
 
-          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
-            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
-              <Briefcase className="h-5 w-5" />
-            </div>
-            <CardTitle>{t('၀၂။ ကျွမ်းကျင်မှုနှင့် အချိန် ကိုက်ညီမှု', '02. Skill & Schedule Matching')}</CardTitle>
-            <CardDescription className="mt-3.5">
+          <li className="bg-creamy-ivory p-6 md:p-8">
+            <span className="font-display text-[2rem] font-bold leading-none text-golden-ochre">
+              02
+            </span>
+            <h3 className="mt-4 font-sans text-xl font-semibold leading-[1.4] text-espresso-ink">
+              {t('ကျွမ်းကျင်မှုနှင့် အချိန် ကိုက်ညီမှု', 'Skill & Schedule Matching')}
+            </h3>
+            <p className="mt-2.5 text-[15px] leading-[1.6] text-warm-umber">
               {t(
                 'အလုပ်အသင့်ဖြစ်သည်နှင့် သင့်ကျွမ်းကျင်မှုနှင့် နေ့စဉ်အားလပ်ချိန် နှစ်မျိုးလုံးကိုက်ညီသော လုပ်ငန်းရှင်အလုပ်အခွင့်အလမ်းများကို လျှောက်ထားပြီး ပြီးစီးကြောင်း တင်ပြနိုင်ပါသည်။',
                 'Once Work-Ready, apply to Vendor Opportunities that match both your verified skill and daily available minutes, then submit finished goods.'
               )}
-            </CardDescription>
-          </Card>
+            </p>
+          </li>
 
-          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
-            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <CardTitle>{t('၀၃။ ပွင့်လင်းမြင်သာသော အကျိုးသက်ရောက်မှု', '03. Transparent Impact')}</CardTitle>
-            <CardDescription className="mt-3.5">
+          <li className="bg-creamy-ivory p-6 md:p-8">
+            <span className="font-display text-[2rem] font-bold leading-none text-golden-ochre">
+              03
+            </span>
+            <h3 className="mt-4 font-sans text-xl font-semibold leading-[1.4] text-espresso-ink">
+              {t('ပွင့်လင်းမြင်သာသော အကျိုးသက်ရောက်မှု', 'Transparent Impact')}
+            </h3>
+            <p className="mt-2.5 text-[15px] leading-[1.6] text-warm-umber">
               {t(
                 'လုပ်ငန်းရှင်က အတည်ပြုပေးသည့် လုပ်ခတိုင်းကို တိုက်ရိုက် အကျိုးသက်ရောက်မှု အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီး လုပ်သားအချင်းချင်း အားပေးရာ LatTwel အသိုင်းအဝိုင်းကို အားဖြည့်ပေးပါသည်။',
                 'Every Vendor-approved payout is recorded in the live Impact Report and strengthens the Worker-only LatTwel Circle community.'
               )}
-            </CardDescription>
-          </Card>
-        </div>
+            </p>
+          </li>
+        </ol>
       </section>
     </div>
   )

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Clock, RefreshCw, Search, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpen, Clock, RefreshCw, Search } from 'lucide-react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import { craftCategories, craftImage, craftLabel } from '@/lib/data/craft-catalog'
 import { useHer } from '@/lib/data/her-store'
@@ -100,7 +100,7 @@ export default function LearnPage() {
               className="text-left space-y-1 cursor-pointer"
             >
               <p className="flex items-center gap-1.5 font-sans text-xs font-semibold text-golden-ochre">
-                <Sparkles className="h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" />
                 {t('ယနေ့ LatTwel နေ့စဉ်အကျဉ်းချုပ်', "Today's LatTwel Daily Briefing")}
               </p>
               <h2 className="font-display text-xl font-bold tracking-tight text-espresso-ink">

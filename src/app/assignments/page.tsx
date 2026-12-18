@@ -4,9 +4,9 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight,
+  CalendarClock,
   CheckCircle2,
   HeartHandshake,
-  Sparkles,
   Upload,
   Wallet,
 } from 'lucide-react'
@@ -206,7 +206,7 @@ export default function AssignmentsPage() {
               <Card key={app.id} className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-2.5">
-                    <span className="text-xs font-semibold uppercase tracking-[0.15em] text-golden-ochre">
+                    <span className="font-sans text-sm font-semibold text-golden-ochre">
                       {opp?.vendor_name || t('လုပ်ငန်းရှင်', 'Vendor')}
                     </span>
                     <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-espresso-ink">
@@ -288,7 +288,7 @@ export default function AssignmentsPage() {
                   <>
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nude-hairline bg-creamy-ivory px-4 py-3">
                     <p className="text-xs leading-relaxed text-warm-umber flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
+                      <CalendarClock className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                       {opp
                         ? t(
                             `နောက်ဆုံးရက် ${formatDate(opp.deadline_date)} အမီ တစ်နေ့ ${opp.daily_minutes_needed} မိနစ်နှုန်းဖြင့် လုပ်ဆောင်ရန်`,

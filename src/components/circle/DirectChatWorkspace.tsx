@@ -172,7 +172,7 @@ export function DirectChatWorkspace({
         <div className="shrink-0 p-4 border-b border-nude-hairline space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-sm font-bold text-espresso-ink">မက်ဆေ့ချ်များ</h2>
-            <span className="text-[11px] font-semibold text-warm-umber">
+            <span className="text-xs font-semibold text-warm-umber">
               စကားဝိုင်း {threads.length} ခု
             </span>
           </div>
@@ -204,7 +204,7 @@ export function DirectChatWorkspace({
                     <CheckCircle2 className="h-3 w-3 shrink-0 text-golden-ochre" />
                   )}
                 </div>
-                <p className="truncate text-[11px] font-medium text-golden-ochre">
+                <p className="truncate text-xs font-medium text-golden-ochre">
                   မက်ဆေ့ချ်အသစ် ရေးသားရန်...
                 </p>
               </div>
@@ -214,7 +214,7 @@ export function DirectChatWorkspace({
           {filteredThreads.length === 0 && !activeDraftWorker ? (
             <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-4 text-center space-y-1.5 m-1">
               <p className="text-xs font-bold text-espresso-ink">စကားဝိုင်း မရှိသေးပါ</p>
-              <p className="text-[11px] leading-relaxed text-warm-umber">
+              <p className="text-xs leading-relaxed text-warm-umber">
                 ပို့စ်၊ မှတ်ချက် သို့မဟုတ် Learning Partner ဘေးရှိ “စကားပြောရန်” ခလုတ်ကို နှိပ်၍ စတင်နိုင်ပါသည်။
               </p>
             </div>
@@ -237,12 +237,12 @@ export function DirectChatWorkspace({
                         {thread.otherWorkerName}
                       </span>
                       {thread.unreadCount > 0 && (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-[10px] font-bold text-espresso-on-honey">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-xs font-bold text-espresso-on-honey">
                           {thread.unreadCount}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-[11px] text-warm-umber">
+                    <p className="truncate text-xs text-warm-umber">
                       {thread.lastMessage.sender_id === currentUser.id ? 'သင်: ' : ''}
                       {thread.lastMessage.body}
                     </p>
@@ -296,7 +296,7 @@ export function DirectChatWorkspace({
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                     )}
                   </div>
-                  <p className="truncate text-[11px] text-warm-umber">
+                  <p className="truncate text-xs text-warm-umber">
                     {selectedPeer
                       ? `${craftLabel(selectedPeer.skill_goal)} · ${selectedPeer.daily_minutes} မိနစ်/နေ့`
                       : 'LatTwel လုပ်သား'}
@@ -328,7 +328,7 @@ export function DirectChatWorkspace({
                       >
                         <p className="whitespace-pre-line break-words">{msg.body}</p>
                       </div>
-                      <div className="mt-1 flex items-center gap-1 text-[10px] text-warm-umber">
+                      <div className="mt-1 flex items-center gap-1 text-xs text-warm-umber">
                         <span>{formatDate(msg.created_at)}</span>
                         {mine &&
                           (msg.read_at ? (
