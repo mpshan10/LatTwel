@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
+import { RecommendationCards } from './RecommendationCards'
 import { useAssistant } from './assistant-store'
 import { LiveCallOverlay } from './LiveCallOverlay'
 import { Button } from '@/components/ui/button'
@@ -33,6 +34,13 @@ import type { GuidanceCitation } from '@/types/assistant'
 import type { VoiceRecorderController } from '@/lib/voice/turn-audio'
 
 const STARTER_CHIPS = [
+  {
+    labelMy: 'ဘာလက်မှုပညာ သင်သင့်လဲ',
+    labelEn: 'Which skill should I learn?',
+    promptMy: 'အိမ်မှာနေရင်း ဝင်ငွေရဖို့ ဘာကျွမ်းကျင်မှုတွေ သင်ယူသင့်လဲ။',
+    promptEn: 'What skills should I learn to earn money from home?',
+    matching: true,
+  },
   {
     labelMy: 'ညစာချက်ဖို့နဲ့ ဈေးဝယ်စာရင်း စီစဉ်ပေးပါ',
     labelEn: 'Plan an easy dinner and grocery list',
@@ -212,7 +220,7 @@ export function AssistantDrawer() {
         // Preview fallback: try browser speech recognition first if available
         try {
           setRecording(true)
-          const transcript = await mod.startBrowserSpeechRecognition('my-MM')
+          const transcript = await mod.startBrowserSpeechRecognition(language === 'en' ? 'en-US' : 'my-MM')
           setRecording(false)
           if (transcript) {
             await sendText(transcript)
@@ -433,7 +441,7 @@ export function AssistantDrawer() {
                     key={chip.labelEn}
                     type="button"
                     disabled={busy}
-                    onClick={() => sendText(language === 'my' ? chip.promptMy : chip.promptEn)}
+                    onClick={() => sendText(language === 'my' ? chip.promptMy : chip.promptEn, chip.matching ? {page:'other',focusTopic:'matching'} : undefined)}
                     className="cursor-pointer rounded-full border border-nude-hairline bg-creamy-ivory px-4 py-2 text-left text-xs font-semibold text-espresso-ink transition-colors duration-150 hover:border-honey-butter-hover hover:bg-linen-canvas"
                   >
                     {language === 'my' ? chip.labelMy : chip.labelEn}
@@ -549,6 +557,7 @@ export function AssistantDrawer() {
                       </div>
                     )}
 
+                    <RecommendationCards items={resp?.recommendations} onNavigate={closeAssistant} />
                     {resp?.confirmActions.map((action, idx) => {
                       if (action.type === 'confirm_apply_opportunity') {
                         return (

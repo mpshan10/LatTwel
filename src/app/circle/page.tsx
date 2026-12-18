@@ -1,8 +1,11 @@
 'use client'
 
+import { communityLabel, communityDescription } from '@/lib/circle/catalog'
+
 import type { Route } from 'next'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { canOpenPeer } from '@/components/assistant/recommendation-links'
 import {
   Check,
   Clock,
@@ -32,6 +35,7 @@ type CircleTab = 'feed' | 'communities' | 'peers' | 'messages'
 
 export default function CirclePage() {
   const { language, t } = useLanguage()
+  const circle = useCircle()
   const {
     loading,
     busy,
@@ -41,7 +45,18 @@ export default function CirclePage() {
     unreadMessagesCount,
     joinCommunity,
     leaveCommunity,
-  } = useCircle()
+  } = circle
+
+  const handledPeer = useRef(false)
+  const [unavailable, setUnavailable] = useState(false)
+  useEffect(() => {
+    if (loading || handledPeer.current) return
+    const id = new URLSearchParams(window.location.search).get('peer')
+    if (!id) return
+    handledPeer.current = true
+    if (canOpenPeer(id, circle)) circle.openChatWith(id)
+    else setUnavailable(true)
+  }, [loading, circle])
 
   const [tab, setTab] = useState<CircleTab>('feed')
   const [feedScope, setFeedScope] = useState<'my' | 'all'>('all')
@@ -61,6 +76,11 @@ export default function CirclePage() {
 
   return (
     <CircleShell hideRightRail={tab === 'peers' || tab === 'messages'}>
+      {unavailable && (
+        <p role="status" className="rounded-2xl bg-petal-cream p-4 text-sm text-espresso-ink">
+          {t('ဤလေ့လာဖော်ကို လောလောဆယ် ဆက်သွယ်၍ မရပါ။', 'This learning partner is no longer available.')}
+        </p>
+      )}
       {/* Hero Header */}
       <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-6 sm:p-8 shadow-ambient space-y-5">
         <div className="space-y-2.5">
@@ -70,13 +90,13 @@ export default function CirclePage() {
           </Badge>
           <h1 className="text-balance font-display text-2xl font-bold leading-[1.35] tracking-tight text-espresso-ink sm:text-[2rem]">
             {t(
-              'စိတ်ဝင်စားရာ Communities များတွင် ဆွေးနွေးပါ၊ Learning Partner များ ရှာဖွေပါ။',
+              'စိတ်ဝင်စားရာ အသိုင်းအဝိုင်း များတွင် ဆွေးနွေးပါ၊ လေ့လာဖော်များ ရှာဖွေပါ။',
               'Discuss in Communities and find compatible Learning Partners.'
             )}
           </h1>
           <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber">
             {t(
-              'လက်မှုပညာ မေးခွန်းများ၊ သင်ယူမှုတိုးတက်မှုနှင့် အတွေ့အကြုံများ မျှဝေရင်း သင်နှင့်ကိုက်ညီသော Learning Partner များနှင့် ချိတ်ဆက်နိုင်ပါသည်။',
+              'လက်မှုပညာ မေးခွန်းများ၊ သင်ယူမှုတိုးတက်မှုနှင့် အတွေ့အကြုံများ မျှဝေရင်း သင်နှင့်ကိုက်ညီသော လေ့လာဖော်များနှင့် ချိတ်ဆက်နိုင်ပါသည်။',
               'Share craft tips, learning progress, and wins while connecting with compatible Learning Partners.'
             )}
           </p>
@@ -94,7 +114,7 @@ export default function CirclePage() {
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
-            <span>{t('စကားဝိုင်း Feed', 'Discussion Feed')}</span>
+            <span>{t('ဆွေးနွေးချက်များ', 'Discussion Feed')}</span>
           </button>
           <button
             type="button"
@@ -106,7 +126,7 @@ export default function CirclePage() {
             }`}
           >
             <Users className="h-3.5 w-3.5" />
-            <span>{t(`Communities (${communities.length})`, `Communities (${communities.length})`)}</span>
+            <span>{t(`အသိုင်းအဝိုင်းများ (${communities.length})`, `Communities (${communities.length})`)}</span>
           </button>
           <button
             type="button"
@@ -118,7 +138,7 @@ export default function CirclePage() {
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>{t('AI Peer Matching', 'Peer Matching')}</span>
+            <span>{t('AI လေ့လာဖော် ရှာရန်', 'Peer Matching')}</span>
           </button>
           <button
             type="button"
@@ -219,7 +239,7 @@ export default function CirclePage() {
                     : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
                 }`}
               >
-                {t('Flair အားလုံး', 'All flairs')}
+                {t('အမှတ်အသားအားလုံး', 'All flairs')}
               </button>
               {CIRCLE_FLAIRS.map((flair) => (
                 <button
@@ -277,17 +297,17 @@ export default function CirclePage() {
                         href={`/circle/${comm.slug}` as Route}
                         className="text-base font-bold text-espresso-ink hover:text-golden-ochre transition-colors"
                       >
-                        {comm.name_my}
+                        {communityLabel(comm, language)}
                       </Link>
                       <p className="text-xs font-medium text-warm-umber">
-                        c/{comm.slug} · {comm.name_en}
+                        c/{comm.slug}
                       </p>
                     </div>
                     <Badge variant={comm.category === 'craft' ? 'default' : 'neutral'}>
                       {comm.category === 'craft' ? t('လက်မှုပညာ', 'Craft') : t('အတွေ့အကြုံ', 'Life & Support')}
                     </Badge>
                   </div>
-                  <p className="text-xs leading-relaxed text-deep-cocoa">{comm.description_my}</p>
+                  <p className="text-xs leading-relaxed text-deep-cocoa">{communityDescription(comm, language)}</p>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-3 border-t border-sandstone-band">

@@ -139,7 +139,27 @@ export const AssistantConfirmActionSchema = z.discriminatedUnion('type', [
 
 export type AssistantConfirmAction = z.infer<typeof AssistantConfirmActionSchema>
 
+export const AssistantRecommendationSchema = z.object({
+  type: z.enum(['skill', 'course', 'opportunity', 'community', 'peer']),
+  id: z.string().min(1).max(150),
+  title: z.string().min(1),
+  description: z.string(),
+  reason: z.string().min(1),
+  href: z.string(),
+}).refine(({ type, href, id }) => {
+  // The server checks record membership. Independently reject arbitrary navigation.
+  if (type === 'skill') return href === '/learn'
+  if (type === 'community') return /^\/circle\/[a-zA-Z0-9_-]+$/.test(href) && href !== '/circle/post'
+  if (!/^[\w-]+$/.test(id)) return false
+  if (type === 'course') return href === '/learn/' + id
+  if (type === 'opportunity') return href === '/opportunities/' + id
+  return href === '/circle?peer=' + id
+})
+
+export type AssistantRecommendation = z.infer<typeof AssistantRecommendationSchema>
+
 export const AssistantTurnResponseSchema = z.object({
+  recommendations: z.array(AssistantRecommendationSchema).max(20).optional(),
   reply: z.string().min(1),
   language: z.enum(['my', 'en', 'mixed']).default('my'),
   transcript: z.string().optional(),
@@ -179,6 +199,7 @@ export interface AssistantContextHint {
 }
 
 export interface AssistantMessage {
+  matching?: boolean
   id: string
   role: 'user' | 'assistant'
   text: string

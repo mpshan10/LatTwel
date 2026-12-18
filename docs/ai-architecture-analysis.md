@@ -1,0 +1,9 @@
+# Intelligence architecture before the advisor
+
+The third topic on /assistant is matching. The full page and drawer share assistant-store. Text, audio and photo requests send the worker snapshot, plans, applications, up to eight recent turns and a page hint to /api/ai/assistant. Session history is a convenience for follow-ups, never proof of identity. The store can commit household and profile changes and expose confirmation actions. A conversation is not evidence of mastery.
+
+The route uses the cookie-backed SSR client and checks auth.getUser and worker role when configured. In Local Preview there is no server database session. Previously the Gemini prompt computed fit against up to twelve client-supplied open jobs, using domain/matching for work readiness, skill membership and daily minutes. It included household context even for unrelated requests. The prompt asks for structured JSON, validated mutations and citations, with a transcript/safety second pass and a deterministic fallback. It did not re-read authoritative advisor entities, offer scoped Gemini tools or resolve community and learning partner links.
+
+Gemini uses the existing REST helper and configured model candidates (default gemini-3-flash-preview). Knowledge retrieval uses local guidance and safety alerts. Schedule, live token, speech and peer matching have separate endpoints. Circle already has community labels, membership, consent-aware directory, ranking, connection requests and private messages. The learning UI combines craft catalog modules with progress. Product categories and course availability differ. Profile goals, experience and completion provide signals, not a numeric proficiency grade.
+
+See ai-database-coverage.md for migration and visibility boundaries. No new persistence, service credentials or model framework are needed.

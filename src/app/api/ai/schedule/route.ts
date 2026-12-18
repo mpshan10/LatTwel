@@ -12,6 +12,7 @@ import {
 import type { DailyPlan, HouseholdItem, LearningModule } from '@/types/domain'
 
 const ScheduleRequestSchema = z.object({
+  language: z.enum(['my', 'en']).default('my'),
   dailyMinutes: z.number().int().min(10).max(480),
   busyHours: z.string().max(300).default(''),
   skillGoal: z.string().min(1).max(60).default('crochet'),
@@ -31,6 +32,7 @@ const ScheduleRequestSchema = z.object({
 })
 
 async function generateWithGemini(input: {
+  language: 'my' | 'en'
   dailyMinutes: number
   busyHours: string
   skillGoal: string
@@ -63,7 +65,7 @@ async function generateWithGemini(input: {
         requiresPracticeSample: m.requires_practice_sample,
       }))
     ),
-    'Write all user-facing strings (summary, timeWindow, title, focus) in natural, polite Burmese (Myanmar Unicode).',
+    `Write all user-facing strings (summary, timeWindow, title, focus) in ${input.language === 'en' ? 'English' : 'natural, polite Burmese (Myanmar Unicode)'}. Preserve user-provided names.`,
     'Return strictly JSON matching: { "summary": string, "sessions": [{ "day": number, "timeWindow": string, "moduleId": string | null, "title": string, "durationMinutes": number, "focus": string }] }.',
   ].join('\n')
 
@@ -118,6 +120,7 @@ export async function POST(request: Request) {
 
     if (remainingModules.length === 0) {
       const plan = buildFallbackDailyPlan({
+        language: parsed.data.language,
         dailyMinutes,
         busyHours,
         skillGoal,
@@ -128,6 +131,7 @@ export async function POST(request: Request) {
     }
 
     const aiPlan = await generateWithGemini({
+      language: parsed.data.language,
       dailyMinutes,
       busyHours,
       skillGoal,
@@ -138,6 +142,7 @@ export async function POST(request: Request) {
     const plan =
       aiPlan ??
       buildFallbackDailyPlan({
+        language: parsed.data.language,
         dailyMinutes,
         busyHours,
         skillGoal,

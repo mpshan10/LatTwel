@@ -37,6 +37,8 @@ import {
 } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
+import { RecommendationCards } from '@/components/assistant/RecommendationCards'
+import { matchingContext } from '@/components/assistant/recommendation-links'
 import { useAssistant } from '@/components/assistant/assistant-store'
 import { LiveCallOverlay } from '@/components/assistant/LiveCallOverlay'
 import { buildReadinessBridge, evaluateOpportunityMatch } from '@/lib/domain/matching'
@@ -122,11 +124,29 @@ const MODE_CONFIG: Record<
   software: {
     labelMy: '၃။ LatTwel အလုပ်နှင့် လမ်းညွှန်',
     labelEn: '3. LatTwel Work & Guide',
-    subtitleMy: 'ဖွင့်ထားသောအလုပ်များ · Work-Ready ဖြစ်နည်း · လျှောက်ထားနည်း',
-    subtitleEn: 'Open Opportunities · Becoming Work-Ready · How to apply',
+    subtitleMy: 'လက်မှုပညာ · အလုပ်အခွင့်အလမ်း · အသိုင်းအဝိုင်းနှင့် လေ့လာဖော်',
+    subtitleEn: 'Learn skills · Find work · Join communities and meet learning partners',
     focusTopic: 'matching',
     icon: Briefcase,
     starters: [
+      {
+        labelMy: 'ဘာလက်မှုပညာ သင်သင့်လဲ',
+        labelEn: 'Which skill should I learn?',
+        promptMy: 'အိမ်မှာနေရင်း ဝင်ငွေရဖို့ ဘာကျွမ်းကျင်မှုတွေ သင်ယူသင့်လဲ။',
+        promptEn: 'What skills should I learn to earn money from home?',
+      },
+      {
+        labelMy: 'ပန်းထိုးနည်း သင်ပေးပါ',
+        labelEn: 'Teach me embroidery',
+        promptMy: 'ပန်းထိုးနည်းကို အခြေခံကစပြီး လက်တွေ့လေ့ကျင့်ခန်းနဲ့ သင်ပေးပါ။',
+        promptEn: 'Teach me embroidery from the beginning and give me a practice exercise.',
+      },
+      {
+        labelMy: 'အသိုင်းအဝိုင်းနှင့် လေ့လာဖော် ရှာမည်',
+        labelEn: 'Find a community and learning partner',
+        promptMy: 'ကျွန်မနဲ့ ဝါသနာတူ လေ့လာဖော်နဲ့ အသိုင်းအဝိုင်း ရှာပေးပါ။',
+        promptEn: 'Find a community and a learning partner who shares my interests.',
+      },
       {
         labelMy: 'လက်ရှိ ကျွန်မနဲ့ ကိုက်ညီတဲ့ အလုပ်အခွင့်အလမ်းတွေ ဘာရှိလဲ',
         labelEn: 'Which open Opportunities match me right now?',
@@ -219,6 +239,7 @@ export default function AssistantPage() {
     messages,
     undoStack,
     activeHint,
+    resetHint,
     activeReminders,
     nextAlarm,
     snoozedUntil,
@@ -241,6 +262,7 @@ export default function AssistantPage() {
   } = useAssistant()
 
   const [activeMode, setActiveMode] = useState<AssistantModeKey>('household')
+  const [opportunityId, setOpportunityId] = useState<string>()
   const [contextOpen, setContextOpen] = useState(true)
   const [input, setInput] = useState('')
   const [recording, setRecording] = useState(false)
@@ -291,6 +313,7 @@ export default function AssistantPage() {
 
   useEffect(() => {
     if (!activeHint) return
+    setOpportunityId(activeHint.focusTopic === 'matching' ? activeHint.opportunityId : undefined)
     if (activeHint.focusTopic === 'rights') {
       setActiveMode('rights')
     } else if (activeHint.focusTopic === 'matching') {
@@ -301,7 +324,8 @@ export default function AssistantPage() {
     if (activeHint.presetPrompt) {
       setInput(activeHint.presetPrompt)
     }
-  }, [activeHint])
+    resetHint()
+  }, [activeHint, resetHint])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -338,10 +362,10 @@ export default function AssistantPage() {
   }
 
   const modeCfg = MODE_CONFIG[activeMode]
-  const currentHint = {
-    page: 'other' as const,
-    focusTopic: modeCfg.focusTopic,
-  }
+  const currentHint = activeMode === 'software'
+    ? matchingContext(opportunityId)
+    : { page: 'other' as const, focusTopic: modeCfg.focusTopic }
+  const selectedOpportunity = opportunities.find(opp => opp.id === opportunityId)
 
   const clearSelectedPhoto = () => {
     if (photoPreview) URL.revokeObjectURL(photoPreview)
@@ -402,7 +426,7 @@ export default function AssistantPage() {
       if (!liveVoiceAvailable) {
         try {
           setRecording(true)
-          const transcript = await mod.startBrowserSpeechRecognition('my-MM')
+          const transcript = await mod.startBrowserSpeechRecognition(language === 'en' ? 'en-US' : 'my-MM')
           setRecording(false)
           if (transcript) {
             await sendText(transcript, currentHint)
@@ -512,7 +536,7 @@ export default function AssistantPage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={clearChat}
+            onClick={() => { setOpportunityId(undefined); clearChat() }}
           >
             <Trash2 className="h-3.5 w-3.5" />
             {t('စကားဝိုင်းရှင်း', 'Clear')}
@@ -602,7 +626,7 @@ export default function AssistantPage() {
       {/* 3 Mode Tabs */}
       <div
         role="tablist"
-        aria-label="LatTwel AI Modes"
+        aria-label={t('LatTwel AI အသုံးပြုနည်းများ', 'LatTwel AI modes')}
         className="grid grid-cols-1 gap-3 md:grid-cols-3"
       >
         {(Object.keys(MODE_CONFIG) as AssistantModeKey[]).map((key) => {
@@ -615,7 +639,10 @@ export default function AssistantPage() {
               type="button"
               role="tab"
               aria-selected={selected}
-              onClick={() => setActiveMode(key)}
+              onClick={() => {
+                if (key !== activeMode) setOpportunityId(undefined)
+                setActiveMode(key)
+              }}
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 selected
                   ? 'border-honey-butter bg-petal-cream/70 shadow-ambient'
@@ -818,6 +845,7 @@ export default function AssistantPage() {
                           </div>
                         )}
 
+                        <RecommendationCards items={resp?.recommendations} />
                         {resp?.confirmActions.map((action, idx) => {
                           if (action.type === 'confirm_apply_opportunity') {
                             const alreadyApplied = applications.some(
@@ -912,6 +940,14 @@ export default function AssistantPage() {
             <div ref={bottomRef} />
           </div>
 
+          {activeMode === 'software' && selectedOpportunity && (
+            <div className="flex items-center justify-between gap-2 bg-petal-cream px-4 py-2 text-xs font-semibold text-golden-ochre">
+              <span className="truncate">{selectedOpportunity.title}</span>
+              <button type="button" className="shrink-0 cursor-pointer underline" onClick={() => setOpportunityId(undefined)}>
+                {t('ရွေးချယ်မှု ဖယ်မည်', 'Clear selection')}
+              </button>
+            </div>
+          )}
           {/* Voice-First Composer */}
           <footer className="rounded-b-2xl border-t border-nude-hairline bg-linen-canvas p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1457,15 +1493,16 @@ export default function AssistantPage() {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() =>
+                          onClick={() => {
+                            setOpportunityId(opp.id)
                             void sendText(
                               t(
                                 `«${opp.title}» အတွက် ကျွန်မ အချိန်ဇယားနှင့် ကိုက်ညီမှု စစ်ဆေးပေးပါ။`,
                                 `Check my schedule and skill fit for "${opp.title}".`
                               ),
-                              currentHint
+                              matchingContext(opp.id)
                             )
-                          }
+                          }}
                           className="shrink-0 cursor-pointer rounded-full bg-petal-cream px-2.5 py-1 text-[11px] font-semibold text-golden-ochre transition-colors duration-150 hover:bg-honey-butter/60 disabled:opacity-50"
                         >
                           {t('စစ်ဆေးမည်', 'Check fit')}

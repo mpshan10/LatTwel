@@ -1,5 +1,7 @@
 'use client'
 
+import { productLabel, categoryFor } from '@/lib/domain/products'
+
 import { useState } from 'react'
 import Link from 'next/link'
 import { Users, ArrowLeftRight } from 'lucide-react'
@@ -126,6 +128,7 @@ export function WorkList({
           (filter === 'Paid' && a.status === 'paid')))
     const names = [
       a.opportunity.title,
+          productLabel(a.opportunity.skill_required, a.opportunity.title, language),
       worker ? a.opportunity.vendor_name : a.worker?.name,
     ]
     return (
@@ -139,7 +142,7 @@ export function WorkList({
     action: 'accept' | 'reject' | 'pay'
   ) {
     const name = a.worker?.name || t('ဤလုပ်သား', 'this worker')
-    const title = a.opportunity.title
+    const title = productLabel(a.opportunity.skill_required, a.opportunity.title, language)
     const prompt =
       action === 'accept'
         ? t(`“${title}” ကို ${name} အား တာဝန်ပေးမည်လား? ကျန်လျှောက်ထားသူများကို ရွေးချယ်မခံရဟု မှတ်သားပါမည်။`, `Assign “${title}” to ${name}? All other pending applicants will be marked not selected.`)
@@ -226,7 +229,7 @@ export function WorkList({
             <option value="">{t('အလုပ်အခွင့်အလမ်းအားလုံး', 'All opportunities')}</option>
             {(worker ? records.map((a) => a.opportunity) : owned).map((o) => (
               <option key={o.id} value={o.id}>
-                {o.title}
+                {productLabel(o.skill_required, o.title, language)}
               </option>
             ))}
           </select>
@@ -292,11 +295,11 @@ export function WorkList({
                           .toUpperCase()}
                       </span>
                     )}
-                    {hiring ? a.worker?.name || t('လုပ်သား', 'Worker') : o.title}
+                    {hiring ? a.worker?.name || t('လုပ်သား', 'Worker') : productLabel(o.skill_required, o.title, language)}
                   </CardTitle>
                   <CardDescription>
                     {hiring
-                      ? o.title
+                      ? productLabel(o.skill_required, o.title, language)
                       : worker
                         ? o.vendor_name
                         : a.worker?.name || t('လုပ်သား', 'Worker')}
@@ -327,16 +330,16 @@ export function WorkList({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] leading-5 text-warm-umber">
-                <span className="capitalize">{craftLabel(o.skill_required, language)}</span>
+                <span className="capitalize">{categoryFor(o.skill_required)?.[language] ?? craftLabel(o.skill_required, language)}</span>
                 {hiring ? (
                   <>
                     {a.worker && <span>{a.worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</span>}
-                    <span>{t('လျှောက်ထားသည့်ရက်', 'Applied')} {formatDate(a.created_at)}</span>
+                    <span>{t('လျှောက်ထားသည့်ရက်', 'Applied')} {formatDate(a.created_at, language)}</span>
                   </>
                 ) : (
                   <>
                     <span>{o.quantity} {t('ခု', 'pieces')}</span>
-                    <span>{t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date)}</span>
+                    <span>{t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date, language)}</span>
                     <strong className="font-mono font-medium tabular-nums text-golden-ochre">
                       {formatMmk(o.pay_amount_mmk, language)}
                     </strong>
@@ -370,11 +373,11 @@ export function WorkList({
                       </p>
                       <p>
                         {o.quantity} {t('ခု', 'pieces')} · {formatMmk(o.pay_amount_mmk, language)} ·{' '}
-                        {t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date)}
+                        {t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date, language)}
                       </p>
                     </>
                   ) : (
-                    <p>{t('ပြင်ဆင်သည့်ရက်', 'Updated')} {formatDate(a.updated_at)}</p>
+                    <p>{t('ပြင်ဆင်သည့်ရက်', 'Updated')} {formatDate(a.updated_at, language)}</p>
                   )}
                   {hiring && photo && (
                     <figure>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
 import { useState, type FormEvent } from 'react'
 import { ArrowBigUp, CheckCircle2, CornerDownRight, MessageCircle, MessageSquareReply, Trash2 } from 'lucide-react'
 import { buildCommentTree } from '@/lib/circle/ranking'
@@ -16,6 +17,7 @@ interface CommentThreadProps {
 }
 
 export function CommentThread({ postId, comments }: CommentThreadProps) {
+  const { language, t } = useLanguage()
   const { currentUser } = useHer()
   const { createComment, deleteComment, toggleCommentUpvote, openChatWith, busy } = useCircle()
 
@@ -49,7 +51,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-warm-umber">
           <div className="flex items-center gap-2">
             <span className="font-sans font-semibold text-espresso-ink">
-              {comment.is_deleted ? 'ဖျက်လိုက်သော အသုံးပြုသူ' : comment.author_name || 'လုပ်သား'}
+              {comment.is_deleted ? t('ဖျက်လိုက်သော အသုံးပြုသူ', 'Deleted user') : comment.author_name || t('လုပ်သား', 'Worker')}
             </span>
             {!comment.is_deleted && comment.author_is_work_ready && (
               <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre">
@@ -58,7 +60,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               </span>
             )}
             <span className="text-taupe-border">•</span>
-            <span>{formatDate(comment.created_at)}</span>
+            <span>{formatDate(comment.created_at, language)}</span>
           </div>
 
           {isOwner && (
@@ -69,7 +71,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs text-warm-umber transition-colors duration-150 hover:text-brick-error"
             >
               <Trash2 className="h-3 w-3" />
-              <span>ဖျက်ရန်</span>
+              <span>{t('ဖျက်ရန်', 'Delete')}</span>
             </button>
           )}
         </div>
@@ -79,7 +81,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
             comment.is_deleted ? 'italic text-warm-umber' : 'text-espresso-ink'
           }`}
         >
-          {comment.content}
+          {comment.is_deleted ? t('[ဖျက်လိုက်သော မှတ်ချက်]', '[Deleted comment]') : comment.content}
         </p>
 
         {!comment.is_deleted && (
@@ -108,7 +110,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
                 className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:underline"
               >
                 <MessageSquareReply className="h-3.5 w-3.5" />
-                <span>ပြန်ကြားရန်</span>
+                <span>{t('ပြန်ကြားရန်', 'Reply')}</span>
               </button>
             )}
 
@@ -119,7 +121,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
                 className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-deep-cocoa transition-colors duration-150 hover:text-golden-ochre"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>စကားပြောရန်</span>
+                <span>{t('စကားပြောရန်', 'Message')}</span>
               </button>
             )}
           </div>
@@ -132,13 +134,13 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
           >
             <div className="flex items-center gap-1.5 text-xs font-semibold text-golden-ochre">
               <CornerDownRight className="h-3.5 w-3.5" />
-              <span>{comment.author_name || 'လုပ်သား'} ထံ ပြန်ကြားရန်</span>
+              <span>{language === 'my' ? `${comment.author_name || 'လုပ်သား'} ထံ ပြန်ကြားရန်` : `Reply to ${comment.author_name || 'Worker'}`}</span>
             </div>
             <Textarea
               required
               rows={2}
               maxLength={1200}
-              placeholder="အားပေးစကား သို့မဟုတ် အကြံပြုချက် ရေးသားပါ..."
+              placeholder={t('အားပေးစကား သို့မဟုတ် အကြံပြုချက် ရေးသားပါ...', 'Write a suggestion or a few words of encouragement…')}
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
             />
@@ -149,10 +151,10 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
                 variant="ghost"
                 onClick={() => setReplyingTo(null)}
               >
-                ပိတ်ရန်
+                {t('ပိတ်ရန်', 'Close')}
               </Button>
               <Button type="submit" size="sm" variant="accent" disabled={busy || !replyText.trim()}>
-                ပြန်ကြားမည်
+                {t('ပြန်ကြားမည်', 'Send reply')}
               </Button>
             </div>
           </form>
@@ -164,7 +166,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
   if (tree.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-8 text-center text-sm text-warm-umber">
-        မှတ်ချက်များ မရှိသေးပါ။ ပထမဆုံး အားပေးစကား သို့မဟုတ် အကြံပြုချက် ရေးသားပေးပါ။
+        {t('မှတ်ချက်များ မရှိသေးပါ။ ပထမဆုံး အားပေးစကား သို့မဟုတ် အကြံပြုချက် ရေးသားပေးပါ။', 'No comments yet. Share a suggestion or a few words of encouragement.')}
       </div>
     )
   }

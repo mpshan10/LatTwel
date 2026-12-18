@@ -10,7 +10,7 @@ import {
   scoreCommunitySuggestions,
   scorePeerMatches,
 } from '../src/lib/circle/peer-matching.ts'
-import { DEFAULT_COMMUNITIES } from '../src/lib/circle/catalog.ts'
+import { DEFAULT_COMMUNITIES, communityLabel, communityDescription } from '../src/lib/circle/catalog.ts'
 import {
   buildChatThreads,
   countTotalUnread,
@@ -231,6 +231,10 @@ test('4. scorePeerMatches respects privacy flag, request status, and ranks share
   assert.equal(matches[0].worker.id, 'w2')
   assert.ok(matches[0].score >= 80)
   assert.ok(matches[0].icebreakerMy.includes('May'))
+  const english = scorePeerMatches(me, candidates, me.joined_community_slugs, requests, 'en')
+  assert.equal(english[0].score, matches[0].score)
+  assert.equal(english[0].worker.id, matches[0].worker.id)
+  assert.notEqual(english[0].icebreakerMy, matches[0].icebreakerMy)
 })
 
 test('5. scoreCommunitySuggestions excludes joined communities and prioritizes skill_goal', () => {
@@ -299,4 +303,19 @@ test('7. 1-to-1 Worker chat helpers group threads, sort conversation chronologic
     convo.map((m) => m.id),
     ['m1', 'm3']
   )
+})
+
+test('Circle localizes default communities but preserves custom names and descriptions', () => {
+  for (const item of DEFAULT_COMMUNITIES) {
+    const row = { ...item, id: 'database-id' }
+    assert.equal(communityLabel(row, 'en'), item.name_en)
+    assert.equal(communityLabel(row, 'my'), item.name_my)
+    assert.match(communityDescription(row, 'en'), /[a-z]/i)
+    assert.equal(communityDescription(row, 'my'), item.description_my)
+    const custom = { ...row, name_my: 'My Group', description_my: 'Original text' }
+    for (const language of ['my', 'en']) {
+      assert.equal(communityLabel(custom, language), custom.name_my)
+      assert.equal(communityDescription(custom, language), custom.description_my)
+    }
+  }
 })

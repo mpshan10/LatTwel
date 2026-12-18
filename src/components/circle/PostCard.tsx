@@ -1,10 +1,12 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { useState } from 'react'
 import { ArrowBigUp, CheckCircle2, MessageCircle, MessageSquare, Trash2 } from 'lucide-react'
 import { FLAIR_BY_TAG } from '@/lib/circle/catalog'
+import { communityLabelBySlug } from '@/lib/circle/catalog'
 import { useCircle } from '@/lib/circle/circle-store'
 import { useHer } from '@/lib/data/her-store'
 import { Badge } from '@/components/ui/badge'
@@ -19,8 +21,9 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps) {
+  const { language, t } = useLanguage()
   const { currentUser } = useHer()
-  const { togglePostUpvote, deletePost, openChatWith, busy } = useCircle()
+  const { communities, togglePostUpvote, deletePost, openChatWith, busy } = useCircle()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const flair = FLAIR_BY_TAG[post.tag] ?? FLAIR_BY_TAG.Tips
@@ -44,13 +47,13 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             href={communityHref}
             className="inline-flex items-center gap-1 rounded-full bg-petal-cream px-2.5 py-1 font-semibold text-golden-ochre hover:bg-petal-cream transition-colors"
           >
-            c/{post.community_slug ?? 'general-lounge'}
+            {communityLabelBySlug(communities, post.community_slug ?? 'general-lounge', language)}
           </Link>
           <span className="text-taupe-border">•</span>
-          <span className="font-semibold text-espresso-ink">{post.author_name || 'လုပ်သား'}</span>
+          <span className="font-semibold text-espresso-ink">{post.author_name || t('လုပ်သား', 'Worker')}</span>
           {post.author_is_work_ready && (
             <span
-              title="Work-Ready လုပ်သား"
+              title={t('အလုပ်အသင့်ဖြစ်သော လုပ်သား', 'Work-ready worker')}
               className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -58,10 +61,10 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             </span>
           )}
           <span className="text-taupe-border">•</span>
-          <span>{formatDate(post.created_at)}</span>
+          <span>{formatDate(post.created_at, language)}</span>
         </div>
 
-        <Badge variant={flair.badgeVariant}>{flair.labelMy}</Badge>
+        <Badge variant={flair.badgeVariant}>{language === 'my' ? flair.labelMy : flair.labelEn}</Badge>
       </div>
 
       <div className="mt-3 space-y-2.5">
@@ -120,7 +123,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             className="inline-flex items-center gap-1.5 rounded-full border border-nude-hairline bg-linen-canvas px-3.5 py-1.5 text-xs font-semibold text-deep-cocoa hover:border-honey-butter-hover hover:text-golden-ochre transition-colors"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>{post.comments_count} မှတ်ချက်</span>
+            <span>{post.comments_count} {t('မှတ်ချက်', post.comments_count === 1 ? 'comment' : 'comments')}</span>
           </Link>
 
           {!isOwner && (
@@ -130,7 +133,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
               className="inline-flex items-center gap-1.5 rounded-full border border-nude-hairline bg-linen-canvas px-3.5 py-1.5 text-xs font-semibold text-golden-ochre hover:border-honey-butter-hover hover:bg-petal-cream transition-colors duration-150 cursor-pointer"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              <span>စကားပြောရန်</span>
+              <span>{t('စကားပြောရန်', 'Message')}</span>
             </button>
           )}
         </div>
@@ -142,13 +145,13 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-warm-umber hover:bg-petal-cream hover:text-brick-error transition-colors duration-150 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>ဖျက်ရန်</span>
+            <span>{t('ဖျက်ရန်', 'Delete')}</span>
           </button>
         )}
 
         {isOwner && confirmingDelete && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-brick-error font-medium">ဖျက်မည်လား?</span>
+            <span className="text-xs text-brick-error font-medium">{t('ဖျက်မည်လား?', 'Delete this post?')}</span>
             <Button
               type="button"
               size="sm"
@@ -156,7 +159,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
               disabled={busy}
               onClick={() => setConfirmingDelete(false)}
             >
-              မဖျက်တော့ပါ
+              {t('မဖျက်တော့ပါ', 'Cancel')}
             </Button>
             <Button
               type="button"
@@ -165,7 +168,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
               onClick={() => void handleDelete()}
               className="bg-brick-error text-white hover:bg-brick-error/90"
             >
-              အတည်ပြု ဖျက်ရန်
+              {t('အတည်ပြု ဖျက်ရန်', 'Confirm deletion')}
             </Button>
           </div>
         )}

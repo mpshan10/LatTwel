@@ -83,3 +83,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext)
 }
+
+export function LocalizedText({ my, en }: { my: string; en: string }) {
+  return useLanguage().t(my, en)
+}
+
+export function LoadingText() {
+  return <p role="status"><LocalizedText my="ဖွင့်နေပါသည်…" en="Loading…" /></p>
+}

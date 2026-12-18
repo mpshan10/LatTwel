@@ -1,3 +1,4 @@
+import { communityLabel } from './catalog.ts'
 import type {
   Community,
   CommunityRecommendation,
@@ -29,8 +30,10 @@ export function scorePeerMatches(
   currentWorker: PeerWorkerSummary,
   candidates: PeerWorkerSummary[],
   myJoinedSlugs: string[],
-  requests: LearningPartnerRequest[] = []
+  requests: LearningPartnerRequest[] = [],
+  language: 'my' | 'en' = 'my'
 ): PeerMatchRecommendation[] {
+  const skill = (key: string) => CRAFT_LABELS_MY[key.toLowerCase()] ? key.replace(/\b\w/g, letter => letter.toUpperCase()) : key
   const myInterests = new Set(
     normalizeSet([...(currentWorker.craft_interests ?? []), currentWorker.skill_goal])
   )
@@ -68,25 +71,25 @@ export function scorePeerMatches(
 
     if (candidate.skill_goal.toLowerCase() === currentWorker.skill_goal.toLowerCase()) {
       score += 24
-      reasonsMy.push(`${craftNameMy(candidate.skill_goal)} ကျွမ်းကျင်မှုကို အတူတူ လေ့လာနေသူ ဖြစ်ပါသည်`)
+      reasonsMy.push((language === 'en' ? `You are both learning ${skill(candidate.skill_goal)}.` : `${craftNameMy(candidate.skill_goal)} ကျွမ်းကျင်မှုကို အတူတူ လေ့လာနေသူ ဖြစ်ပါသည်`))
     } else if (sharedInterests.length > 0) {
       score += Math.min(20, sharedInterests.length * 10)
       reasonsMy.push(
-        `${sharedInterests.map(craftNameMy).join(' နှင့် ')} စိတ်ဝင်စားမှု တူညီပါသည်`
+        (language === 'en' ? `You share an interest in ${sharedInterests.map(skill).join(' and ')}.` : `${sharedInterests.map(craftNameMy).join(' နှင့် ')} စိတ်ဝင်စားမှု တူညီပါသည်`)
       )
     }
 
     if (!currentWorker.is_work_ready && candidate.is_work_ready && theirSkills.has(currentWorker.skill_goal.toLowerCase())) {
       score += 18
-      reasonsMy.push(`${craftNameMy(currentWorker.skill_goal)} Work-Ready ရရှိပြီးဖြစ်၍ အတွေ့အကြုံ မျှဝေပေးနိုင်ပါသည်`)
+      reasonsMy.push((language === 'en' ? `This worker is work-ready in ${skill(currentWorker.skill_goal)} and can share practical advice.` : `${craftNameMy(currentWorker.skill_goal)} Work-Ready ရရှိပြီးဖြစ်၍ အတွေ့အကြုံ မျှဝေပေးနိုင်ပါသည်`))
     } else if (currentWorker.is_work_ready && candidate.is_work_ready) {
       score += 10
-      reasonsMy.push('Work-Ready လုပ်သားအချင်းချင်း အော်ဒါအတွေ့အကြုံ ဖလှယ်နိုင်ပါသည်')
+      reasonsMy.push((language === 'en' ? 'You can exchange tips about paid orders as work-ready peers.' : 'Work-Ready လုပ်သားအချင်းချင်း အော်ဒါအတွေ့အကြုံ ဖလှယ်နိုင်ပါသည်'))
     }
 
     if (Math.abs(candidate.daily_minutes - currentWorker.daily_minutes) <= 20) {
       score += 12
-      reasonsMy.push(`တစ်နေ့ အားလပ်ချိန် (${candidate.daily_minutes} မိနစ်) ချင်း နီးစပ်ပါသည်`)
+      reasonsMy.push((language === 'en' ? `You have similar availability (${candidate.daily_minutes} min/day).` : `တစ်နေ့ အားလပ်ချိန် (${candidate.daily_minutes} မိနစ်) ချင်း နီးစပ်ပါသည်`))
     }
 
     if (
@@ -95,7 +98,7 @@ export function scorePeerMatches(
       currentWorker.location.trim().toLowerCase() === candidate.location.trim().toLowerCase()
     ) {
       score += 12
-      reasonsMy.push(`${candidate.location} ဒေသတစ်ခုတည်းမှ လုပ်သားဖြစ်ပါသည်`)
+      reasonsMy.push((language === 'en' ? `You both live in ${candidate.location}.` : `${candidate.location} ဒေသတစ်ခုတည်းမှ လုပ်သားဖြစ်ပါသည်`))
     } else if (candidate.work_mode === currentWorker.work_mode) {
       score += 6
     }
@@ -105,11 +108,11 @@ export function scorePeerMatches(
     }
 
     if (reasonsMy.length === 0) {
-      reasonsMy.push('လက်မှုသင်ယူမှုနှင့် မိသားစုအချိန် ဟန်ချက်ညီအောင် အတူအားပေးနိုင်မည့် လုပ်သားဖြစ်ပါသည်')
+      reasonsMy.push((language === 'en' ? 'You can help each other balance learning and family time.' : 'လက်မှုသင်ယူမှုနှင့် မိသားစုအချိန် ဟန်ချက်ညီအောင် အတူအားပေးနိုင်မည့် လုပ်သားဖြစ်ပါသည်'))
     }
 
     const focusCraft = sharedInterests[0] ?? candidate.skill_goal
-    const icebreakerMy = `မင်္ဂလာပါ ${candidate.name} ရေ! ${craftNameMy(focusCraft)} နဲ့ ပတ်သက်ပြီး အတူတူ လေ့လာဖို့ Learning Partner အဖြစ် ချိတ်ဆက်ချင်ပါတယ်ရှင်။`
+    const icebreakerMy = (language === 'en' ? `Hi ${candidate.name}! Would you like to practise ${skill(focusCraft)} together?` : `မင်္ဂလာပါ ${candidate.name} ရေ! ${craftNameMy(focusCraft)} နဲ့ ပတ်သက်ပြီး အတူတူ လေ့လာဖို့ လေ့လာဖော်အဖြစ် ချိတ်ဆက်ချင်ပါတယ်ရှင်။`)
 
     results.push({
       worker: candidate,
@@ -128,7 +131,8 @@ export function scorePeerMatches(
 export function scoreCommunitySuggestions(
   currentWorker: Pick<PeerWorkerSummary, 'skill_goal' | 'craft_interests' | 'is_work_ready'>,
   communities: Community[],
-  joinedCommunityIds: Set<string>
+  joinedCommunityIds: Set<string>,
+  language: 'my' | 'en' = 'my'
 ): CommunityRecommendation[] {
   const interests = new Set(
     normalizeSet([...(currentWorker.craft_interests ?? []), currentWorker.skill_goal])
@@ -140,23 +144,23 @@ export function scoreCommunitySuggestions(
     if (joinedCommunityIds.has(community.id)) continue
 
     let score = 30
-    let reasonMy = 'လုပ်သားအချင်းချင်း အတွေ့အကြုံဖလှယ်ရန် သင့်တော်သော အသိုင်းအဝိုင်းဖြစ်ပါသည်'
+    let reasonMy = (language === 'en' ? 'Exchange practical advice with other workers.' : 'လုပ်သားအချင်းချင်း အတွေ့အကြုံဖလှယ်ရန် သင့်တော်သော အသိုင်းအဝိုင်းဖြစ်ပါသည်')
 
     if (community.skill_slug && community.skill_slug.toLowerCase() === currentWorker.skill_goal.toLowerCase()) {
       score = 96
-      reasonMy = `သင်၏ အဓိကပန်းတိုင် (${community.name_my}) နှင့် တိုက်ရိုက်ကိုက်ညီသော အသိုင်းအဝိုင်းဖြစ်ပါသည်`
+      reasonMy = (language === 'en' ? `This community matches your learning goal of ${communityLabel(community, language)}.` : `သင်၏ အဓိကပန်းတိုင် (${communityLabel(community, language)}) နှင့် တိုက်ရိုက်ကိုက်ညီသော အသိုင်းအဝိုင်းဖြစ်ပါသည်`)
     } else if (community.skill_slug && interests.has(community.skill_slug.toLowerCase())) {
       score = 88
-      reasonMy = `သင်စိတ်ဝင်စားသော ${community.name_my} လက်မှုအတွက် အကြံပြုချက်များ ရယူနိုင်ပါသည်`
+      reasonMy = (language === 'en' ? `Get tips on ${communityLabel(community, language)}, one of your interests.` : `သင်စိတ်ဝင်စားသော ${communityLabel(community, language)} လက်မှုအတွက် အကြံပြုချက်များ ရယူနိုင်ပါသည်`)
     } else if (community.slug === 'first-opportunity') {
       score = currentWorker.is_work_ready ? 84 : 72
-      reasonMy = 'ပထမဆုံး အလုပ်လျှောက်ထားနည်းနှင့် ဈေးနှုန်းအတွေ့အကြုံများ လေ့လာနိုင်ပါသည်'
+      reasonMy = (language === 'en' ? 'Learn about applying for your first job and setting prices.' : 'ပထမဆုံး အလုပ်လျှောက်ထားနည်းနှင့် ဈေးနှုန်းအတွေ့အကြုံများ လေ့လာနိုင်ပါသည်')
     } else if (community.slug === 'caregiving-balance') {
       score = 80
-      reasonMy = 'မိသားစုတာဝန်နှင့် သင်ယူချိန် ဟန်ချက်ညီအောင် ညှိယူနည်းများ မျှဝေပေးနေပါသည်'
+      reasonMy = (language === 'en' ? 'Share ways to balance family responsibilities and learning.' : 'မိသားစုတာဝန်နှင့် သင်ယူချိန် ဟန်ချက်ညီအောင် ညှိယူနည်းများ မျှဝေပေးနေပါသည်')
     } else if (community.slug === 'general-lounge') {
       score = 74
-      reasonMy = 'အခြားလုပ်သားများနှင့် နှုတ်ဆက်ရင်းနှီးပြီး အားပေးစကားများ ဖလှယ်နိုင်ပါသည်'
+      reasonMy = (language === 'en' ? 'Meet other workers and encourage one another.' : 'အခြားလုပ်သားများနှင့် နှုတ်ဆက်ရင်းနှီးပြီး အားပေးစကားများ ဖလှယ်နိုင်ပါသည်')
     }
 
     recs.push({

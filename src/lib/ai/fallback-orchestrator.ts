@@ -28,6 +28,7 @@ export interface OrchestratorInput {
   opportunities: Opportunity[]
   applications: Application[]
   contextHint?: AssistantContextHint
+  language?: 'my' | 'en'
   transcript?: string
 }
 
@@ -53,7 +54,7 @@ export function runDeterministicAssistant(
 ): AssistantTurnResponse {
   const query = input.text.trim()
   const lower = query.toLowerCase()
-  const lang = detectLanguage(query)
+  const lang = input.language ?? detectLanguage(query)
   const isEnglishOnly = lang === 'en'
 
   const safetyAlerts = detectSafetyAlerts(query)

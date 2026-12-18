@@ -1,5 +1,7 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
+
 import {
   createContext,
   useCallback,
@@ -116,9 +118,12 @@ async function fileToDataUrl(file: File): Promise<string> {
 
 export function CircleProvider({ children }: { children: ReactNode }) {
   const { mode, currentUser, profiles, posts: herPosts } = useHer()
+  const { language } = useLanguage()
+  const [copyFor, setCopyFor] = useState('')
+  const copyKey = currentUser?.id + '/' + language
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ my: string; en: string } | null>(null)
   const [safetyAlerts, setSafetyAlerts] = useState<SafetyAlert[]>([])
 
   const [communities, setCommunities] = useState<Community[]>([])
@@ -304,9 +309,9 @@ export function CircleProvider({ children }: { children: ReactNode }) {
       setDirectMessages(rawDms)
       setPartnerRequests(rawPartners)
       setPeerMatchingEnabledState(mePeer?.peer_matching_enabled ?? true)
-    } catch (err) {
+    } catch {
       if (request !== reqCounter.current) return
-      setError(err instanceof Error ? err.message : 'LatTwel Circle ဒေတာ ဖတ်ရှု၍ မရပါ။')
+      setError({ my: 'LatTwel Circle ဒေတာ ဖတ်ရှု၍ မရပါ။', en: 'Could not load LatTwel Circle.' })
     } finally {
       if (request === reqCounter.current) setLoading(false)
     }
@@ -498,14 +503,14 @@ export function CircleProvider({ children }: { children: ReactNode }) {
     return scorePeerMatches(
       currentPeer,
       peers,
-      currentPeer.joined_community_slugs
+      currentPeer.joined_community_slugs, [], language
     )
-  }, [currentPeer, peers])
+  }, [currentPeer, peers, language])
 
   const baseCommunityRecommendations = useMemo(() => {
     if (!currentPeer) return []
-    return scoreCommunitySuggestions(currentPeer, communities, joinedCommunityIds)
-  }, [currentPeer, communities, joinedCommunityIds])
+    return scoreCommunitySuggestions(currentPeer, communities, joinedCommunityIds, language)
+  }, [currentPeer, communities, joinedCommunityIds, language])
 
   const refreshAiMatches = useCallback(async () => {
     if (!currentPeer || currentUser?.role !== 'worker') return
@@ -517,6 +522,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          language,
           worker: {
             id: currentPeer.id,
             name: currentPeer.name,
@@ -555,6 +561,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         peers: Record<string, { reasonMy: string; icebreakerMy: string }>
         communities: Record<string, { reasonMy: string }>
       }
+      setCopyFor(copyKey)
       setAiMatchSource(data.source)
       setAiPeerCopy(data.peers ?? {})
       setAiCommunityCopy(data.communities ?? {})
@@ -563,7 +570,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
     } finally {
       setAiMatchLoading(false)
     }
-  }, [currentPeer, currentUser, basePeerRecommendations, baseCommunityRecommendations])
+  }, [language, copyKey, currentPeer, currentUser, basePeerRecommendations, baseCommunityRecommendations])
 
   useEffect(() => {
     if (
@@ -586,7 +593,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
   const peerRecommendations = useMemo<PeerMatchRecommendation[]>(() => {
     return basePeerRecommendations.map((rec) => {
       const ai = aiPeerCopy[rec.worker.id]
-      if (!ai) return rec
+      if (!ai || copyFor !== copyKey) return rec
       return {
         ...rec,
         reasonsMy: [ai.reasonMy, ...rec.reasonsMy.slice(1)],
@@ -594,19 +601,19 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         aiSource: aiMatchSource,
       }
     })
-  }, [basePeerRecommendations, aiPeerCopy, aiMatchSource])
+  }, [basePeerRecommendations, aiPeerCopy, aiMatchSource, copyFor, copyKey])
 
   const communityRecommendations = useMemo<CommunityRecommendation[]>(() => {
     return baseCommunityRecommendations.map((rec) => {
       const ai = aiCommunityCopy[rec.community.id]
-      if (!ai) return rec
+      if (!ai || copyFor !== copyKey) return rec
       return {
         ...rec,
         reasonMy: ai.reasonMy,
         aiSource: aiMatchSource,
       }
     })
-  }, [baseCommunityRecommendations, aiCommunityCopy, aiMatchSource])
+  }, [baseCommunityRecommendations, aiCommunityCopy, aiMatchSource, copyFor, copyKey])
 
   const snapshotPreview = useCallback((): PreviewCircleState => {
     return {
@@ -649,8 +656,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         )
         persistPreviewState({ ...snapshotPreview(), joinedCommunityIds: [...nextIds] })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'အသိုင်းအဝိုင်းသို့ ဝင်ရောက်၍ မရပါ။')
+      } catch {
+        setError({ my: 'အသိုင်းအဝိုင်းသို့ ဝင်ရောက်၍ မရပါ။', en: 'Could not join the community.' })
         return false
       } finally {
         setBusy(false)
@@ -689,8 +696,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         )
         persistPreviewState({ ...snapshotPreview(), joinedCommunityIds: [...nextIds] })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'အသိုင်းအဝိုင်းမှ ထွက်၍ မရပါ။')
+      } catch {
+        setError({ my: 'အသိုင်းအဝိုင်းမှ ထွက်၍ မရပါ။', en: 'Could not leave the community.' })
         return false
       } finally {
         setBusy(false)
@@ -776,8 +783,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
           posts: nextPosts,
         })
         return newPost.id
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'ပို့စ်တင်၍ မရပါ။')
+      } catch {
+        setError({ my: 'ပို့စ်တင်၍ မရပါ။', en: 'Could not publish the post.' })
         return null
       } finally {
         setBusy(false)
@@ -819,8 +826,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setComments(nextComments)
         persistPreviewState({ ...snapshotPreview(), posts: nextPosts, comments: nextComments })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'ပို့စ်ဖျက်၍ မရပါ။')
+      } catch {
+        setError({ my: 'ပို့စ်ဖျက်၍ မရပါ။', en: 'Could not delete the post.' })
         return false
       } finally {
         setBusy(false)
@@ -934,8 +941,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPosts(nextPosts)
         persistPreviewState({ ...snapshotPreview(), comments: nextComments, posts: nextPosts })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'မှတ်ချက်ပေး၍ မရပါ။')
+      } catch {
+        setError({ my: 'မှတ်ချက်ပေး၍ မရပါ။', en: 'Could not add the comment.' })
         return false
       } finally {
         setBusy(false)
@@ -991,8 +998,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPosts(nextPosts)
         persistPreviewState({ ...snapshotPreview(), comments: nextComments, posts: nextPosts })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'မှတ်ချက် ဖျက်၍ မရပါ။')
+      } catch {
+        setError({ my: 'မှတ်ချက် ဖျက်၍ မရပါ။', en: 'Could not delete the comment.' })
         return false
       } finally {
         setBusy(false)
@@ -1088,8 +1095,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPartnerRequests(nextReqs)
         persistPreviewState({ ...snapshotPreview(), partnerRequests: nextReqs })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'ချိတ်ဆက်မှု တောင်းဆို၍ မရပါ။')
+      } catch {
+        setError({ my: 'ချိတ်ဆက်မှု တောင်းဆို၍ မရပါ။', en: 'Could not send the connection request.' })
         return false
       } finally {
         setBusy(false)
@@ -1121,8 +1128,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPartnerRequests(nextReqs)
         persistPreviewState({ ...snapshotPreview(), partnerRequests: nextReqs })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'တုံ့ပြန်၍ မရပါ။')
+      } catch {
+        setError({ my: 'တုံ့ပြန်၍ မရပါ။', en: 'Could not respond to the request.' })
         return false
       } finally {
         setBusy(false)
@@ -1152,8 +1159,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPartnerRequests(nextReqs)
         persistPreviewState({ ...snapshotPreview(), partnerRequests: nextReqs })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'ဖယ်ရှား၍ မရပါ။')
+      } catch {
+        setError({ my: 'ဖယ်ရှား၍ မရပါ။', en: 'Could not remove the connection.' })
         return false
       } finally {
         setBusy(false)
@@ -1181,8 +1188,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setPeerMatchingEnabledState(enabled)
         persistPreviewState({ ...snapshotPreview(), peerMatchingEnabled: enabled })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'ဆက်တင် ပြောင်းလဲ၍ မရပါ။')
+      } catch {
+        setError({ my: 'ဆက်တင် ပြောင်းလဲ၍ မရပါ။', en: 'Could not update the settings.' })
         return false
       } finally {
         setBusy(false)
@@ -1275,8 +1282,8 @@ export function CircleProvider({ children }: { children: ReactNode }) {
         setDirectMessages(nextDms)
         persistPreviewState({ ...snapshotPreview(), directMessages: nextDms })
         return true
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'မက်ဆေ့ချ် ပေးပို့၍ မရပါ။')
+      } catch {
+        setError({ my: 'မက်ဆေ့ချ် ပေးပို့၍ မရပါ။', en: 'Could not send the message.' })
         return false
       } finally {
         setBusy(false)
@@ -1322,7 +1329,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
   const value: CircleContextValue = {
     loading,
     busy,
-    error,
+    error: error?.[language] ?? null,
     clearError: () => setError(null),
     safetyAlerts,
     dismissSafetyAlerts: () => setSafetyAlerts([]),
@@ -1336,7 +1343,7 @@ export function CircleProvider({ children }: { children: ReactNode }) {
     peerRecommendations,
     communityRecommendations,
     aiMatchLoading,
-    aiMatchSource,
+    aiMatchSource: copyFor === copyKey ? aiMatchSource : 'deterministic',
     peerMatchingEnabled,
     allWorkers,
     directMessages,

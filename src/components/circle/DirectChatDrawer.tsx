@@ -1,11 +1,13 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
 import { useEffect } from 'react'
 import { MessageCircle, X } from 'lucide-react'
 import { useCircle } from '@/lib/circle/circle-store'
 import { DirectChatWorkspace } from './DirectChatWorkspace'
 
 export function DirectChatDrawer() {
+  const { t } = useLanguage()
   const {
     chatDrawerOpen,
     unreadMessagesCount,
@@ -27,11 +29,11 @@ export function DirectChatDrawer() {
       <button
         type="button"
         onClick={openChatDrawer}
-        aria-label="၁-ဦးချင်း စကားပြောခန်း ဖွင့်ရန်"
+        aria-label={t('၁-ဦးချင်း စကားပြောခန်း ဖွင့်ရန်', 'Open direct messages')}
         className="fixed bottom-[84px] right-4 sm:right-5 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-honey-butter px-4 py-2.5 text-xs sm:text-sm font-bold text-espresso-on-honey shadow-elevated transition hover:bg-honey-butter-hover cursor-pointer"
       >
         <MessageCircle className="h-4 w-4 shrink-0" />
-        <span>စကားပြောရန်</span>
+        <span>{t('စကားပြောရန်', 'Message')}</span>
         {unreadMessagesCount > 0 && (
           <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-creamy-ivory px-1.5 text-[11px] font-bold text-golden-ochre">
             {unreadMessagesCount}
@@ -45,7 +47,7 @@ export function DirectChatDrawer() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="LatTwel ၁-ဦးချင်း စကားပြောခန်း"
+      aria-label={t('LatTwel ၁-ဦးချင်း စကားပြောခန်း', 'LatTwel direct messages')}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeChatDrawer()
       }}
@@ -56,13 +58,13 @@ export function DirectChatDrawer() {
           <div className="flex items-center gap-2">
             <MessageCircle className="h-4 w-4 text-golden-ochre" />
             <span className="font-sans text-sm font-semibold text-espresso-ink">
-              LatTwel ၁-ဦးချင်း စကားပြောခန်း
+              {t('LatTwel ၁-ဦးချင်း စကားပြောခန်း', 'LatTwel direct messages')}
             </span>
           </div>
           <button
             type="button"
             onClick={closeChatDrawer}
-            aria-label="စကားပြောခန်း ပိတ်ရန်"
+            aria-label={t('စကားပြောခန်း ပိတ်ရန်', 'Close chat')}
             className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-warm-umber transition-colors duration-150 hover:bg-sandstone-band"
           >
             <X className="h-4 w-4" />

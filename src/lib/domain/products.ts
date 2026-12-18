@@ -12,11 +12,27 @@ export function productLabel(
   title: string,
   language: ProductLanguage
 ) {
+  if (language === 'my' && skill.trim().toLowerCase() === 'crochet') {
+    const legacy = legacyLabels[title]
+    if (legacy) return legacy
+  }
   return (
     categoryFor(skill)?.products.find((product) => product.en === title)?.[
       language
     ] ?? title
   )
+}
+
+const legacyLabels: Record<string, string> = {
+  'Handmade Crochet Coasters': 'လက်လုပ်ဇာထိုး ခွက်တင်ပြား',
+  'Crochet Keychains': 'ဇာထိုးသော့ချိတ်',
+  'Crochet Tote Bags': 'ဇာထိုးလက်ဆွဲအိတ်',
+  'Crochet Headbands': 'ဇာထိုးခေါင်းစည်း',
+  'Crochet Phone Pouches': 'ဇာထိုးဖုန်းအိတ်',
+  'Crochet Cup Sleeves': 'ဇာထိုးခွက်စွပ်',
+  'Crochet Table Mats': 'ဇာထိုးစားပွဲခင်း',
+  'Crochet Scrunchies': 'ဇာထိုးဆံပင်စည်းကြိုး',
+  'Crochet Amigurumi Toys': 'ဇာထိုးအရုပ်ငယ်များ',
 }
 
 // Keep the original preview order names stable for their linked applications.

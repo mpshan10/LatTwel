@@ -38,6 +38,7 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
         clientRef.current = client
         const nextSess = currentUser?.daily_plan_json?.sessions?.[0]
         await client.connect({
+          language,
           workerName: currentUser?.name,
           pendingHousehold: householdItems.filter((i) => !i.done).length,
           nextSession: nextSess

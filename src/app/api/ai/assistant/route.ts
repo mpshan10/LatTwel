@@ -1,3 +1,5 @@
+import { advisorTurn } from '@/lib/ai/advisor-turn'
+import { bounded } from '@/lib/ai/advisor'
 import { z } from 'zod'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import {
@@ -42,6 +44,7 @@ const MAX_AUDIO_BYTES = 5 * 1024 * 1024
 const MAX_MULTIPART_BYTES = MAX_AUDIO_BYTES + 256 * 1024
 
 const ContextPayloadSchema = z.object({
+  language: z.enum(['my','en']).optional(),
   text: z.string().max(2000).default(''),
   history: z
     .array(
@@ -160,8 +163,10 @@ async function callGeminiAssistant(params: {
       'You are LatTwel Intelligence, a warm, empathetic, practical personal assistant for Workers in Myanmar balancing caregiving, household routines, skill learning, and handmade craft production.',
       'Follow canonical terms: Worker (never say woman/mother/housewife), Vendor, Opportunity, Application, Daily Plan, Household Routine, Verified Guidance.',
       'CONVERSATION & LANGUAGE RULES:',
-      '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
-      '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken Burmese into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
+      payload.language
+        ? `Answer in ${payload.language === 'en' ? 'English' : 'Burmese (Myanmar Unicode)'}. Preserve names, quoted messages and original transcripts. Keep replies warm, concise and voice-friendly.`
+        : '- Mirror the Worker language naturally: if they speak/write Burmese, reply in warm, polite spoken Burmese (e.g. ရှင် / နော်) with short, voice-friendly sentences and NO markdown asterisks (* or **). If they greet casually (like "hi", "hello", "မင်္ဂလာပါ"), greet them warmly by name and briefly offer help with today’s routine, learning, or opportunities.',
+      '- AUDIO TRANSCRIPTION (when audio is attached): Transcribe the exact spoken words into "transcript" using clean Myanmar Unicode (never Zawgyi, never romanized). Pay close attention to LatTwel domain terms: LatTwel, ဇာထိုး, ပန်းထိုး, တက်တင်း, နေ့စဉ်အစီအစဉ်, အိမ်မှုကိစ္စ, ဈေးဝယ်စာရင်း, KBZPay, WavePay, OTP, စပေါ်ငွေ, MMK.',
       '- CRAFT PHOTO COACH (when an image is attached): Warmly inspect the Worker handmade craft photo (stitch neatness, flat edges, yarn ends woven in, visual quality, approximate count if multiple pieces). Praise her effort first in natural spoken Burmese, give 1-2 gentle polish tips, and clearly tell her whether it looks ready to submit as a Practice Sample or Work Submission.',
       '- MMK BUDGET MEAL PLANNER (when MMK budget, family size, or ingredients on hand are mentioned): Suggest practical Myanmar home-cooked meals within that MMK budget using ingredients on hand, estimate total market cost in MMK, and add both a "meal" item and itemized "grocery" item into appliedMutations.add_household_items.',
       '- RECURRING DAILY ROUTINES: If the Worker says a task repeats every day (e.g. "daily", "every day", "every morning", "နေ့စဉ်", "နေ့တိုင်း"), include "[daily]" inside the item notes field so it automatically repeats every day.',
@@ -285,13 +290,13 @@ async function callGeminiAssistant(params: {
     parts.push({
       text: payload.text.trim()
         ? `Spoken audio plus note: ${payload.text}`
-        : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the same language.',
+        : 'Listen carefully to the Worker audio, transcribe it verbatim into "transcript", and reply warmly and helpfully in the requested language.',
     })
   } else if (imageBase64 && imageMime) {
     parts.push({
       text: payload.text.trim()
         ? `Worker attached a craft photo and asks: ${payload.text}`
-        : 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in natural spoken Burmese.',
+        : 'Worker attached a handmade craft photo. Inspect its neatness, edges, yarn ends, and readiness to submit to a Vendor, and reply warmly in the requested language.',
     })
   } else {
     parts.push({ text: `Worker message: ${payload.text}` })
@@ -488,17 +493,20 @@ async function callGeminiAssistant(params: {
 export async function POST(request: Request) {
   try {
     const supabase = await createServerSupabaseClient()
+    let sessionKey = 'preview'
     if (supabase) {
       const {
         data: { user },
-      } = await supabase.auth.getUser()
+      } = await bounded(supabase.auth.getUser(), 5000)
       if (!user) {
         return Response.json({ error: 'Sign in required.' }, { status: 401 })
       }
+      sessionKey = user.id
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', user.id)
+        .abortSignal(AbortSignal.timeout(5000))
         .single()
       if (profile?.role !== 'worker') {
         return Response.json(
@@ -587,6 +595,11 @@ export async function POST(request: Request) {
       )
     }
 
+    if (!audioBase64 && !imageBase64) {
+      const advice = await advisorTurn(parsed.data, supabase, sessionKey)
+      if (advice) return Response.json(advice)
+    }
+
     const geminiResult = await callGeminiAssistant({
       payload: parsed.data,
       audioBase64,
@@ -596,6 +609,10 @@ export async function POST(request: Request) {
     })
 
     if (geminiResult) {
+      if (audioBase64 && geminiResult.transcript && !imageBase64) {
+        const advice = await advisorTurn({...parsed.data, text:geminiResult.transcript.slice(0,2000)}, supabase, sessionKey)
+        if (advice) return Response.json({...advice, transcript:geminiResult.transcript})
+      }
       return Response.json(geminiResult)
     }
 
@@ -608,6 +625,7 @@ export async function POST(request: Request) {
           : '')
 
     const fallbackResult = runDeterministicAssistant({
+      language: parsed.data.language,
       text: fallbackText,
       worker: parsed.data.worker,
       householdItems: parsed.data.householdItems,

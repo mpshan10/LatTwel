@@ -86,9 +86,11 @@ export function buildFallbackDailyPlan(params: {
   skillGoal: string
   remainingModules: LearningModule[]
   householdItems?: HouseholdItem[]
+  language?: 'my' | 'en'
   rescheduleReason?: string
   startDay?: number
 }): DailyPlan {
+  const english = params.language === 'en'
   const safeMinutes = Math.max(15, Math.min(240, Math.round(params.dailyMinutes || 30)))
   const householdItems = params.householdItems ?? []
   const sessions: DailyPlanSession[] = []
@@ -101,14 +103,15 @@ export function buildFallbackDailyPlan(params: {
 
     while (remaining > 0) {
       const duration = Math.min(remaining, safeMinutes)
+      const window = pickTimeWindow(params.busyHours, householdItems, day - 1)
       sessions.push({
         day,
-        timeWindow: pickTimeWindow(params.busyHours, householdItems, day - 1),
+        timeWindow: english ? (window.startsWith('မနက်') ? '10:00–10:30 AM' : window.startsWith('နေ့လယ်') ? '2:00–2:30 PM' : '8:30–9:00 PM') : window,
         moduleId: mod.id,
-        title: totalParts > 1 ? `${mod.title} (အပိုင်း ${part}/${totalParts})` : mod.title,
+        title: totalParts > 1 ? `${mod.title} (${english ? 'Part' : 'အပိုင်း'} ${part}/${totalParts})` : mod.title,
         durationMinutes: duration,
         focus: mod.requires_practice_sample
-          ? `${mod.summary} ပြီးဆုံးပါက အလင်းရောင်ကောင်းသောနေရာတွင် လေ့ကျင့်နမူနာ ဓာတ်ပုံရိုက်တင်ပါ။`
+          ? english ? `${mod.summary} Upload a well-lit practice photo when you finish.` : `${mod.summary} ပြီးဆုံးပါက အလင်းရောင်ကောင်းသောနေရာတွင် လေ့ကျင့်နမူနာ ဓာတ်ပုံရိုက်တင်ပါ။`
           : mod.summary,
       })
       remaining -= duration
@@ -124,8 +127,11 @@ export function buildFallbackDailyPlan(params: {
   return {
     source: 'fallback',
     generatedAt: new Date().toISOString(),
-    summary:
-      sessions.length > 0
+    summary: english
+      ? sessions.length
+        ? `Plan for ${params.skillGoal}: ${safeMinutes} minutes per day for ${sessions.length} days, around your household commitments.`
+        : `All ${params.skillGoal} lessons are complete. Explore open opportunities.`
+      : sessions.length > 0
         ? `${reasonPrefix}"${params.busyHours || 'မိသားစုတာဝန်များ'}" နှင့် အိမ်မှုကိစ္စများကို ရှောင်၍ တစ်နေ့ ${safeMinutes} မိနစ်နှုန်းဖြင့် စီစဉ်ထားသော ${sessions.length} ရက်တာ ${params.skillGoal} သင်ယူမှုအစီအစဉ်။`
         : `${params.skillGoal} သင်ခန်းစာများအားလုံး ပြီးမြောက်ပြီးပါပြီ — အလုပ်အခွင့်အလမ်းများနှင့် ချိတ်ဆက်ရန် အသင့်ဖြစ်ပါပြီ။`,
     sessions,

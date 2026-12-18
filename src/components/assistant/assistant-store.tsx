@@ -1,5 +1,8 @@
 'use client'
 
+import { historyFor, previewMatching } from './recommendation-links'
+import { useLanguage } from '@/lib/i18n/language-context'
+
 import {
   createContext,
   useCallback,
@@ -55,6 +58,7 @@ interface AssistantContextValue {
   messages: AssistantMessage[]
   undoStack: UndoEntry[]
   activeHint: AssistantContextHint | null
+  resetHint: () => void
   activeReminders: ActiveReminder[]
   nextAlarm: NextAlarmInfo | null
   snoozedUntil: Record<string, string>
@@ -100,7 +104,8 @@ function buildSnapshot(
 function applyMutationsToSnapshot(
   prev: PersonalSnapshot,
   workerId: string,
-  mutations: AssistantAppliedMutation[]
+  mutations: AssistantAppliedMutation[],
+  t: (my: string, en: string) => string
 ): { next: PersonalSnapshot; labels: string[] } {
   const now = new Date().toISOString()
   let nextProfile = { ...prev.profile }
@@ -122,17 +127,17 @@ function applyMutationsToSnapshot(
         updated_at: now,
       }))
       nextItems = [...added, ...nextItems]
-      labels.push(`အိမ်မှုစာရင်း ${added.length} ခု ထည့်ပြီး`)
+      labels.push(t(`အိမ်မှုစာရင်း ${added.length} ခု ထည့်ပြီး`, `Added ${added.length} household tasks`))
     } else if (mutation.type === 'toggle_household_item') {
       nextItems = nextItems.map((item) =>
         item.id === mutation.itemId
           ? { ...item, done: mutation.done, updated_at: now }
           : item
       )
-      labels.push('အိမ်မှုတာဝန် အခြေအနေပြောင်းပြီး')
+      labels.push(t('အိမ်မှုတာဝန် အခြေအနေပြောင်းပြီး', 'Updated task status'))
     } else if (mutation.type === 'remove_household_item') {
       nextItems = nextItems.filter((item) => item.id !== mutation.itemId)
-      labels.push('အိမ်မှုတာဝန် ဖယ်ရှားပြီး')
+      labels.push(t('အိမ်မှုတာဝန် ဖယ်ရှားပြီး', 'Removed task'))
     } else if (mutation.type === 'update_daily_plan') {
       nextProfile = {
         ...nextProfile,
@@ -143,7 +148,7 @@ function applyMutationsToSnapshot(
           sessions: mutation.sessions,
         },
       }
-      labels.push('နေ့စဉ်အစီအစဉ် ပြန်ညှိပြီး')
+      labels.push(t('နေ့စဉ်အစီအစဉ် ပြန်ညှိပြီး', 'Adjusted daily plan'))
     } else if (mutation.type === 'update_preferences') {
       nextProfile = {
         ...nextProfile,
@@ -160,7 +165,7 @@ function applyMutationsToSnapshot(
           ? { work_mode: mutation.work_mode }
           : {}),
       }
-      labels.push('ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ပြီး')
+      labels.push(t('ကိုယ်ရေးအချက်အလက် ပြင်ဆင်ပြီး', 'Updated profile'))
     }
   }
 
@@ -171,9 +176,11 @@ function applyMutationsToSnapshot(
 }
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
+  const { language, t } = useLanguage()
   const router = useRouter()
   const {
     currentUser,
+    mode,
     householdItems,
     modules,
     progress,
@@ -242,9 +249,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       })
   }, [])
 
-  // Clear session state on role switch or non-worker state
+  const workerId = currentUser?.role === 'worker' ? currentUser.id : null
+  const owner = useRef(workerId)
+  // Never carry one worker’s recommendations or pending responses to another account.
   useEffect(() => {
-    if (!currentUser || currentUser.role !== 'worker') {
+    if (owner.current !== workerId || !workerId) {
+      owner.current = workerId
+      setActiveHint(null)
+      setLastError(null)
       setIsOpen(false)
       revokePhotoUrls()
       setMessages([])
@@ -252,7 +264,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       setActiveReminders([])
       setSnoozedUntil({})
     }
-  }, [currentUser, revokePhotoUrls])
+  }, [workerId, revokePhotoUrls])
 
   // Daily auto-reset for recurring [daily] Household Routine items
   useEffect(() => {
@@ -286,7 +298,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     async (rem: ActiveReminder) => {
       playReminderChime()
       const workerName = currentUser?.name || ''
-      const spokenText = `မင်္ဂလာပါ ${workerName} ရှင်။ ${rem.timeLabel} အချိန်ရောက်ပါပြီ။ ${rem.title} လုပ်ဖို့ သတိပေးပါတယ်ရှင်။`
+      const spokenText = t(`မင်္ဂလာပါ ${workerName} ရှင်။ ${rem.timeLabel} အချိန်ရောက်ပါပြီ။ ${rem.title} လုပ်ဖို့ သတိပေးပါတယ်ရှင်။`, `Hello ${workerName}. It is ${rem.timeLabel}. Reminder: ${rem.title}.`)
       try {
         const voiceMod = await import('@/lib/voice/turn-audio')
         await voiceMod.speakBurmeseReply(spokenText, {
@@ -296,7 +308,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         // Ignore playback error
       }
     },
-    [currentUser?.name, geminiConfigured]
+    [currentUser?.name, geminiConfigured, t]
   )
 
   // Triple-redundant alarm scheduler:
@@ -319,7 +331,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         window.Notification.permission === 'granted'
       ) {
         for (const rem of dueList) {
-          new window.Notification(`LatTwel သတိပေးချက် (${rem.timeLabel})`, {
+          new window.Notification(t(`LatTwel သတိပေးချက် (${rem.timeLabel})`, `LatTwel reminder (${rem.timeLabel})`), {
             body: rem.title,
           })
         }
@@ -509,7 +521,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('pagehide', handleHide)
   }, [privateMode])
 
+  const resetHint = useCallback(() => setActiveHint(null), [])
   const clearChat = useCallback(() => {
+    setActiveHint(null)
     revokePhotoUrls()
     setMessages([])
     setUndoStack([])
@@ -537,7 +551,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   const openAssistant = useCallback(
     (hint?: AssistantContextHint) => {
-      if (hint) setActiveHint(hint)
+      setActiveHint(hint ?? null)
       setIsOpen(false)
       router.push('/assistant')
     },
@@ -548,13 +562,25 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     setIsOpen(false)
   }, [])
 
+  // Only the toggle is copied from Local Preview. Never forward Circle's posts or chats.
+  const requestWorker = useCallback(() => {
+    if (mode !== 'local-preview' || !currentUser) return currentUser
+    try {
+      const saved = window.sessionStorage.getItem('lattwel_circle_state_v1')
+      return { ...currentUser, peer_matching_enabled: previewMatching(saved, currentUser.peer_matching_enabled) }
+    } catch {
+      return { ...currentUser, peer_matching_enabled: false }
+    }
+  }, [currentUser, mode])
+
   const processResponse = useCallback(
     async (
       userDisplayText: string,
       response: AssistantTurnResponse,
+      hint?: AssistantContextHint,
       imagePreviewUrl?: string
     ) => {
-      if (!currentUser || currentUser.role !== 'worker') return
+      if (!currentUser || currentUser.role !== 'worker' || owner.current !== currentUser.id) return
 
       let undoEntryId: string | undefined
       let mutationLabels: string[] | undefined
@@ -564,7 +590,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         const { next, labels } = applyMutationsToSnapshot(
           prev,
           currentUser.id,
-          response.appliedMutations
+          response.appliedMutations,
+          t
         )
         if (response.updatedDailyPlan) {
           next.profile = {
@@ -573,6 +600,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           }
         }
         const ok = await commitPersonalSnapshot(next)
+        if (owner.current !== currentUser.id) return
         if (ok) {
           const entryId = crypto.randomUUID()
           undoEntryId = entryId
@@ -581,7 +609,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             [
               {
                 id: entryId,
-                label: labels.join(' · ') || 'အပြောင်းအလဲ',
+                label: labels.join(' · ') || t('အပြောင်းအလဲ', 'Changes'),
                 prev,
                 createdAt: Date.now(),
               },
@@ -592,7 +620,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       }
 
       const now = new Date().toISOString()
+      const matching = hint?.focusTopic === 'matching'
       const userMsg: AssistantMessage = {
+        matching,
         id: crypto.randomUUID(),
         role: 'user',
         text: response.transcript || userDisplayText,
@@ -600,6 +630,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         imagePreviewUrl,
       }
       const assistantMsg: AssistantMessage = {
+        matching,
         id: crypto.randomUUID(),
         role: 'assistant',
         text: response.reply,
@@ -619,6 +650,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     },
     [
       currentUser,
+      t,
       householdItems,
       commitPersonalSnapshot,
       autoSpeak,
@@ -640,8 +672,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             text: clean,
-            history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
-            worker: currentUser,
+            language,
+            history: historyFor(messages, effectiveHint),
+            worker: requestWorker(),
             householdItems,
             modules,
             progress,
@@ -653,14 +686,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         if (!res.ok) {
           const errJson = await res.json().catch(() => null)
           setLastError(
-            errJson?.error || 'လက်ထောက်နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+            errJson?.error || t('လက်ထောက်နှင့် ချိတ်ဆက်ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။', 'Could not reach the assistant.')
           )
           return
         }
         const data = (await res.json()) as AssistantTurnResponse
-        await processResponse(clean, data)
+        await processResponse(clean, data, effectiveHint)
       } catch {
-        setLastError('ကွန်ရက်ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။')
+        setLastError(t('ကွန်ရက်ချိတ်ဆက်မှု ပြတ်တောက်နေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။', 'Check your network connection.'))
       } finally {
         setBusy(false)
       }
@@ -669,6 +702,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       currentUser,
       busy,
       activeHint,
+      language,
+      t,
       messages,
       householdItems,
       modules,
@@ -676,6 +711,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       opportunities,
       applications,
       processResponse,
+      requestWorker,
     ]
   )
 
@@ -699,8 +735,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           'payload',
           JSON.stringify({
             text: '',
-            history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
-            worker: currentUser,
+            language,
+            history: historyFor(messages, effectiveHint),
+            worker: requestWorker(),
             householdItems,
             modules,
             progress,
@@ -716,14 +753,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         if (!res.ok) {
           const errJson = await res.json().catch(() => null)
           setLastError(
-            errJson?.error || 'အသံဖိုင် ပေးပို့ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+            errJson?.error || t('အသံဖိုင် ပေးပို့ရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။', 'Could not process your audio.')
           )
           return
         }
         const data = (await res.json()) as AssistantTurnResponse
-        await processResponse('🎤 (အသံဖြင့် မေးမြန်းချက်)', data)
+        await processResponse(t('🎤 (အသံဖြင့် မေးမြန်းချက်)', '🎤 (Voice message)'), data, effectiveHint)
       } catch {
-        setLastError('အသံဖိုင် ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
+        setLastError(t('အသံဖိုင် ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။', 'Could not send the audio.'))
       } finally {
         setBusy(false)
       }
@@ -732,6 +769,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       currentUser,
       busy,
       activeHint,
+      language,
+      t,
       messages,
       householdItems,
       modules,
@@ -739,6 +778,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       opportunities,
       applications,
       processResponse,
+      requestWorker,
     ]
   )
 
@@ -748,7 +788,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       setBusy(true)
       setLastError(null)
       const promptText =
-        text.trim() || 'ဒီလက်မှုလက်ရာ ဓာတ်ပုံကို စစ်ဆေးပြီး အကြံပြုပေးပါ။'
+        text.trim() || t('ဒီလက်မှုလက်ရာ ဓာတ်ပုံကို စစ်ဆေးပြီး အကြံပြုပေးပါ။', 'Please review this photo of my craft.')
       const previewUrl = URL.createObjectURL(file)
       photoUrlsRef.current.push(previewUrl)
 
@@ -760,8 +800,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           'payload',
           JSON.stringify({
             text: promptText,
-            history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
-            worker: currentUser,
+            language,
+            history: historyFor(messages, effectiveHint),
+            worker: requestWorker(),
             householdItems,
             modules,
             progress,
@@ -777,14 +818,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         if (!res.ok) {
           const errJson = await res.json().catch(() => null)
           setLastError(
-            errJson?.error || 'ဓာတ်ပုံ စစ်ဆေးရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။'
+            errJson?.error || t('ဓာတ်ပုံ စစ်ဆေးရာတွင် အခက်အခဲရှိနေပါသည်။ ထပ်မံကြိုးစားကြည့်ပါ။', 'Could not analyze the photo.')
           )
           return
         }
         const data = (await res.json()) as AssistantTurnResponse
-        await processResponse(promptText, data, previewUrl)
+        await processResponse(promptText, data, effectiveHint, previewUrl)
       } catch {
-        setLastError('ဓာတ်ပုံ ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။')
+        setLastError(t('ဓာတ်ပုံ ပေးပို့ရာတွင် ကွန်ရက်ချိတ်ဆက်မှု မအောင်မြင်ပါ။', 'Could not send the photo.'))
       } finally {
         setBusy(false)
       }
@@ -793,6 +834,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       currentUser,
       busy,
       activeHint,
+      language,
+      t,
       messages,
       householdItems,
       modules,
@@ -800,6 +843,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       opportunities,
       applications,
       processResponse,
+      requestWorker,
     ]
   )
 
@@ -814,16 +858,16 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     const topOpp = opportunities.find((o) => o.status === 'open')
 
     const parts = [
-      `မင်္ဂလာနံနက်ခင်းပါ ${currentUser.name} ရှင်။`,
-      `ယနေ့ အိမ်မှုလုပ်ငန်းစဉ် ${pendingCount} ခု ရှိပါတယ်။`,
+      t(`မင်္ဂလာနံနက်ခင်းပါ ${currentUser.name} ရှင်။`, `Good morning, ${currentUser.name}.`),
+      t(`ယနေ့ အိမ်မှုလုပ်ငန်းစဉ် ${pendingCount} ခု ရှိပါတယ်။`, `You have ${pendingCount} household tasks today.`),
       firstTimed?.time
-        ? `${firstTimed.time.label} မှာ "${firstTimed.item.title}" သတိပေးချက် ရှိပါတယ်။`
+        ? t(`${firstTimed.time.label} မှာ "${firstTimed.item.title}" သတိပေးချက် ရှိပါတယ်။`, `At ${firstTimed.time.label}, remember to do "${firstTimed.item.title}".`)
         : '',
       nextSession
-        ? `သင်ယူမှုအတွက် ${nextSession.timeWindow} မှာ "${nextSession.title}" (${nextSession.durationMinutes} မိနစ်) စီစဉ်ထားပါတယ်။`
-        : `တစ်နေ့ ${currentUser.daily_minutes} မိနစ် အားလပ်ချိန်နဲ့ လေ့လာနိုင်ပါတယ်။`,
+        ? t(`သင်ယူမှုအတွက် ${nextSession.timeWindow} မှာ "${nextSession.title}" (${nextSession.durationMinutes} မိနစ်) စီစဉ်ထားပါတယ်။`, `At ${nextSession.timeWindow}, study "${nextSession.title}" for ${nextSession.durationMinutes} minutes.`)
+        : t(`တစ်နေ့ ${currentUser.daily_minutes} မိနစ် အားလပ်ချိန်နဲ့ လေ့လာနိုင်ပါတယ်။`, `Set aside ${currentUser.daily_minutes} minutes for learning today.`),
       topOpp
-        ? `လက်ရှိ "${topOpp.title}" (${topOpp.pay_amount_mmk.toLocaleString()} MMK) အခွင့်အလမ်းလည်း ဖွင့်ထားပါတယ်ရှင်။`
+        ? t(`လက်ရှိ "${topOpp.title}" (${topOpp.pay_amount_mmk.toLocaleString()} MMK) အခွင့်အလမ်းလည်း ဖွင့်ထားပါတယ်ရှင်။`, `Consider "${topOpp.title}" (${topOpp.pay_amount_mmk.toLocaleString()} MMK).`)
         : '',
     ]
       .filter(Boolean)
@@ -844,7 +888,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     await voiceMod.speakBurmeseReply(parts, {
       useGeminiTts: geminiConfigured,
     })
-  }, [currentUser, householdItems, opportunities, geminiConfigured])
+  }, [currentUser, householdItems, opportunities, geminiConfigured, t])
 
   const replaySpeech = useCallback(
     async (text: string) => {
@@ -920,7 +964,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           [
             {
               id: crypto.randomUUID(),
-              label: 'အိမ်မှုတာဝန် ဖယ်ရှားပြီး',
+              label: t('အိမ်မှုတာဝန် ဖယ်ရှားပြီး', 'Removed task'),
               prev,
               createdAt: Date.now(),
             },
@@ -929,7 +973,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         )
       }
     },
-    [currentUser, householdItems, commitPersonalSnapshot]
+    [currentUser, householdItems, commitPersonalSnapshot, t]
   )
 
   const addQuickAlarm = useCallback(
@@ -1007,7 +1051,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const parsed = target ? extractItemReminderTime(target) : null
       const rem: ActiveReminder = {
         itemId: target?.id ?? `test-${Date.now()}`,
-        title: target?.title ?? 'မနက် ၅:၀၀ အိမ်မှုတာဝန် စတင်ရန်',
+        title: target?.title ?? t('မနက် ၅:၀၀ အိမ်မှုတာဝန် စတင်ရန်', 'Start household tasks at 5:00 AM'),
         timeLabel: parsed?.label ?? '05:00',
       }
       setActiveReminders((prev) => [
@@ -1016,7 +1060,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       ])
       await speakAlarmAnnouncement(rem)
     },
-    [householdItems, speakAlarmAnnouncement]
+    [householdItems, speakAlarmAnnouncement, t]
   )
 
   const value = useMemo<AssistantContextValue>(
@@ -1035,6 +1079,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       nextAlarm,
       snoozedUntil,
       openAssistant,
+      resetHint,
       closeAssistant,
       clearAssistantError,
       dismissReminder,
@@ -1068,6 +1113,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       nextAlarm,
       snoozedUntil,
       openAssistant,
+      resetHint,
       closeAssistant,
       clearAssistantError,
       dismissReminder,

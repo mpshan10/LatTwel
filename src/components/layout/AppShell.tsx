@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AssistantProvider>
       <div className="flex min-h-screen bg-linen-canvas text-espresso-ink">
-        {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)}
+        {mobileOpen && <button aria-label={t('လမ်းညွှန်မီနူး ပိတ်ရန်', 'Close navigation')} onClick={() => setMobileOpen(false)}
           className="fixed inset-0 z-40 bg-espresso-ink/55 backdrop-blur-[2px] lg:hidden" />}
         <aside className={cn(
           'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-nude-hairline bg-creamy-ivory transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0',
@@ -124,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? 'lg:w-[76px]' : 'lg:w-64'
         )}>
           <div className={cn('flex h-20 shrink-0 items-center gap-3 border-b border-nude-hairline px-4', collapsed && 'lg:justify-center')}>
-            <Link href="/" onClick={() => setMobileOpen(false)} aria-label="LatTwel home"
+            <Link href="/" onClick={() => setMobileOpen(false)} aria-label={t('LatTwel ပင်မစာမျက်နှာ', 'LatTwel home')}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey-butter text-espresso-on-honey shadow-ambient">
               <Scissors size={22} strokeWidth={2} />
             </Link>

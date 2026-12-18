@@ -512,7 +512,7 @@ export default function VendorPortalPage() {
                         {t('အရေအတွက်', 'Quantity')} {opp.quantity}{' '}
                         {t('ခု · တစ်နေ့', '· Daily')} {opp.daily_minutes_needed}{' '}
                         {t('မိနစ် · နောက်ဆုံးရက်', 'min · Deadline')}{' '}
-                        {formatDate(opp.deadline_date)}
+                        {formatDate(opp.deadline_date, language)}
                       </span>
                     </div>
                     <h3 className="font-sans text-xl font-semibold leading-snug tracking-normal text-espresso-ink">
@@ -625,27 +625,27 @@ export default function VendorPortalPage() {
                             {app.deadline_confirmed && (
                               <p className="flex items-center gap-2 text-golden-ochre font-semibold">
                                 <CheckCircle2 size={16} /> Deadline confirmed ·{' '}
-                                {formatDate(opp.deadline_date)}
+                                {formatDate(opp.deadline_date, language)}
                               </p>
                             )}
                           </div>
                         )}
                         <details className="rounded-xl border border-nude-hairline bg-creamy-ivory p-4">
-                          <summary className="cursor-pointer font-semibold text-golden-ochre">လုပ်သား၏ ကိုယ်ရေးအချက်အလက်</summary>
+                          <summary className="cursor-pointer font-semibold text-golden-ochre">{t('လုပ်သား၏ ကိုယ်ရေးအချက်အလက်', 'Worker profile')}</summary>
                           <div className="mt-4 space-y-4 text-sm">
-                            <div><h3 className="font-semibold">လက်မှုပညာကျွမ်းကျင်မှု</h3><p className="text-warm-umber">{mode === 'local-preview' ? 'Demo skills' : 'Administrator approved'} · {app.worker?.skills?.map((s) => craftLabel(s)).join(', ') || 'None yet'}</p></div>
-                            <div><h3 className="mb-2 font-semibold">လက်မှုပညာလက်မှတ်များ</h3><CertificateList workerId={app.worker_id} live={mode === 'supabase-live'} demoSkills={app.worker?.skills ?? []} /></div>
-                            <div><h3 className="font-semibold">ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ</h3><p>Experience · {app.worker?.experienced ? 'Prior experience' : 'Learning the basics'}</p><p>Availability · {app.worker?.daily_minutes ?? 0} min/day</p><p>Interests · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map((s) => craftLabel(s)).join(', ')}</p></div>
-                            <div><h3 className="font-semibold">သင်နှင့် ပြီးစီးခဲ့သော အလုပ်များ</h3>
-                            {applications.filter(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)).map(a => <p key={a.id} className="text-warm-umber">{myOpportunities.find(o => o.id === a.opportunity_id)?.title}</p>)}
-                            {!applications.some(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)) && <p className="text-warm-umber">No completed jobs with your business.</p>}</div>
+                            <div><h3 className="font-semibold">{t('လက်မှုပညာကျွမ်းကျင်မှု', 'Craft skills')}</h3><p className="text-warm-umber">{mode === 'local-preview' ? t('နမူနာကျွမ်းကျင်မှု', 'Demo skills') : t('တာဝန်ခံက အတည်ပြုပြီး', 'Administrator approved')} · {app.worker?.skills?.map((s) => categoryFor(s)?.[language] ?? craftLabel(s, language)).join(', ') || t('မရှိသေးပါ', 'None yet')}</p></div>
+                            <div><h3 className="mb-2 font-semibold">{t('လက်မှုပညာလက်မှတ်များ', 'Craft certificates')}</h3><CertificateList workerId={app.worker_id} live={mode === 'supabase-live'} demoSkills={app.worker?.skills ?? []} /></div>
+                            <div><h3 className="font-semibold">{t('ကိုယ်တိုင်ဖော်ပြထားသော အချက်အလက်များ', 'Self-reported details')}</h3><p>{t('အတွေ့အကြုံ', 'Experience')} · {app.worker?.experienced ? t('အတွေ့အကြုံရှိသည်', 'Prior experience') : t('အခြေခံမှ လေ့လာနေသည်', 'Learning the basics')}</p><p>{t('အားလပ်ချိန်', 'Availability')} · {app.worker?.daily_minutes ?? 0} {t('မိနစ်/နေ့', 'min/day')}</p><p>{t('စိတ်ဝင်စားမှုများ', 'Interests')} · {(app.worker?.craft_interests?.length ? app.worker.craft_interests : [app.worker?.skill_goal ?? '']).map((s) => categoryFor(s)?.[language] ?? craftLabel(s, language)).join(', ')}</p></div>
+                            <div><h3 className="font-semibold">{t('သင်နှင့် ပြီးစီးခဲ့သော အလုပ်များ', 'Jobs completed with you')}</h3>
+                            {applications.filter(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)).map(a => <p key={a.id} className="text-warm-umber">{a.opportunity && productLabel(a.opportunity.skill_required, a.opportunity.title, language)}</p>)}
+                            {!applications.some(a => a.worker_id === app.worker_id && a.status === 'paid' && myOpportunities.some(o => o.id === a.opportunity_id)) && <p className="text-warm-umber">{t('သင့်လုပ်ငန်းနှင့် ပြီးစီးခဲ့သော အလုပ်မရှိသေးပါ။', 'No completed jobs with your business.')}</p>}</div>
                           </div>
                         </details>
 
                         {app.status === 'paid' && currentUser && <VendorJobReview
                           workerId={app.worker_id} vendorId={currentUser.id}
                           vendorName={currentUser.business_name || currentUser.name}
-                          applicationId={app.id} jobTitle={opp.title} live={mode === 'supabase-live'}
+                          applicationId={app.id} jobTitle={productLabel(opp.skill_required, opp.title, language)} live={mode === 'supabase-live'}
                         />}
                         {(app.submission_notes || app.submission_image_url) && (
                           <div className="rounded-xl bg-creamy-ivory border border-nude-hairline p-4 space-y-3">
@@ -659,7 +659,7 @@ export default function VendorPortalPage() {
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={app.submission_image_url}
-                                alt="ပြီးစီးသော လက်ရာဓာတ်ပုံ"
+                                alt={t('ပြီးစီးသော လက်ရာဓာတ်ပုံ', 'Finished work photo')}
                                 className="h-44 w-full max-w-sm rounded-xl object-cover border border-nude-hairline"
                               />
                             )}

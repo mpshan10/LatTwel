@@ -10,10 +10,10 @@ export function formatMmk(amount: number, lang: 'my' | 'en' = 'my'): string {
   return lang === 'en' ? `${formatted} MMK` : `${formatted} ကျပ်`
 }
 
-export function formatDate(value: string): string {
+export function formatDate(value: string, language: 'my' | 'en' = 'en'): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(language === 'my' ? 'my-MM' : 'en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

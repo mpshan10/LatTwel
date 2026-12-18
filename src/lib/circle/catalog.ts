@@ -129,3 +129,32 @@ export const DEFAULT_COMMUNITIES: Community[] = [
     sort_order: 9,
   },
 ]
+
+const descriptions: Record<string, string> = {
+  'crochet': 'Share crochet techniques, sample projects and experiences filling orders from home.',
+  'tatting': 'Discuss delicate tatting, thread techniques and new patterns.',
+  'needle-felting': 'Exchange ideas for needle-felted figures and shapes.',
+  'pipe-cleaner-crafts': 'Practise making pipe cleaner flowers and decorations together.',
+  'embroidery': 'Share stitches, embroidery patterns and finishing tips.',
+  'flower-boutique': 'Learn to arrange flowers and wrap bouquets.',
+  'caregiving-balance': 'Share ways to balance caregiving, learning and work.',
+  'first-opportunity': 'Discuss first applications, pricing and working with vendors.',
+  'general-lounge': 'Meet other workers, share everyday experiences and encourage one another.',
+}
+
+export function communityLabel(community: Community, language: 'my' | 'en') {
+  const original = DEFAULT_COMMUNITIES.find(item => item.slug === community.slug && item.name_en === community.name_en && item.name_my === community.name_my)
+  if (!original) return community.name_my || community.name_en
+  return language === 'en' ? original.name_en : original.name_my
+}
+
+export function communityDescription(community: Community, language: 'my' | 'en') {
+  const original = DEFAULT_COMMUNITIES.find(item => item.slug === community.slug && item.name_en === community.name_en && item.name_my === community.name_my)
+  if (!original || original.description_my !== community.description_my) return community.description_my
+  return language === 'en' ? descriptions[original.slug] : original.description_my
+}
+
+export function communityLabelBySlug(communities: Community[], slug: string, language: 'my' | 'en') {
+  const community = communities.find(item => item.slug === slug)
+  return community ? communityLabel(community, language) : slug
+}

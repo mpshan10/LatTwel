@@ -1,5 +1,8 @@
 'use client'
 
+import { communityLabel, communityLabelBySlug } from '@/lib/circle/catalog'
+
+import { useLanguage } from '@/lib/i18n/language-context'
 import type { Route } from 'next'
 import Link from 'next/link'
 import {
@@ -28,9 +31,11 @@ function InitialAvatar({ name }: { name: string }) {
 }
 
 export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
+  const { language, t } = useLanguage()
   const { currentUser } = useHer()
   const {
     peerRecommendations,
+    communities,
     communityRecommendations,
     aiMatchLoading,
     aiMatchSource,
@@ -57,17 +62,17 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-golden-ochre" />
-              <h2 className="font-sans text-base font-bold text-espresso-ink">AI Peer Matcher</h2>
+              <h2 className="font-sans text-base font-bold text-espresso-ink">{t('AI လေ့လာဖော် ရှာဖွေစနစ်', 'AI Peer Matcher')}</h2>
             </div>
             <p className="text-xs leading-relaxed text-warm-umber">
-              စိတ်ဝင်စားမှုနှင့် သင်ယူမှုပန်းတိုင် တူညီသော လုပ်သားများကို AI ဖြင့် ရှာဖွေပေးထားသည်
+              {t('စိတ်ဝင်စားမှုနှင့် သင်ယူမှုပန်းတိုင် တူညီသော လုပ်သားများကို AI ဖြင့် ရှာဖွေပေးထားသည်', 'Find workers who share your interests and learning goals.')}
             </p>
           </div>
           <button
             type="button"
             disabled={aiMatchLoading}
             onClick={() => void refreshAiMatches()}
-            title="AI အကြံပြုချက် အသစ်ပြန်ရှာရန်"
+            title={t('AI အကြံပြုချက် အသစ်ပြန်ရှာရန်', 'Refresh AI recommendations')}
             className="cursor-pointer rounded-full border border-nude-hairline p-2 text-golden-ochre transition-colors duration-150 hover:bg-petal-cream disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${aiMatchLoading ? 'animate-spin' : ''}`} />
@@ -82,7 +87,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
               <EyeOff className="h-3.5 w-3.5 text-warm-umber" />
             )}
             <span>
-              {peerMatchingEnabled ? 'Peer Matching ဖွင့်ထားသည်' : 'Peer Matching ပိတ်ထားသည်'}
+              {peerMatchingEnabled ? t('လေ့လာဖော် ရှာဖွေမှု ဖွင့်ထားသည်', 'Peer matching is on') : t('လေ့လာဖော် ရှာဖွေမှု ပိတ်ထားသည်', 'Peer matching is off')}
             </span>
           </div>
           <button
@@ -91,7 +96,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
             onClick={() => void setPeerMatchingEnabled(!peerMatchingEnabled)}
             className="cursor-pointer rounded-full text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:underline"
           >
-            {peerMatchingEnabled ? 'ခဏပိတ်ရန်' : 'ပြန်ဖွင့်ရန်'}
+            {peerMatchingEnabled ? t('ခဏပိတ်ရန်', 'Disable') : t('ပြန်ဖွင့်ရန်', 'Enable')}
           </button>
         </div>
 
@@ -99,15 +104,15 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
           {aiMatchLoading ? (
             <span className="inline-flex items-center gap-1.5 font-semibold text-golden-ochre">
               <Sparkles className="h-3 w-3 animate-pulse" />
-              Gemini AI ဖြင့် ကိုက်ညီမှု တွက်ချက်နေပါသည်...
+              {t('Gemini AI ဖြင့် ကိုက်ညီမှု တွက်ချက်နေပါသည်...', 'Gemini is finding matches…')}
             </span>
           ) : aiMatchSource === 'gemini' ? (
             <span className="inline-flex items-center gap-1.5 font-semibold text-golden-ochre">
               <Sparkles className="h-3 w-3" />
-              Gemini AI မှ ကိုက်ညီမှု ရှင်းလင်းချက် ပေးထားသည်
+              {t('Gemini AI မှ ကိုက်ညီမှု ရှင်းလင်းချက် ပေးထားသည်', 'Match explanations by Gemini')}
             </span>
           ) : (
-            <span>ပရိုဖိုင်ဒေတာပေါ် အခြေခံ၍ တွက်ချက်ထားသည်</span>
+            <span>{t('ပရိုဖိုင်ဒေတာပေါ် အခြေခံ၍ တွက်ချက်ထားသည်', 'Based on profile information')}</span>
           )}
         </div>
       </div>
@@ -117,13 +122,13 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-golden-ochre" />
           <h3 className="text-sm font-bold text-espresso-ink">
-            AI အကြံပြု လုပ်သားများ ({peerRecommendations.length})
+            {t('AI အကြံပြု လုပ်သားများ', 'AI Recommended Peers')} ({peerRecommendations.length})
           </h3>
         </div>
 
         {displayedPeers.length === 0 ? (
           <p className="text-xs leading-relaxed text-warm-umber">
-            လက်ရှိတွင် ထပ်မံအကြံပြုရန် လုပ်သားအသစ် မရှိသေးပါ။
+            {t('လက်ရှိတွင် ထပ်မံအကြံပြုရန် လုပ်သားအသစ် မရှိသေးပါ။', 'No new peer recommendations yet.')}
           </p>
         ) : (
           <div className="space-y-3">
@@ -145,7 +150,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                         )}
                       </div>
                       <p className="text-xs text-warm-umber">
-                        {craftLabel(rec.worker.skill_goal)} · {rec.worker.daily_minutes} မိနစ်/နေ့
+                        {craftLabel(rec.worker.skill_goal, language)} · {rec.worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}
                       </p>
                       {rec.worker.location && (
                         <p className="inline-flex items-center gap-1 text-[11px] text-warm-umber">
@@ -156,7 +161,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                     </div>
                   </div>
                   <Badge variant="default" className="shrink-0 px-2.5 py-1 text-[11px]">
-                    {rec.score}% ကိုက်ညီ
+                    {rec.score}% {t('ကိုက်ညီ', 'match')}
                   </Badge>
                 </div>
 
@@ -169,7 +174,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                         key={slug}
                         className="rounded-full bg-creamy-ivory border border-nude-hairline px-2 py-0.5 text-[11px] font-medium text-deep-cocoa"
                       >
-                        c/{slug}
+                        {communityLabelBySlug(communities, slug, language)}
                       </span>
                     ))}
                   </div>
@@ -183,7 +188,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                   className="w-full"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
-                  စကားပြောရန်
+                  {t('စကားပြောရန်', 'Message')}
                 </Button>
               </div>
             ))}
@@ -194,7 +199,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
       {/* AI Suggested Communities */}
       {displayedCommunities.length > 0 && (
         <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 space-y-3 shadow-ambient">
-          <h3 className="text-sm font-bold text-espresso-ink">AI အကြံပြု Communities</h3>
+          <h3 className="text-sm font-bold text-espresso-ink">{t('AI အကြံပြု အသိုင်းအဝိုင်းများ', 'AI Recommended Communities')}</h3>
           <div className="space-y-2.5">
             {displayedCommunities.map((rec) => (
               <div
@@ -206,7 +211,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                     href={`/circle/${rec.community.slug}` as Route}
                     className="text-sm font-bold text-espresso-ink hover:text-golden-ochre truncate"
                   >
-                    {rec.community.name_my}
+                    {communityLabel(rec.community, language)}
                   </Link>
                   <Button
                     type="button"
@@ -215,7 +220,7 @@ export function PeerMatchingPanel({ compact = false }: { compact?: boolean }) {
                     disabled={busy}
                     onClick={() => void joinCommunity(rec.community.id)}
                   >
-                    ပါဝင်ရန်
+                    {t('ပါဝင်ရန်', 'Join')}
                   </Button>
                 </div>
                 <p className="text-xs leading-relaxed text-warm-umber">{rec.reasonMy}</p>

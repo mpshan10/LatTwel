@@ -1,5 +1,8 @@
 'use client'
 
+import { communityLabel, communityDescription } from '@/lib/circle/catalog'
+
+import { useLanguage } from '@/lib/i18n/language-context'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
@@ -16,6 +19,7 @@ import { Input } from '@/components/ui/input'
 import type { CircleSort, CircleTag } from '@/types/domain'
 
 export default function CommunityDetailPage() {
+  const { language, t } = useLanguage()
   const params = useParams<{ slug: string }>()
   const slug = params.slug
 
@@ -40,7 +44,7 @@ export default function CommunityDetailPage() {
     return (
       <CircleShell>
         <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
-          အသိုင်းအဝိုင်းကို ဖွင့်နေပါသည်...
+          {t('အသိုင်းအဝိုင်းကို ဖွင့်နေပါသည်...', 'Loading community…')}
         </div>
       </CircleShell>
     )
@@ -50,12 +54,12 @@ export default function CommunityDetailPage() {
     return (
       <CircleShell>
         <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 text-center space-y-4">
-          <h1 className="font-display text-xl font-bold tracking-tight text-espresso-ink">အသိုင်းအဝိုင်း ရှာမတွေ့ပါ</h1>
+          <h1 className="font-display text-xl font-bold tracking-tight text-espresso-ink">{t('အသိုင်းအဝိုင်း ရှာမတွေ့ပါ', 'Community not found')}</h1>
           <p className="text-sm text-warm-umber">
-            သင်ရှာဖွေနေသော Community မရှိတော့ပါ သို့မဟုတ် လိပ်စာမှားယွင်းနေပါသည်။
+            {t('သင်ရှာဖွေနေသော အသိုင်းအဝိုင်း မရှိတော့ပါ သို့မဟုတ် လိပ်စာမှားယွင်းနေပါသည်။', 'This community no longer exists or the link is incorrect.')}
           </p>
           <Link href="/circle" className="inline-block text-sm font-bold text-golden-ochre hover:underline">
-            ← ပင်မ စကားဝိုင်းသို့ ပြန်သွားရန်
+            {t('← ပင်မ စကားဝိုင်းသို့ ပြန်သွားရန်', '← Back to discussion feed')}
           </Link>
         </div>
       </CircleShell>
@@ -82,7 +86,7 @@ export default function CommunityDetailPage() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-golden-ochre hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>LatTwel အသိုင်းအဝိုင်း အားလုံးသို့</span>
+            <span>{t('LatTwel အသိုင်းအဝိုင်း အားလုံးသို့', 'All LatTwel communities')}</span>
           </Link>
 
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -91,12 +95,12 @@ export default function CommunityDetailPage() {
                 <Badge variant={community.category === 'craft' ? 'default' : 'neutral'}>
                   c/{community.slug}
                 </Badge>
-                <span className="text-xs font-semibold text-warm-umber">{community.name_en}</span>
+
               </div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-espresso-ink sm:text-[2rem]">
-                {community.name_my}
+                {communityLabel(community, language)}
               </h1>
-              <p className="max-w-prose text-[15px] leading-relaxed text-deep-cocoa">{community.description_my}</p>
+              <p className="max-w-prose text-[15px] leading-relaxed text-deep-cocoa">{communityDescription(community, language)}</p>
             </div>
 
             <Button
@@ -110,10 +114,10 @@ export default function CommunityDetailPage() {
               {isJoined ? (
                 <>
                   <Check className="h-4 w-4" />
-                  ပါဝင်ပြီး
+                  {t('ပါဝင်ပြီး', 'Joined')}
                 </>
               ) : (
-                'အသိုင်းအဝိုင်းသို့ ပါဝင်ရန်'
+                t('အသိုင်းအဝိုင်းသို့ ပါဝင်ရန်', 'Join community')
               )}
             </Button>
           </div>
@@ -121,10 +125,10 @@ export default function CommunityDetailPage() {
           <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-sandstone-band text-xs font-semibold text-warm-umber">
             <span className="inline-flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-golden-ochre" />
-              အဖွဲ့ဝင် {community.member_count ?? 0} ဦး
+              {t(`အဖွဲ့ဝင် ${community.member_count ?? 0} ဦး`, `${community.member_count ?? 0} members`)}
             </span>
             <span>•</span>
-            <span>ပို့စ် {community.post_count ?? 0} ခု</span>
+            <span>{t(`ပို့စ် ${community.post_count ?? 0} ခု`, `${community.post_count ?? 0} posts`)}</span>
           </div>
         </div>
       </div>
@@ -138,9 +142,9 @@ export default function CommunityDetailPage() {
           <div className="flex items-center gap-1.5">
             {(
               [
-                { key: 'hot', label: 'လူကြိုက်များ', icon: Flame },
-                { key: 'new', label: 'အသစ်ဆုံး', icon: Clock },
-                { key: 'top', label: 'ထိပ်တန်း', icon: TrendingUp },
+                { key: 'hot', label: t('လူကြိုက်များ', 'Hot'), icon: Flame },
+                { key: 'new', label: t('အသစ်ဆုံး', 'New'), icon: Clock },
+                { key: 'top', label: t('ထိပ်တန်း', 'Top'), icon: TrendingUp },
               ] as const
             ).map((item) => {
               const Icon = item.icon
@@ -170,7 +174,7 @@ export default function CommunityDetailPage() {
                 flairFilter === 'All' ? 'border border-honey-butter bg-honey-butter text-espresso-on-honey' : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-golden-ochre'
               }`}
             >
-              အားလုံး
+              {t('အားလုံး', 'All')}
             </button>
             {CIRCLE_FLAIRS.map((f) => (
               <button
@@ -181,7 +185,7 @@ export default function CommunityDetailPage() {
                   flairFilter === f.tag ? 'border border-honey-butter bg-honey-butter text-espresso-on-honey' : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-golden-ochre'
                 }`}
               >
-                {f.labelMy}
+                {language === 'my' ? f.labelMy : f.labelEn}
               </button>
             ))}
           </div>
@@ -192,7 +196,7 @@ export default function CommunityDetailPage() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`${community.name_my} အတွင်း ရှာဖွေရန်...`}
+            placeholder={t(`${communityLabel(community, language)} အတွင်း ရှာဖွေရန်...`, `Search ${communityLabel(community, language)}…`)}
             className="pl-10"
           />
         </div>
@@ -201,7 +205,7 @@ export default function CommunityDetailPage() {
       {/* Posts */}
       {visiblePosts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
-          ဤအသိုင်းအဝိုင်းတွင် ပို့စ်မရှိသေးပါ။ ပထမဆုံး ဆွေးနွေးမှုကို စတင်လိုက်ပါ။
+          {t('ဤအသိုင်းအဝိုင်းတွင် ပို့စ်မရှိသေးပါ။ ပထမဆုံး ဆွေးနွေးမှုကို စတင်လိုက်ပါ။', 'No posts yet. Start the first discussion.')}
         </div>
       ) : (
         <div className="space-y-4">

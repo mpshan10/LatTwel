@@ -1,5 +1,8 @@
 'use client'
 
+import { communityLabel } from '@/lib/circle/catalog'
+
+import { useLanguage } from '@/lib/i18n/language-context'
 import { useState, type FormEvent } from 'react'
 import { PenSquare, Send, Upload, X } from 'lucide-react'
 import { CIRCLE_FLAIRS } from '@/lib/circle/catalog'
@@ -19,6 +22,7 @@ export function PostComposer({
   defaultCommunityId,
   onCreated,
 }: PostComposerProps) {
+  const { language, t } = useLanguage()
   const { communities, createPost, busy } = useCircle()
 
   const fallbackCommunityId =
@@ -67,7 +71,7 @@ export function PostComposer({
           <PenSquare className="h-4 w-4" />
         </span>
         <span className="font-medium">
-          မေးခွန်းမေးရန်၊ လက်ရာအတွေ့အကြုံ သို့မဟုတ် သင်ယူမှုတိုးတက်မှု မျှဝေရန် ပို့စ်အသစ်ရေးပါ...
+          {t('မေးခွန်းမေးရန်၊ လက်ရာအတွေ့အကြုံ သို့မဟုတ် သင်ယူမှုတိုးတက်မှု မျှဝေရန် ပို့စ်အသစ်ရေးပါ...', 'Ask a question or share your work or learning progress…')}
         </span>
       </button>
     )
@@ -76,12 +80,12 @@ export function PostComposer({
   return (
     <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h3 className="font-sans text-base font-semibold text-espresso-ink">ပို့စ်အသစ် မျှဝေရန်</h3>
+        <h3 className="font-sans text-base font-semibold text-espresso-ink">{t('ပို့စ်အသစ် မျှဝေရန်', 'Create a post')}</h3>
         {!lockedCommunityId && (
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            aria-label="ပိတ်ရန်"
+            aria-label={t('ပိတ်ရန်', 'Close')}
             className="cursor-pointer rounded-full p-1.5 text-warm-umber transition-colors duration-150 hover:bg-sandstone-band focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
           >
             <X className="h-4 w-4" />
@@ -92,14 +96,14 @@ export function PostComposer({
       <form onSubmit={handleSubmit} className="space-y-4">
         {!lockedCommunityId && (
           <label className="block space-y-1.5 text-xs font-semibold text-deep-cocoa">
-            <span>အသိုင်းအဝိုင်း (Community) ရွေးချယ်ပါ</span>
+            <span>{t('အသိုင်းအဝိုင်း ရွေးချယ်ပါ', 'Choose a community')}</span>
             <Select
               value={selectedCommunityId}
               onChange={(e) => setCommunityId(e.target.value)}
             >
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>
-                  c/{c.slug} — {c.name_my}
+                  {communityLabel(c, language)}
                 </option>
               ))}
             </Select>
@@ -118,7 +122,7 @@ export function PostComposer({
                   : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
               }`}
             >
-              {flair.labelMy}
+              {language === 'my' ? flair.labelMy : flair.labelEn}
             </button>
           ))}
         </div>
@@ -126,7 +130,7 @@ export function PostComposer({
         <Input
           required
           maxLength={160}
-          placeholder="ခေါင်းစဉ်တို (ဥပမာ - ချည်သားအနားသပ် ညီအောင် ဘယ်လိုထိုးမလဲ)"
+          placeholder={t('ခေါင်းစဉ်တို (ဥပမာ - ချည်သားအနားသပ် ညီအောင် ဘယ်လိုထိုးမလဲ)', 'Title (e.g. How do I crochet an even edge?)')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -135,7 +139,7 @@ export function PostComposer({
           required
           maxLength={2000}
           rows={4}
-          placeholder="သင်၏ အတွေ့အကြုံ၊ မေးခွန်း သို့မဟုတ် လက်မှုလေ့ကျင့်မှု တိုးတက်မှုကို အသေးစိတ် မျှဝေပါ..."
+          placeholder={t('သင်၏ အတွေ့အကြုံ၊ မေးခွန်း သို့မဟုတ် လက်မှုလေ့ကျင့်မှု တိုးတက်မှုကို အသေးစိတ် မျှဝေပါ...', 'Share your experience, question or progress…')}
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
@@ -144,7 +148,7 @@ export function PostComposer({
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-warm-umber cursor-pointer">
             <Upload className="h-3.5 w-3.5 text-golden-ochre" />
             <span className="max-w-56 truncate">
-              {imageFile ? imageFile.name : 'လက်ရာဓာတ်ပုံ ထည့်ရန် (မထည့်လည်းရသည်)'}
+              {imageFile ? imageFile.name : t('လက်ရာဓာတ်ပုံ ထည့်ရန် (မထည့်လည်းရသည်)', 'Add a photo (optional)')}
             </span>
             <Input
               type="file"
@@ -156,7 +160,7 @@ export function PostComposer({
 
           <Button type="submit" variant="accent" disabled={busy || !title.trim() || !content.trim()}>
             <Send className="h-3.5 w-3.5" />
-            {busy ? 'တင်နေပါသည်...' : 'အသိုင်းအဝိုင်းတွင် တင်ရန်'}
+            {busy ? t('တင်နေပါသည်...', 'Posting…') : t('အသိုင်းအဝိုင်းတွင် တင်ရန်', 'Post to community')}
           </Button>
         </div>
       </form>

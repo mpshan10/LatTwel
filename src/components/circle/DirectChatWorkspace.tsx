@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   ArrowLeft,
@@ -36,6 +37,7 @@ export function DirectChatWorkspace({
 }: {
   inDrawer?: boolean
 }) {
+  const { language, t } = useLanguage()
   const { currentUser } = useHer()
   const {
     allWorkers,
@@ -171,9 +173,9 @@ export function DirectChatWorkspace({
       >
         <div className="shrink-0 p-4 border-b border-nude-hairline space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-sans text-sm font-bold text-espresso-ink">မက်ဆေ့ချ်များ</h2>
+            <h2 className="font-sans text-sm font-bold text-espresso-ink">{t('မက်ဆေ့ချ်များ', 'Messages')}</h2>
             <span className="text-[11px] font-semibold text-warm-umber">
-              စကားဝိုင်း {threads.length} ခု
+              {t(`စကားဝိုင်း ${threads.length} ခု`, `Conversations (${threads.length})`)}
             </span>
           </div>
           <div className="relative">
@@ -181,7 +183,7 @@ export function DirectChatWorkspace({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="စကားဝိုင်း ရှာရန်..."
+              placeholder={t('စကားဝိုင်း ရှာရန်...', 'Search conversations…')}
               className="h-9 pl-8 text-xs"
             />
           </div>
@@ -205,7 +207,7 @@ export function DirectChatWorkspace({
                   )}
                 </div>
                 <p className="truncate text-[11px] font-medium text-golden-ochre">
-                  မက်ဆေ့ချ်အသစ် ရေးသားရန်...
+                  {t('မက်ဆေ့ချ်အသစ် ရေးသားရန်...', 'Write a new message…')}
                 </p>
               </div>
             </button>
@@ -213,9 +215,9 @@ export function DirectChatWorkspace({
 
           {filteredThreads.length === 0 && !activeDraftWorker ? (
             <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-4 text-center space-y-1.5 m-1">
-              <p className="text-xs font-bold text-espresso-ink">စကားဝိုင်း မရှိသေးပါ</p>
+              <p className="text-xs font-bold text-espresso-ink">{t('စကားဝိုင်း မရှိသေးပါ', 'No conversations yet')}</p>
               <p className="text-[11px] leading-relaxed text-warm-umber">
-                ပို့စ်၊ မှတ်ချက် သို့မဟုတ် Learning Partner ဘေးရှိ “စကားပြောရန်” ခလုတ်ကို နှိပ်၍ စတင်နိုင်ပါသည်။
+                {t('ပို့စ်၊ မှတ်ချက် သို့မဟုတ် လေ့လာဖော် ဘေးရှိ “စကားပြောရန်” ခလုတ်ကို နှိပ်၍ စတင်နိုင်ပါသည်။', 'Select Message beside a post, comment or learning partner to start a conversation.')}
               </p>
             </div>
           ) : (
@@ -243,7 +245,7 @@ export function DirectChatWorkspace({
                       )}
                     </div>
                     <p className="truncate text-[11px] text-warm-umber">
-                      {thread.lastMessage.sender_id === currentUser.id ? 'သင်: ' : ''}
+                      {thread.lastMessage.sender_id === currentUser.id ? t('သင်: ', 'You: ') : ''}
                       {thread.lastMessage.body}
                     </p>
                   </div>
@@ -266,11 +268,11 @@ export function DirectChatWorkspace({
               <MessageCircle className="h-6 w-6" />
             </span>
             <h3 className="text-base font-bold text-espresso-ink">
-              ၁-ဦးချင်း စကားပြောခန်း
+              {t('၁-ဦးချင်း စကားပြောခန်း', 'Direct messages')}
             </h3>
             <p className="max-w-sm text-xs leading-relaxed text-warm-umber">
-              စကားပြောထားသူတစ်ဦးကို ရွေးချယ်ပါ သို့မဟုတ် ပို့စ်၊ မှတ်ချက်နှင့် AI Peer Matching မှ
-              “စကားပြောရန်” ကို နှိပ်၍ စကားစတင်ပြောနိုင်ပါသည်။
+              {t('စကားပြောထားသူတစ်ဦးကို ရွေးချယ်ပါ သို့မဟုတ် ပို့စ်၊ မှတ်ချက်နှင့် AI လေ့လာဖော် ရှာဖွေမှု မှ “စကားပြောရန်” ကို နှိပ်၍ စကားစတင်ပြောနိုင်ပါသည်။', 'Choose a conversation or select Message on a post, comment or peer match.')}
+
             </p>
           </div>
         ) : (
@@ -281,7 +283,7 @@ export function DirectChatWorkspace({
                 <button
                   type="button"
                   onClick={() => selectWorker(null)}
-                  aria-label="စာရင်းသို့ ပြန်သွားရန်"
+                  aria-label={t('စာရင်းသို့ ပြန်သွားရန်', 'Back to conversations')}
                   className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-warm-umber transition-colors duration-150 hover:bg-sandstone-band md:hidden"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -298,8 +300,8 @@ export function DirectChatWorkspace({
                   </div>
                   <p className="truncate text-[11px] text-warm-umber">
                     {selectedPeer
-                      ? `${craftLabel(selectedPeer.skill_goal)} · ${selectedPeer.daily_minutes} မိနစ်/နေ့`
-                      : 'LatTwel လုပ်သား'}
+                      ? `${craftLabel(selectedPeer.skill_goal, language)} · ${selectedPeer.daily_minutes} ${t('မိနစ်/နေ့', 'min/day')}`
+                      : t('LatTwel လုပ်သား', 'LatTwel worker')}
                   </p>
                 </div>
               </div>
@@ -309,7 +311,7 @@ export function DirectChatWorkspace({
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-linen-canvas/50">
               {activeMessages.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-6 text-center text-xs text-warm-umber">
-                  {selectedWorker.name} ထံသို့ ပထမဆုံး နှုတ်ဆက်မက်ဆေ့ချ် ပေးပို့လိုက်ပါ။
+                  {t(`${selectedWorker.name} ထံသို့ ပထမဆုံး နှုတ်ဆက်မက်ဆေ့ချ် ပေးပို့လိုက်ပါ။`, `Say hello to ${selectedWorker.name}.`)}
                 </div>
               ) : (
                 activeMessages.map((msg) => {
@@ -329,7 +331,7 @@ export function DirectChatWorkspace({
                         <p className="whitespace-pre-line break-words">{msg.body}</p>
                       </div>
                       <div className="mt-1 flex items-center gap-1 text-[10px] text-warm-umber">
-                        <span>{formatDate(msg.created_at)}</span>
+                        <span>{formatDate(msg.created_at, language)}</span>
                         {mine &&
                           (msg.read_at ? (
                             <CheckCheck className="h-3 w-3 text-golden-ochre" />
@@ -355,7 +357,7 @@ export function DirectChatWorkspace({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`${selectedWorker.name} ထံ မက်ဆေ့ချ် ရေးသားပါ...`}
+                placeholder={t(`${selectedWorker.name} ထံ မက်ဆေ့ချ် ရေးသားပါ...`, `Message ${selectedWorker.name}…`)}
                 className="min-h-[44px] max-h-28 flex-1 resize-none"
               />
               <Button
@@ -365,7 +367,7 @@ export function DirectChatWorkspace({
                 className="h-11 px-4 shrink-0"
               >
                 <Send className="h-4 w-4" />
-                <span className="hidden sm:inline">ပို့မည်</span>
+                <span className="hidden sm:inline">{t('ပို့မည်', 'Send')}</span>
               </Button>
             </form>
           </>

@@ -1,5 +1,7 @@
 'use client'
 
+import { productLabel, categoryFor } from '@/lib/domain/products'
+
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, X } from 'lucide-react'
@@ -46,7 +48,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
         <div role="status" className="animate-fade-up space-y-4 py-5 text-center">
           <CheckCircle2 className="mx-auto text-golden-ochre" size={50}/>
           <h2 id="application-title" className="font-display text-2xl font-bold tracking-tight">{t('လျှောက်လွှာ တင်သွင်းပြီးပါပြီ!', 'Application submitted!')}</h2>
-          <p>{t(`${opp.title} အတွက် သင့်လျှောက်လွှာကို ${vendor} ထံ ပေးပို့ပြီးပါပြီ။`, `Your Application for ${opp.title} was sent to ${vendor}.`)}</p>
+          <p>{t(`${productLabel(opp.skill_required, opp.title, language)} အတွက် သင့်လျှောက်လွှာကို ${vendor} ထံ ပေးပို့ပြီးပါပြီ။`, `Your Application for ${productLabel(opp.skill_required, opp.title, language)} was sent to ${vendor}.`)}</p>
           <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
             <Link href="/opportunities" className="text-golden-ochre">{t('နောက်ထပ် ရှာဖွေရန်', 'Browse more')}</Link>
             <Link href="/assignments?view=applications" className="rounded-full bg-honey-butter px-5 py-3 text-espresso-on-honey">{t('ကျွန်မ၏ အလုပ်များ ကြည့်ရန်', 'View My Work')}</Link>
@@ -67,12 +69,12 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
             <div className="space-y-3 p-4">
               <div>
                 <p className="mb-1 text-xs font-semibold text-warm-umber">{vendor}</p>
-                <h3 className="font-sans text-lg font-semibold leading-snug">{opp.title}</h3>
+                <h3 className="font-sans text-lg font-semibold leading-snug">{productLabel(opp.skill_required, opp.title, language)}</h3>
               </div>
               <dl className="space-y-2 border-t border-nude-hairline pt-3 text-warm-umber">
                 <div className="flex flex-wrap justify-between gap-1">
                   <dt>{t('နောက်ဆုံးရက်', 'Deadline')}</dt>
-                  <dd className="font-medium text-espresso-ink">{formatDate(opp.deadline_date)}</dd>
+                  <dd className="font-medium text-espresso-ink">{formatDate(opp.deadline_date, language)}</dd>
                 </div>
                 <div className="flex flex-wrap justify-between gap-1">
                   <dt>{opp.quantity} {t('ခု', 'pieces')}</dt>
@@ -86,7 +88,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
           </section>
           <section className="space-y-1">
             <h3 className="font-sans text-sm font-semibold text-espresso-ink">{t(`${vendor} ထံ မျှဝေမည့် ပရိုဖိုင်`, `Profile shared with ${vendor}`)}</h3>
-            <p>{worker.name} · {t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')} · {opp.skill_required} · {worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</p>
+            <p>{worker.name} · {t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready')} · {categoryFor(opp.skill_required)?.[language] ?? opp.skill_required} · {worker.daily_minutes} {t('မိနစ်/နေ့', 'min/day')}</p>
             {worker.practice_sample_url && <details>
               <summary className="cursor-pointer font-semibold text-golden-ochre">{t('လေ့ကျင့်နမူနာ ကြည့်ရန်', 'View Practice Sample')}</summary>
               <img src={worker.practice_sample_url} alt="Practice Sample" className="mt-2 h-32 rounded-xl"/>
@@ -102,7 +104,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
           <label className="flex items-start gap-3">
             <input type="checkbox" required checked={confirmed} disabled={busy}
               className="mt-0.5 size-4 shrink-0 accent-golden-ochre" onChange={event => setConfirmed(event.target.checked)}/>
-            {t(`${formatDate(opp.deadline_date)} မတိုင်မီ ${opp.quantity} ခုလုံး ပြီးစီးအောင် ပြုလုပ်နိုင်ပါသည်။`, `I can finish all ${opp.quantity} pieces by ${formatDate(opp.deadline_date)}.`)}
+            {t(`${formatDate(opp.deadline_date, language)} မတိုင်မီ ${opp.quantity} ခုလုံး ပြီးစီးအောင် ပြုလုပ်နိုင်ပါသည်။`, `I can finish all ${opp.quantity} pieces by ${formatDate(opp.deadline_date, language)}.`)}
           </label>
           {failed && <p role="alert" className="text-brick-error">{error || t('လျှောက်ထား၍မရပါ။ ထပ်မံကြိုးစားပါ။', 'Unable to apply. Please try again.')}</p>}
           <div className="flex flex-wrap justify-end gap-2">

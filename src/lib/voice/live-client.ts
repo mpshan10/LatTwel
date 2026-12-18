@@ -51,6 +51,7 @@ function base64ToInt16(base64: string): Int16Array {
 }
 
 export interface LiveCallContextPayload {
+  language?: 'my' | 'en'
   workerName?: string
   pendingHousehold?: number
   nextSession?: string

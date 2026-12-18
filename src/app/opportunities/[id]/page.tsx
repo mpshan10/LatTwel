@@ -67,11 +67,22 @@ export default function OpportunityDetails() {
             <p>{t('ကျွမ်းကျင်မှု', 'Skill')} · {match.skillReady ? t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready') : t('လေ့ကျင့်ရန် လိုအပ်သည်', 'Practice needed')}</p>
             <p>{t('အချိန်', 'Time')} · {t(`တစ်နေ့ ${currentUser.daily_minutes} မိနစ် အားလပ်`, `${currentUser.daily_minutes} min/day available`)}</p>
             <p>{match.timeFit ? t('သင့်နေ့စဉ်အချိန်ဇယားနှင့် ကိုက်ညီပါသည်', 'Fits your daily schedule') : t(`တစ်နေ့ နောက်ထပ် ${opp.daily_minutes_needed - currentUser.daily_minutes} မိနစ် လိုအပ်သည်`, `${opp.daily_minutes_needed - currentUser.daily_minutes} more min/day needed`)}</p>
+            <Button size="sm" variant="outline" onClick={() => openAssistant({
+              page: 'opportunity-detail',
+              opportunityId: opp.id,
+              focusTopic: 'matching',
+              presetPrompt: t(
+                'ဒီအလုပ်ကို လျှောက်နိုင်ဖို့ ဘာကျွမ်းကျင်မှုတွေ လိုအပ်သလဲ။',
+                'What skills do I need to qualify for this opportunity?'
+              ),
+            })}>
+              {t('လိုအပ်တဲ့ ကျွမ်းကျင်မှုတွေ မေးမည်', 'Ask about required skills')}
+            </Button>
           </section>
         </aside>
         <div className="flex min-w-0 flex-col justify-between gap-4 break-words md:gap-3">
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-warm-umber">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at)}</p>
+            <p className="text-sm font-semibold text-warm-umber">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at, language)}</p>
             <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-espresso-ink md:text-4xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
             <p className="font-mono text-2xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp)}</p>
           </div>
@@ -81,7 +92,7 @@ export default function OpportunityDetails() {
               [t('အရေအတွက်', 'Quantity'), opp.quantity + t(' ခု', ' pieces')],
               [t('လိုအပ်သော ကျွမ်းကျင်မှု','Required skill'), skill],
               [t('နေ့စဉ်အချိန်', 'Daily time'), opp.daily_minutes_needed + t(' မိနစ်/နေ့', ' min/day')],
-              [t('နောက်ဆုံးရက်', 'Deadline'), formatDate(opp.deadline_date)],
+              [t('နောက်ဆုံးရက်', 'Deadline'), formatDate(opp.deadline_date, language)],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-sm text-warm-umber">{label}</dt>

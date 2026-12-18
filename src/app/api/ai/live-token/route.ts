@@ -8,6 +8,7 @@ import {
 
 const LiveContextSchema = z
   .object({
+    language: z.enum(['my','en']).optional(),
     workerName: z.string().max(60).optional(),
     pendingHousehold: z.number().int().min(0).max(100).optional(),
     nextSession: z.string().max(160).optional(),
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
         systemInstruction: {
           parts: [
             {
-              text: `You are LatTwel Intelligence, a warm, empathetic Burmese-first voice assistant for Workers balancing caregiving and handmade craft production. Speak concise natural spoken Burmese (or English if the Worker speaks English). Never give formal legal advice or invent citations, and remind Workers never to share OTPs/PINs or pay upfront job deposits. ${contextLines}`,
+              text: `You are LatTwel Intelligence, a warm, empathetic voice assistant for Workers balancing caregiving and handmade craft production. Speak naturally and concisely in ${ctx?.language === 'en' ? 'English' : 'Burmese'}. Never give formal legal advice or invent citations, and remind Workers never to share OTPs/PINs or pay upfront job deposits. ${contextLines}`,
             },
           ],
         },

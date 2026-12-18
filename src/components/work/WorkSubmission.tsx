@@ -1,4 +1,6 @@
 'use client'
+
+import { productLabel } from '@/lib/domain/products'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { checkPhoto } from '@/lib/data/work-photos'
@@ -49,13 +51,13 @@ export function WorkSubmission({
   approve?: () => void
   busy?: boolean
 }) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useId()
   const [loaded, setLoaded] = useState('')
   const [failed, setFailed] = useState('')
   const image = app.submission_image_url
-  const title = app.opportunity?.title
+  const title = app.opportunity && productLabel(app.opportunity.skill_required, app.opportunity.title, language)
   const name = app.worker?.name || t('လုပ်သား', 'Worker')
   const date =
     app.submitted_at || (app.status === 'submitted' ? app.updated_at : null)
@@ -70,7 +72,7 @@ export function WorkSubmission({
       {date && (
         <p className="text-xs text-warm-umber">
           {t('တင်ပြသည့်အချိန်', 'Submitted')}{' '}
-          <time dateTime={date}>{new Date(date).toLocaleString()}</time>
+          <time dateTime={date}>{new Date(date).toLocaleString(language === 'en' ? 'en-US' : 'my-MM')}</time>
         </p>
       )}
       {demo && (

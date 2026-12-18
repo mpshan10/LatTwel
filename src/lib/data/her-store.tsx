@@ -1,5 +1,7 @@
 'use client'
 
+import { useLanguage } from '@/lib/i18n/language-context'
+
 import {
   createContext,
   useCallback,
@@ -112,6 +114,7 @@ async function fileToDataUrl(file: File): Promise<string> {
 }
 
 export function HerProvider({ children }: { children: ReactNode }) {
+  const { language } = useLanguage()
   const { isConfigured } = getSupabaseConfig()
   const mode: 'supabase-live' | 'local-preview' = isConfigured
     ? 'supabase-live'
@@ -515,6 +518,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          language,
           dailyMinutes,
           busyHours,
           skillGoal,
@@ -528,7 +532,7 @@ export function HerProvider({ children }: { children: ReactNode }) {
       }
       return data.plan as DailyPlan
     },
-    []
+    [language]
   )
 
   const switchDemoRole = useCallback(

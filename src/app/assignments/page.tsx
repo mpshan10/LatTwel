@@ -1,5 +1,7 @@
 'use client'
 
+import { productLabel } from '@/lib/domain/products'
+
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import {
@@ -210,11 +212,11 @@ export default function AssignmentsPage() {
                       {opp?.vendor_name || t('လုပ်ငန်းရှင်', 'Vendor')}
                     </span>
                     <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-espresso-ink">
-                      {opp?.title || t('အလုပ်အခွင့်အလမ်း', 'Opportunity')}
+                      {opp ? productLabel(opp.skill_required, opp.title, language) : t('အလုပ်အခွင့်အလမ်း', 'Opportunity')}
                     </h2>
                     {opp && (
                       <p className="text-xs leading-relaxed text-warm-umber">
-                        {t(`အရေအတွက် ${opp.quantity} ခု · တစ်နေ့ ${opp.daily_minutes_needed} မိနစ် · နောက်ဆုံးရက် ${formatDate(opp.deadline_date)}`, `${opp.quantity} pieces · ${opp.daily_minutes_needed} min/day · Due ${formatDate(opp.deadline_date)}`)}
+                        {t(`အရေအတွက် ${opp.quantity} ခု · တစ်နေ့ ${opp.daily_minutes_needed} မိနစ် · နောက်ဆုံးရက် ${formatDate(opp.deadline_date, language)}`, `${opp.quantity} pieces · ${opp.daily_minutes_needed} min/day · Due ${formatDate(opp.deadline_date, language)}`)}
                       </p>
                     )}
                   </div>
@@ -291,8 +293,8 @@ export default function AssignmentsPage() {
                       <Sparkles className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                       {opp
                         ? t(
-                            `နောက်ဆုံးရက် ${formatDate(opp.deadline_date)} အမီ တစ်နေ့ ${opp.daily_minutes_needed} မိနစ်နှုန်းဖြင့် လုပ်ဆောင်ရန်`,
-                            `Work ${opp.daily_minutes_needed} min/day to finish by ${formatDate(opp.deadline_date)}`
+                            `နောက်ဆုံးရက် ${formatDate(opp.deadline_date, language)} အမီ တစ်နေ့ ${opp.daily_minutes_needed} မိနစ်နှုန်းဖြင့် လုပ်ဆောင်ရန်`,
+                            `Work ${opp.daily_minutes_needed} min/day to finish by ${formatDate(opp.deadline_date, language)}`
                           )
                         : t('အိမ်မှုအချိန်ဇယားနှင့် ဟန်ချက်ညီအောင် ချိန်ညှိနိုင်ပါသည်', 'Coordinate this work around your Household Routine')}
                     </p>
