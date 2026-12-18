@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T05:57:00+06:30",
+  "title": "Design System: LatTwel — Warm Blooming Pastel Atelier",
+  "extensions": {
+    "colorMeta": {
+      "honey-butter": {
+        "role": "primary",
+        "displayName": "Honey Butter",
+        "canonical": "oklch(86.2% 0.068 78)",
+        "tonalRamp": [
+          "oklch(22% 0.032 78)",
+          "oklch(34% 0.048 78)",
+          "oklch(46% 0.062 78)",
+          "oklch(58% 0.072 78)",
+          "oklch(70% 0.076 78)",
+          "oklch(81% 0.072 78)",
+          "oklch(86.2% 0.068 78)",
+          "oklch(95% 0.028 78)"
+        ]
+      },
+      "honey-butter-hover": {
+        "role": "primary",
+        "displayName": "Honey Butter Hover",
+        "canonical": "oklch(81.5% 0.078 76)",
+        "tonalRamp": [
+          "oklch(20% 0.034 76)",
+          "oklch(32% 0.052 76)",
+          "oklch(45% 0.068 76)",
+          "oklch(58% 0.078 76)",
+          "oklch(70% 0.082 76)",
+          "oklch(81.5% 0.078 76)",
+          "oklch(89% 0.052 76)",
+          "oklch(95% 0.024 76)"
+        ]
+      },
+      "espresso-on-honey": {
+        "role": "primary",
+        "displayName": "Espresso on Honey",
+        "canonical": "oklch(28.5% 0.034 52)",
+        "tonalRamp": [
+          "oklch(16% 0.022 52)",
+          "oklch(28.5% 0.034 52)",
+          "oklch(40% 0.038 52)",
+          "oklch(52% 0.036 52)",
+          "oklch(65% 0.030 52)",
+          "oklch(78% 0.024 52)",
+          "oklch(88% 0.016 52)",
+          "oklch(95% 0.010 52)"
+        ]
+      },
+      "golden-ochre": {
+        "role": "primary",
+        "displayName": "Golden Ochre",
+        "canonical": "oklch(51.8% 0.098 66)",
+        "tonalRamp": [
+          "oklch(20% 0.042 66)",
+          "oklch(32% 0.068 66)",
+          "oklch(42% 0.086 66)",
+          "oklch(51.8% 0.098 66)",
+          "oklch(64% 0.094 66)",
+          "oklch(76% 0.076 66)",
+          "oklch(87% 0.048 66)",
+          "oklch(95% 0.020 66)"
+        ]
+      },
+      "petal-cream": {
+        "role": "primary",
+        "displayName": "Petal Cream",
+        "canonical": "oklch(95.2% 0.030 84)",
+        "tonalRamp": [
+          "oklch(22% 0.018 84)",
+          "oklch(35% 0.024 84)",
+          "oklch(48% 0.030 84)",
+          "oklch(62% 0.034 84)",
+          "oklch(75% 0.036 84)",
+          "oklch(86% 0.034 84)",
+          "oklch(92% 0.032 84)",
+          "oklch(95.2% 0.030 84)"
+        ]
+      },
+      "star-gold": {
+        "role": "primary",
+        "displayName": "Star Gold",
+        "canonical": "oklch(72.5% 0.112 80)",
+        "tonalRamp": [
+          "oklch(22% 0.040 80)",
+          "oklch(34% 0.062 80)",
+          "oklch(48% 0.086 80)",
+          "oklch(60% 0.104 80)",
+          "oklch(72.5% 0.112 80)",
+          "oklch(82% 0.088 80)",
+          "oklch(90% 0.052 80)",
+          "oklch(96% 0.022 80)"
+        ]
+      },
+      "nude-brown": {
+        "role": "secondary",
+        "displayName": "Nude Brown",
+        "canonical": "oklch(52.5% 0.052 52)",
+        "tonalRamp": [
+          "oklch(18% 0.024 52)",
+          "oklch(30% 0.036 52)",
+          "oklch(42% 0.046 52)",
+          "oklch(52.5% 0.052 52)",
+          "oklch(64% 0.048 52)",
+          "oklch(76% 0.038 52)",
+          "oklch(87% 0.024 52)",
+          "oklch(95% 0.012 52)"
+        ]
+      },
+      "nude-brown-hover": {
+        "role": "secondary",
+        "displayName": "Nude Brown Hover",
+        "canonical": "oklch(47.2% 0.048 50)",
+        "tonalRamp": [
+          "oklch(18% 0.022 50)",
+          "oklch(28% 0.034 50)",
+          "oklch(38% 0.042 50)",
+          "oklch(47.2% 0.048 50)",
+          "oklch(60% 0.044 50)",
+          "oklch(73% 0.034 50)",
+          "oklch(86% 0.022 50)",
+          "oklch(95% 0.010 50)"
+        ]
+      },
+      "almond-beige": {
+        "role": "secondary",
+        "displayName": "Almond Beige",
+        "canonical": "oklch(91.5% 0.026 68)",
+        "tonalRamp": [
+          "oklch(20% 0.016 68)",
+          "oklch(32% 0.022 68)",
+          "oklch(45% 0.026 68)",
+          "oklch(58% 0.030 68)",
+          "oklch(72% 0.030 68)",
+          "oklch(83% 0.028 68)",
+          "oklch(91.5% 0.026 68)",
+          "oklch(96% 0.014 68)"
+        ]
+      },
+      "deep-cocoa": {
+        "role": "secondary",
+        "displayName": "Deep Cocoa",
+        "canonical": "oklch(31.2% 0.036 48)",
+        "tonalRamp": [
+          "oklch(16% 0.022 48)",
+          "oklch(31.2% 0.036 48)",
+          "oklch(43% 0.040 48)",
+          "oklch(55% 0.038 48)",
+          "oklch(67% 0.032 48)",
+          "oklch(79% 0.024 48)",
+          "oklch(89% 0.016 48)",
+          "oklch(96% 0.008 48)"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(32% 0 0)",
+          "oklch(46% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      },
+      "brick-error": {
+        "role": "tertiary",
+        "displayName": "Brick Error",
+        "canonical": "oklch(50.5% 0.195 27)",
+        "tonalRamp": [
+          "oklch(20% 0.080 27)",
+          "oklch(32% 0.130 27)",
+          "oklch(42% 0.168 27)",
+          "oklch(50.5% 0.195 27)",
+          "oklch(62% 0.175 27)",
+          "oklch(75% 0.125 27)",
+          "oklch(87% 0.068 27)",
+          "oklch(95% 0.026 27)"
+        ]
+      },
+      "linen-canvas": {
+        "role": "neutral",
+        "displayName": "Linen Canvas",
+        "canonical": "oklch(96.8% 0.014 78)",
+        "tonalRamp": [
+          "oklch(20% 0.010 78)",
+          "oklch(34% 0.012 78)",
+          "oklch(48% 0.014 78)",
+          "oklch(62% 0.016 78)",
+          "oklch(75% 0.016 78)",
+          "oklch(86% 0.016 78)",
+          "oklch(93% 0.015 78)",
+          "oklch(96.8% 0.014 78)"
+        ]
+      },
+      "sandstone-band": {
+        "role": "neutral",
+        "displayName": "Sandstone Band",
+        "canonical": "oklch(93.8% 0.022 76)",
+        "tonalRamp": [
+          "oklch(20% 0.012 76)",
+          "oklch(33% 0.016 76)",
+          "oklch(46% 0.020 76)",
+          "oklch(60% 0.024 76)",
+          "oklch(74% 0.024 76)",
+          "oklch(85% 0.024 76)",
+          "oklch(93.8% 0.022 76)",
+          "oklch(97% 0.012 76)"
+        ]
+      },
+      "creamy-ivory": {
+        "role": "neutral",
+        "displayName": "Creamy Ivory",
+        "canonical": "oklch(99.2% 0.008 82)",
+        "tonalRamp": [
+          "oklch(20% 0.006 82)",
+          "oklch(34% 0.008 82)",
+          "oklch(48% 0.009 82)",
+          "oklch(62% 0.010 82)",
+          "oklch(76% 0.010 82)",
+          "oklch(88% 0.009 82)",
+          "oklch(95% 0.009 82)",
+          "oklch(99.2% 0.008 82)"
+        ]
+      },
+      "oatmeal-fill": {
+        "role": "neutral",
+        "displayName": "Oatmeal Fill",
+        "canonical": "oklch(91.2% 0.025 74)",
+        "tonalRamp": [
+          "oklch(20% 0.014 74)",
+          "oklch(33% 0.018 74)",
+          "oklch(46% 0.022 74)",
+          "oklch(60% 0.026 74)",
+          "oklch(73% 0.027 74)",
+          "oklch(84% 0.026 74)",
+          "oklch(91.2% 0.025 74)",
+          "oklch(96% 0.014 74)"
+        ]
+      },
+      "warm-bisque": {
+        "role": "neutral",
+        "displayName": "Warm Bisque",
+        "canonical": "oklch(87.6% 0.032 72)",
+        "tonalRamp": [
+          "oklch(20% 0.016 72)",
+          "oklch(32% 0.022 72)",
+          "oklch(46% 0.028 72)",
+          "oklch(60% 0.032 72)",
+          "oklch(72% 0.034 72)",
+          "oklch(82% 0.034 72)",
+          "oklch(87.6% 0.032 72)",
+          "oklch(95% 0.016 72)"
+        ]
+      },
+      "nude-hairline": {
+        "role": "neutral",
+        "displayName": "Nude Hairline",
+        "canonical": "oklch(84.8% 0.034 68)",
+        "tonalRamp": [
+          "oklch(20% 0.018 68)",
+          "oklch(33% 0.024 68)",
+          "oklch(46% 0.030 68)",
+          "oklch(60% 0.034 68)",
+          "oklch(73% 0.036 68)",
+          "oklch(84.8% 0.034 68)",
+          "oklch(91% 0.024 68)",
+          "oklch(96% 0.012 68)"
+        ]
+      },
+      "taupe-border": {
+        "role": "neutral",
+        "displayName": "Taupe Border",
+        "canonical": "oklch(60.5% 0.040 56)",
+        "tonalRamp": [
+          "oklch(18% 0.020 56)",
+          "oklch(30% 0.028 56)",
+          "oklch(45% 0.036 56)",
+          "oklch(60.5% 0.040 56)",
+          "oklch(72% 0.036 56)",
+          "oklch(82% 0.028 56)",
+          "oklch(90% 0.018 56)",
+          "oklch(96% 0.010 56)"
+        ]
+      },
+      "espresso-ink": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "oklch(27.0% 0.032 52)",
+        "tonalRamp": [
+          "oklch(16% 0.020 52)",
+          "oklch(27.0% 0.032 52)",
+          "oklch(38% 0.034 52)",
+          "oklch(50% 0.032 52)",
+          "oklch(64% 0.028 52)",
+          "oklch(76% 0.022 52)",
+          "oklch(88% 0.014 52)",
+          "oklch(96% 0.008 52)"
+        ]
+      },
+      "warm-umber": {
+        "role": "neutral",
+        "displayName": "Warm Umber",
+        "canonical": "oklch(46.2% 0.038 52)",
+        "tonalRamp": [
+          "oklch(18% 0.020 52)",
+          "oklch(32% 0.030 52)",
+          "oklch(46.2% 0.038 52)",
+          "oklch(58% 0.038 52)",
+          "oklch(70% 0.032 52)",
+          "oklch(80% 0.024 52)",
+          "oklch(90% 0.016 52)",
+          "oklch(96% 0.008 52)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only (32px mobile scaling to 56px desktop, tight negative tracking)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Major section titles (28px mobile to 38px desktop) and tabular KPI numerals."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Opportunity card titles, category titles, step headings, and modal headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lead introductions (17px), standard body copy (15px), and metadata descriptions (13px)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pill buttons, nav links, section kickers (14px), and filter chips or form labels (12px)."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Piece rates, payouts, and tabular numerical figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-card",
+        "value": "0 1px 2px 0 rgba(50, 35, 24, 0.06)",
+        "purpose": "Subtle resting lift on Creamy Ivory cards, search bar, and icon medallions."
+      },
+      {
+        "name": "elevated-frame",
+        "value": "0 4px 12px -2px rgba(50, 35, 24, 0.09), 0 2px 4px -2px rgba(50, 35, 24, 0.05)",
+        "purpose": "Hero photography frame at rest and opportunity cards on hover."
+      },
+      {
+        "name": "modal-dialog",
+        "value": "0 20px 32px -8px rgba(50, 35, 24, 0.22), 0 8px 14px -6px rgba(50, 35, 24, 0.12)",
+        "purpose": "Floating modal dialogs over the 55% Espresso Ink backdrop scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-atelier",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Gentle decelerating entrance curve for hero copy and visual reveals."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Interactive hover, border, color, and card lift transitions."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "350ms",
+        "purpose": "Initial 12px vertical hero fade-in."
+      },
+      {
+        "name": "duration-image",
+        "value": "300ms",
+        "purpose": "Subtle 1.05x photography zoom on craft category card hover."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Warm Honey Butter pill CTA paired with Espresso ink for primary artisan actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span>Explore Craft Jobs</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 9999px; background: #ECCFA0; color: #362519; border: none; padding: 14px 32px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #E2BE88; } .ds-btn-primary:focus-visible { outline: 2px solid #ECCFA0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Warm Nude Brown pill CTA for secondary employer or vendor actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Hire Home Artisans</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; background: #86634E; color: #FFFFFF; border: none; padding: 14px 32px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-secondary:hover { background: #755744; } .ds-btn-secondary:focus-visible { outline: 2px solid #86634E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Creamy Ivory pill button with Nude Hairline stroke for secondary navigation or form actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Login</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; background: #FFFDF9; color: #322318; border: 1px solid #DECBB5; padding: 10px 20px; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-outline:hover { background: #ECE0CE; } .ds-btn-outline:focus-visible { outline: 2px solid #ECCFA0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Category Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Full-pill category tabs contrasting Honey Butter active state against Creamy Ivory resting pills.",
+      "html": "<div class=\"ds-chip-row\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-chip ds-chip-active\">All</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-chip\">Crochet</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-chip\">Embroidery</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { border-radius: 9999px; padding: 8px 16px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; line-height: 16px; border: 1px solid #DECBB5; background: #FFFDF9; color: #6B5445; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; } .ds-chip:hover { color: #8C5E2A; } .ds-chip-active { background: #ECCFA0; color: #362519; border-color: transparent; } .ds-chip-active:hover { color: #362519; } .ds-chip:focus-visible { outline: 2px solid #ECCFA0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Craft Search Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Linen-filled rounded-xl input field with leading search icon and Honey Butter focus ring.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-craft-input\">Craft or Skill</label><div class=\"ds-input-wrap\"><svg class=\"ds-input-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input id=\"ds-craft-input\" type=\"text\" class=\"ds-input\" placeholder=\"Try knitting, embroidery, sewing...\" /></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; max-width: 340px; } .ds-field-label { font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.25px; color: #6B5445; } .ds-input-wrap { position: relative; display: flex; align-items: center; } .ds-input-icon { position: absolute; left: 14px; color: #6B5445; pointer-events: none; } .ds-input { width: 100%; border-radius: 12px; border: 1px solid #DECBB5; background: #FAF4EA; padding: 12px 16px 12px 40px; font-family: 'Poppins', sans-serif; font-size: 15px; color: #322318; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: #6B5445; } .ds-input:focus { outline: none; border-color: #ECCFA0; box-shadow: 0 0 0 1px #ECCFA0; }"
+    },
+    {
+      "name": "Top Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navbar",
+      "description": "Three-zone sticky linen header with Honey Butter feather emblem, serif brand wordmark, and pill auth actions.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-nav-brand\"><span class=\"ds-nav-emblem\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z\"/><line x1=\"16\" x2=\"2\" y1=\"8\" y2=\"22\"/><line x1=\"17.5\" x2=\"9\" y1=\"15\" y2=\"15\"/></svg></span><span class=\"ds-nav-title\">LatTwel</span></div><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link ds-nav-link-active\">Home</a><a href=\"#\" class=\"ds-nav-link\">Opportunities</a><a href=\"#\" class=\"ds-nav-link\">Learn</a></nav><div class=\"ds-nav-actions\"><button type=\"button\" class=\"ds-nav-login\">Sign In</button><button type=\"button\" class=\"ds-nav-signup\">Join</button></div></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; padding: 0 24px; background: rgba(250, 244, 234, 0.95); border-bottom: 1px solid #DECBB5; backdrop-filter: blur(4px); } .ds-nav-brand { display: flex; align-items: center; gap: 10px; } .ds-nav-emblem { width: 40px; height: 40px; border-radius: 9999px; background: #ECCFA0; color: #362519; display: inline-flex; align-items: center; justify-content: center; } .ds-nav-title { font-family: 'Playfair', Georgia, serif; font-size: 20px; font-weight: 600; color: #322318; } .ds-nav-links { display: flex; align-items: center; gap: 24px; } .ds-nav-link { font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; color: #6B5445; text-decoration: none; transition: color 150ms ease; } .ds-nav-link:hover, .ds-nav-link-active { color: #8C5E2A; text-decoration: underline; text-underline-offset: 4px; } .ds-nav-actions { display: flex; gap: 10px; } .ds-nav-login { border-radius: 9999px; border: 1px solid #DECBB5; background: #FFFDF9; color: #322318; padding: 9px 18px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; } .ds-nav-login:hover { background: #ECE0CE; } .ds-nav-signup { border-radius: 9999px; border: none; background: #ECCFA0; color: #362519; padding: 9px 18px; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; } .ds-nav-signup:hover { background: #E2BE88; }"
+    },
+    {
+      "name": "Craft Opportunity Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Creamy Ivory opportunity card featuring unboxed inline metadata, circular bookmark toggle, tabular mono rate, and pill apply button.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-top\"><div class=\"ds-card-meta\"><span class=\"ds-meta-cat\">Crochet</span><span class=\"ds-meta-dot\">·</span><span class=\"ds-meta-perk\">Materials Provided</span></div><button type=\"button\" class=\"ds-bookmark\" aria-label=\"Save opportunity\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/></svg></button></div><h3 class=\"ds-card-title\">Handmade Crochet Coasters</h3><p class=\"ds-card-sub\">Yangon Artisan Co. · Remote Home Work</p><p class=\"ds-card-desc\">Produce 30 cotton coasters using supplied natural yarn with flexible 30 min/day schedule.</p><footer class=\"ds-card-foot\"><span class=\"ds-card-rate\">90,000 MMK</span><div class=\"ds-card-acts\"><button type=\"button\" class=\"ds-card-details\">Details</button><button type=\"button\" class=\"ds-card-apply\">Apply Now</button></div></footer></article>",
+      "css": ".ds-card { max-width: 380px; border-radius: 16px; background: #FFFDF9; border: 1px solid #DECBB5; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px 0 rgba(50, 35, 24, 0.06); transition: box-shadow 150ms ease; } .ds-card:hover { box-shadow: 0 4px 12px -2px rgba(50, 35, 24, 0.09), 0 2px 4px -2px rgba(50, 35, 24, 0.05); } .ds-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-card-meta { display: flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif; font-size: 12px; letter-spacing: 0.15px; } .ds-meta-cat { color: #8C5E2A; font-weight: 600; } .ds-meta-dot { color: #967B68; } .ds-meta-perk { color: #86634E; font-weight: 500; } .ds-bookmark { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid #DECBB5; background: transparent; color: #6B5445; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 150ms ease; } .ds-bookmark:hover { background: #F9EED7; color: #8C5E2A; } .ds-card-title { margin: 0; font-family: 'Poppins', sans-serif; font-size: 20px; line-height: 28px; font-weight: 600; color: #322318; } .ds-card-sub { margin: -8px 0 0; font-family: 'Poppins', sans-serif; font-size: 13px; line-height: 20px; color: #6B5445; } .ds-card-desc { margin: 0; font-family: 'Poppins', sans-serif; font-size: 15px; line-height: 24px; color: #6B5445; } .ds-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #DECBB5; } .ds-card-rate { font-family: 'Source Code Pro', monospace; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: #8C5E2A; } .ds-card-acts { display: flex; align-items: center; gap: 8px; } .ds-card-details { border: none; background: transparent; color: #6B5445; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 10px; cursor: pointer; } .ds-card-details:hover { color: #8C5E2A; } .ds-card-apply { border-radius: 9999px; border: none; background: #ECCFA0; color: #362519; font-family: 'Poppins', sans-serif; font-size: 14px; font-weight: 600; padding: 8px 16px; cursor: pointer; transition: background-color 150ms ease; } .ds-card-apply:hover { background: #E2BE88; }"
+    },
+    {
+      "name": "Trust & Status Badge",
+      "kind": "custom",
+      "refersTo": "badge-status",
+      "description": "Soft Almond Beige badge with Deep Cocoa ink for passive trust signals and open-role counters.",
+      "html": "<span class=\"ds-trust-badge\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>Trusted Home-Based Craft Marketplace</span></span>",
+      "css": ".ds-trust-badge { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; background: #EFE1D1; color: #3E2A1E; padding: 6px 14px; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.25px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sunlit Artisan Atelier",
+    "overview": "This visual system frames home-based craft work with the warmth, calm, and dignity of a sunlit textile studio. Rather than feeling like a cold corporate job board or a loud consumer marketplace, every surface is built from unbleached linen, sandstone, oatmeal, and creamy ivory, grounded by deep espresso-brown typography and punctuated by blooming honey-butter pastel actions.\n\nInformation density stays generous and breathable so Workers balancing household schedules can scan opportunities, piece rates, and timelines without visual fatigue. Tonal section bands alternate gently between linen canvas and sandstone beige, while crisp hairline borders and soft card elevation keep interactive controls immediately legible.",
+    "keyCharacteristics": [
+      "Warm pastel yellow, linen-beige, and nude-brown material palette with zero sterile cold-gray surfaces.",
+      "Editorial serif headlines (Playfair) paired with approachable geometric body copy (Poppins) and tabular monospace rates (Source Code Pro).",
+      "Pill-shaped primary and filter actions contrasted against softly rounded rectangular cards and inputs.",
+      "Unboxed inline metadata rows on craft opportunity cards to avoid badge clutter.",
+      "High-contrast espresso ink on warm pastel buttons to maintain accessible legibility without losing softness."
+    ],
+    "rules": [
+      {
+        "name": "The Espresso-on-Pastel Rule",
+        "body": "Never place white text on Honey Butter (honey-butter) or Petal Cream (petal-cream). Always pair warm pastel fills with Espresso on Honey (espresso-on-honey) or Golden Ochre (golden-ochre) to maintain WCAG AA contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Canvas Rule",
+        "body": "Avoid pure #FFFFFF page backgrounds or cool blue-gray borders. Every neutral background, card, divider, and ink tone must carry a warm beige or umber undertone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every compensation rate, open-role count, and impact metric must enable tabular-nums so numbers never jitter when filtered or updated.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline First Rule",
+        "body": "Never rely on heavy drop shadows to separate cards from the canvas. Pair every Creamy Ivory surface with a 1px Nude Hairline border first, and use soft shadows only as secondary depth feedback.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Quiet Motion Rule",
+        "body": "Entrance reveals travel at most 12px vertically over 350–400ms using cubic-bezier(0.16, 1, 0.3, 1), interactive color and shadow transitions complete in 150ms, and prefers-reduced-motion disables smooth scrolling and motion offsets.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do alternate Linen Canvas (#FAF4EA) and Sandstone Band (#F3E9DA) across major page sections, separated by 1px Nude Hairline borders (#DECBB5).",
+      "Do keep primary Honey Butter (#ECCFA0) and Petal Cream (#F9EED7) fills paired exclusively with dark Espresso (#362519) or Golden Ochre (#8C5E2A) text.",
+      "Do format every pay rate, role counter, and impact stat with tabular-nums (and Source Code Pro for currency/piece rates).",
+      "Do keep opportunity card metadata unboxed (Category · Perk) so the card stays scannable and calm.",
+      "Do use full-pill radii (9999px) for buttons and filter chips while keeping containers at 16px and inputs at 12px."
+    ],
+    "donts": [
+      "Don't place white text on Honey Butter (#ECCFA0) or Petal Cream (#F9EED7) surfaces.",
+      "Don't introduce cold slate grays, neon purples, or pure #FFFFFF page canvases into this palette.",
+      "Don't stack multiple boxed tag pills at the top of opportunity cards where the unboxed inline metadata row belongs.",
+      "Don't rely on heavy shadows without a 1px Nude Hairline border (#DECBB5) on elevated cards.",
+      "Don't omit Noto Sans Myanmar fallback and generous line-height when applying this system to Burmese-language views in LatTwel."
+    ]
+  }
+}

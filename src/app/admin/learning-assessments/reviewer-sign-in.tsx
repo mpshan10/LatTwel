@@ -31,10 +31,10 @@ export default function ReviewerSignIn() {
       setBusy(false)
     }
   }}>
-    <label className="block space-y-2 text-sm">{t('အီးမေးလ်', 'Email')}<Input name="email" type="email" autoComplete="username" required /></label>
-    <label className="block space-y-2 text-sm">{t('စကားဝှက်', 'Password')}<Input name="password" type="password" autoComplete="current-password" required /></label>
+    <label className="block space-y-1.5 text-sm font-medium text-espresso-ink">{t('အီးမေးလ်', 'Email')}<Input name="email" type="email" autoComplete="username" required /></label>
+    <label className="block space-y-1.5 text-sm font-medium text-espresso-ink">{t('စကားဝှက်', 'Password')}<Input name="password" type="password" autoComplete="current-password" required /></label>
     <Button variant="accent" disabled={busy}>{busy ? t('ဝင်ရောက်နေပါသည်...', 'Signing in...') : t('စီမံခန့်ခွဲသူအဖြစ် ဝင်ရောက်ရန်', 'Sign in as reviewer')}</Button>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert" className="rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-2 text-sm text-brick-error">{error}</p>}
   </form>
 }
 

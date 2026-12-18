@@ -154,20 +154,20 @@ export default function AssignmentsPage() {
             <CheckCircle2 className="h-3.5 w-3.5" />
             {t('အလုပ်ပြီးမြောက်မှုနှင့် လုပ်ခပေးချေမှု', 'Work Submission & Payouts')}
           </Badge>
-          <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.375rem] md:leading-tight">
             {t('ကျွန်မ၏ လျှောက်လွှာများနှင့် အလုပ်များ', 'My Applications & Work')}
           </h1>
         </div>
 
         <Card className="px-6 py-4 flex items-center gap-4 md:py-3 md:translate-y-3">
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
             <Wallet className="h-5 w-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
+            <p className="text-xs font-semibold leading-relaxed text-warm-umber">
               {t('စုစုပေါင်း ရရှိငွေ', 'Total Earned')}
             </p>
-            <p className="text-2xl font-black tracking-normal text-[#141218]">
+            <p className="font-display text-[1.75rem] font-semibold leading-9 tabular-nums text-espresso-ink">
               {formatMmk(totalEarnedMmk, language)}
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function AssignmentsPage() {
         {sections.map(s => (
           <Button key={s} variant={active === s ? 'accent' : 'outline'}
             aria-pressed={active === s} disabled={busy} onClick={() => setSection(s)}>
-            {sectionLabels[s][language]} <span className="rounded-full bg-black/10 px-2">{myApps.filter(a => sectionFor[a.status] === s).length}</span>
+            {sectionLabels[s][language]} <span className="rounded-full bg-warm-bisque px-2 text-espresso-on-honey">{myApps.filter(a => sectionFor[a.status] === s).length}</span>
           </Button>
         ))}
       </div>
@@ -206,14 +206,14 @@ export default function AssignmentsPage() {
               <Card key={app.id} className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-2.5">
-                    <span className="text-xs font-bold leading-relaxed text-[#5b34b4]">
+                    <span className="text-xs font-semibold uppercase tracking-[0.15em] text-golden-ochre">
                       {opp?.vendor_name || t('လုပ်ငန်းရှင်', 'Vendor')}
                     </span>
-                    <h2 className="text-2xl font-black tracking-normal leading-[1.45] text-[#141218]">
+                    <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-espresso-ink">
                       {opp?.title || t('အလုပ်အခွင့်အလမ်း', 'Opportunity')}
                     </h2>
                     {opp && (
-                      <p className="text-xs leading-relaxed text-[#625b6e]">
+                      <p className="text-xs leading-relaxed text-warm-umber">
                         {t(`အရေအတွက် ${opp.quantity} ခု · တစ်နေ့ ${opp.daily_minutes_needed} မိနစ် · နောက်ဆုံးရက် ${formatDate(opp.deadline_date)}`, `${opp.quantity} pieces · ${opp.daily_minutes_needed} min/day · Due ${formatDate(opp.deadline_date)}`)}
                       </p>
                     )}
@@ -232,16 +232,16 @@ export default function AssignmentsPage() {
                       {STATUS_LABEL[app.status][language]}
                     </Badge>
                     {opp && (
-                      <p className="text-xl font-black text-[#141218]">
+                      <p className="font-mono text-xl font-semibold tabular-nums text-espresso-ink">
                         {itemRate(opp)}
-                        <span className="block text-sm font-medium text-[#625b6e]">{formatMmk(opp.pay_amount_mmk, language)} {t('လုပ်ခ', 'payout')}</span>
+                        <span className="block text-sm font-medium text-warm-umber">{formatMmk(opp.pay_amount_mmk, language)} {t('လုပ်ခ', 'payout')}</span>
                       </p>
                     )}
                   </div>
                 </div>
 
                 {app.status === 'not_selected' ? (
-                  <p className="rounded-2xl bg-[#f3f1f6] p-4 text-sm leading-[1.85] text-[#625b6e]">
+                  <p className="rounded-2xl border border-nude-hairline bg-sandstone-band p-4 text-sm leading-relaxed text-warm-umber">
                     {t(
                       'ဤအလုပ်အခွင့်အလမ်းအတွက် အခြားအလုပ်အသင့်ဖြစ်နေသော လုပ်သားတစ်ဦးကို တာဝန်ပေးပြီးဖြစ်ပါသည်။ အခြားဖွင့်လှစ်ထားသော အလုပ်အခွင့်အလမ်းများတွင် ထပ်မံလျှောက်ထားနိုင်ပါသည်။',
                       'Another Work-Ready Worker was assigned to this Opportunity. You can apply to other open Opportunities anytime.'
@@ -256,8 +256,8 @@ export default function AssignmentsPage() {
                           key={step.key}
                           className={`rounded-2xl px-3 py-3 text-center text-xs font-semibold leading-snug transition-colors ${
                             reached
-                              ? 'bg-[#141218] text-white'
-                              : 'bg-[#f3f1f6] text-[#8c8498]'
+                              ? 'bg-honey-butter text-espresso-on-honey'
+                              : 'bg-sandstone-band text-warm-umber'
                           }`}
                         >
                           {step[language]}
@@ -268,7 +268,7 @@ export default function AssignmentsPage() {
                 )}
 
                 {app.status === 'applied' && (
-                  <p className="text-sm leading-[1.85] text-[#625b6e]">
+                  <p className="text-sm leading-[1.85] text-warm-umber">
                     {t(
                       'လျှောက်လွှာပေးပို့ပြီးပါပြီ။ လုပ်ငန်းရှင်မှ လုပ်သားရွေးချယ်မှုကို စောင့်ဆိုင်းနေပါသည်။',
                       'Application sent. Waiting for the Vendor to select a Worker.'
@@ -277,7 +277,7 @@ export default function AssignmentsPage() {
                 )}
 
                 {app.status === 'submitted' && (
-                  <p role="status" className="rounded-2xl bg-amber-50 p-4 text-sm leading-[1.85] text-amber-950">
+                  <p role="status" className="rounded-2xl border border-honey-butter bg-petal-cream p-4 text-sm leading-relaxed text-espresso-on-honey">
                     {t(
                       'ပြီးစီးကြောင်း တင်ပြပြီးပါပြီ။ ငွေပေးချေမှုမတိုင်မီ လုပ်ငန်းရှင်၏ အတည်ပြုချက်ကို စောင့်ဆိုင်းနေပါသည်။',
                       'Work Submission sent. Waiting for Vendor approval before payout.'
@@ -286,9 +286,9 @@ export default function AssignmentsPage() {
                 )}
                 {app.status === 'assigned' && (
                   <>
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e7e2ee] bg-white px-4 py-3">
-                    <p className="text-xs leading-relaxed text-[#625b6e] flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5b34b4]" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nude-hairline bg-creamy-ivory px-4 py-3">
+                    <p className="text-xs leading-relaxed text-warm-umber flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                       {opp
                         ? t(
                             `နောက်ဆုံးရက် ${formatDate(opp.deadline_date)} အမီ တစ်နေ့ ${opp.daily_minutes_needed} မိနစ်နှုန်းဖြင့် လုပ်ဆောင်ရန်`,
@@ -320,20 +320,20 @@ export default function AssignmentsPage() {
                   </div>
                   <form
                     onSubmit={(e) => handleWorkSubmit(e, app.id)}
-                    className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-5"
+                    className="rounded-2xl border border-nude-hairline bg-linen-canvas p-5 space-y-5"
                   >
                     <div className="space-y-2">
-                      <h3 className="text-base font-black leading-[1.5] text-[#141218] flex items-center gap-2">
-                        <Upload className="h-4 w-4 text-[#5b34b4]" />
+                      <h3 className="text-base font-bold leading-[1.5] text-espresso-ink flex items-center gap-2">
+                        <Upload className="h-4 w-4 text-golden-ochre" />
                         {t('ပြီးစီးကြောင်း အလုပ်တင်ပြရန်', 'Submit Finished Work')}
                       </h3>
-                      <p className="text-xs leading-[1.8] text-[#625b6e]">
+                      <p className="text-xs leading-[1.8] text-warm-umber">
                         {opp?.description || t('လုပ်ငန်းရှင် အတည်ပြုနိုင်ရန် ပြီးစီးသွားသော လက်မှုလက်ရာ ဓာတ်ပုံကြည်လင်စွာနှင့် မှတ်ချက်အတိုချုပ် ထည့်သွင်းပေးပို့ပါ။', 'Upload a clear photo of your finished goods and short completion notes for Vendor approval.')}
                       </p>
                     </div>
 
                     <label className="block space-y-2">
-                      <span className="text-xs font-semibold leading-relaxed text-[#141218]">
+                      <span className="text-xs font-semibold leading-relaxed text-espresso-ink">
                         {t('ပြီးစီးသွားသော လက်ရာဓာတ်ပုံ (မဖြစ်မနေ လိုအပ်သည်) · JPEG, PNG, WebP (၅ MB အထိ)', 'Finished work photo (required) · JPEG, PNG, WebP (up to 5 MB)')}
                       </span>
                       <Input
@@ -349,7 +349,7 @@ export default function AssignmentsPage() {
                         }
                       />
                       {filesByApp[app.id] && (
-                        <span className="block text-sm leading-relaxed text-[#625b6e]">{t('ရွေးချယ်ထားသည် - ', 'Selected: ')}{filesByApp[app.id]?.name}</span>
+                        <span className="block text-sm leading-relaxed text-warm-umber">{t('ရွေးချယ်ထားသည် - ', 'Selected: ')}{filesByApp[app.id]?.name}</span>
                       )}
                     </label>
                     {filesByApp[app.id] && (
@@ -357,7 +357,7 @@ export default function AssignmentsPage() {
                     )}
 
                     <label className="block space-y-2">
-                      <span className="text-xs font-semibold leading-relaxed text-[#141218]">
+                      <span className="text-xs font-semibold leading-relaxed text-espresso-ink">
                         {t('ပြီးစီးမှု မှတ်ချက် (မဖြစ်မနေ လိုအပ်သည်)', 'Completion notes (required)')}
                       </span>
                       <Textarea
@@ -375,8 +375,8 @@ export default function AssignmentsPage() {
                       />
                     </label>
 
-                    {mode === 'local-preview' && <p className="text-xs leading-relaxed text-[#625b6e]">{t('အစမ်းကြည့်ရှုမှု · နမူနာဓာတ်ပုံ တစ်ပုံသုံးနိုင်ပါသည်။ ဤဘရောက်ဆာအတွင်း၌သာ သိမ်းဆည်းပါမည်။', 'Local Preview · Stored in this browser only.')}</p>}
-                    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+                    {mode === 'local-preview' && <p className="text-xs leading-relaxed text-warm-umber">{t('အစမ်းကြည့်ရှုမှု · နမူနာဓာတ်ပုံ တစ်ပုံသုံးနိုင်ပါသည်။ ဤဘရောက်ဆာအတွင်း၌သာ သိမ်းဆည်းပါမည်။', 'Local Preview · Stored in this browser only.')}</p>}
+                    {error && <p role="alert" className="text-sm text-brick-error">{error}</p>}
                     <Button type="submit" variant="accent" disabled={busy || !filesByApp[app.id] || !notesByApp[app.id]?.trim()}>
                       {sending === app.id ? t('ပေးပို့နေပါသည်...', 'Submitting...') : t('စစ်ဆေးရန် တင်ပြရန်', 'Submit for Review')}
                       <ArrowRight className="h-4 w-4" />
@@ -388,7 +388,7 @@ export default function AssignmentsPage() {
                 {sent === app.id && (
                   <p
                     role="status"
-                    className="text-sm font-semibold text-accent"
+                    className="text-sm font-semibold text-golden-ochre"
                   >
                     {t('ပြီးစီးသော လက်ရာကို စစ်ဆေးရန် တင်ပြပြီးပါပြီ။', 'Work Submission sent for Vendor review.')}
                   </p>
@@ -398,8 +398,8 @@ export default function AssignmentsPage() {
                 )}
 
                 {app.status === 'paid' && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-                    <p className="text-sm font-semibold leading-[1.8] text-emerald-900">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-honey-butter bg-petal-cream p-4">
+                    <p className="text-sm font-semibold leading-[1.8] text-golden-ochre">
                       {t(
                         `အတည်ပြုပြီး ငွေပေးချေပြီးပါပြီ — ${formatMmk(opp?.pay_amount_mmk ?? 0, language)} ကို LatTwel အကျိုးသက်ရောက်မှု အစီရင်ခံစာတွင် မှတ်တမ်းတင်ပြီးဖြစ်ပါသည်။`,
                         `Approved & Paid — ${formatMmk(opp?.pay_amount_mmk ?? 0, language)} recorded in the LatTwel Impact Report.`

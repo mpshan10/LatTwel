@@ -37,27 +37,27 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
   }
 
   return (
-    <article className="rounded-[28px] border border-[#e7e2ee] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(20,18,24,0.03)] transition-all duration-200 hover:border-[#d5cbe6]">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#625b6e]">
+    <article className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient transition-all duration-200 hover:border-nude-hairline">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-warm-umber">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={communityHref}
-            className="inline-flex items-center gap-1 rounded-full bg-[#f2ecfc] px-2.5 py-1 font-semibold text-[#4a2898] hover:bg-[#e7dbfa] transition-colors"
+            className="inline-flex items-center gap-1 rounded-full bg-petal-cream px-2.5 py-1 font-semibold text-golden-ochre hover:bg-petal-cream transition-colors"
           >
             c/{post.community_slug ?? 'general-lounge'}
           </Link>
-          <span className="text-[#c5bdd4]">•</span>
-          <span className="font-semibold text-[#141218]">{post.author_name || 'လုပ်သား'}</span>
+          <span className="text-taupe-border">•</span>
+          <span className="font-semibold text-espresso-ink">{post.author_name || 'လုပ်သား'}</span>
           {post.author_is_work_ready && (
             <span
               title="Work-Ready လုပ်သား"
-              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700"
+              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Work-Ready
             </span>
           )}
-          <span className="text-[#c5bdd4]">•</span>
+          <span className="text-taupe-border">•</span>
           <span>{formatDate(post.created_at)}</span>
         </div>
 
@@ -66,12 +66,12 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
 
       <div className="mt-3 space-y-2.5">
         {fullContent ? (
-          <h1 className="text-xl sm:text-2xl font-black leading-[1.45] text-[#141218]">
+          <h1 className="font-display text-xl font-bold leading-snug tracking-tight text-espresso-ink sm:text-2xl">
             {post.title}
           </h1>
         ) : (
           <Link href={postHref} className="block group">
-            <h2 className="text-lg sm:text-xl font-black leading-[1.48] text-[#141218] group-hover:text-[#5b34b4] transition-colors">
+            <h2 className="font-display text-lg font-bold leading-snug tracking-tight text-espresso-ink transition-colors duration-150 group-hover:text-golden-ochre sm:text-xl">
               {post.title}
             </h2>
           </Link>
@@ -80,8 +80,8 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
         <p
           className={
             fullContent
-              ? 'whitespace-pre-line text-sm sm:text-base leading-[1.9] text-[#292432]'
-              : 'line-clamp-3 whitespace-pre-line text-sm leading-[1.85] text-[#3f384b]'
+              ? 'whitespace-pre-line text-sm sm:text-base leading-[1.9] text-espresso-ink'
+              : 'line-clamp-3 whitespace-pre-line text-sm leading-[1.85] text-deep-cocoa'
           }
         >
           {post.content}
@@ -93,22 +93,22 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             <img
               src={post.image_url}
               alt={post.title}
-              className="max-h-80 w-full rounded-2xl border border-[#e7e2ee] object-cover"
+              className="max-h-80 w-full rounded-2xl border border-nude-hairline object-cover"
             />
           </div>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#f3f1f6]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sandstone-band">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => void togglePostUpvote(post.id)}
             aria-pressed={Boolean(post.upvoted_by_me)}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
               post.upvoted_by_me
-                ? 'bg-[#5b34b4] text-white'
-                : 'border border-[#e7e2ee] bg-[#faf9fb] text-[#141218] hover:border-[#5b34b4] hover:text-[#5b34b4]'
+                ? 'bg-honey-butter text-espresso-on-honey'
+                : 'border border-nude-hairline bg-linen-canvas text-espresso-ink hover:border-honey-butter-hover hover:text-golden-ochre'
             }`}
           >
             <ArrowBigUp className={`h-4 w-4 ${post.upvoted_by_me ? 'fill-current' : ''}`} />
@@ -117,7 +117,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
 
           <Link
             href={postHref}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e2ee] bg-[#faf9fb] px-3.5 py-1.5 text-xs font-semibold text-[#493b60] hover:border-[#5b34b4] hover:text-[#5b34b4] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-full border border-nude-hairline bg-linen-canvas px-3.5 py-1.5 text-xs font-semibold text-deep-cocoa hover:border-honey-butter-hover hover:text-golden-ochre transition-colors"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>{post.comments_count} မှတ်ချက်</span>
@@ -127,7 +127,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             <button
               type="button"
               onClick={() => openChatWith(post.author_id)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e2ee] bg-[#faf9fb] px-3.5 py-1.5 text-xs font-semibold text-[#4a2898] hover:border-[#5b34b4] hover:bg-[#f2ecfc] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-nude-hairline bg-linen-canvas px-3.5 py-1.5 text-xs font-semibold text-golden-ochre hover:border-honey-butter-hover hover:bg-petal-cream transition-colors duration-150 cursor-pointer"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               <span>စကားပြောရန်</span>
@@ -139,7 +139,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[#625b6e] hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-warm-umber hover:bg-petal-cream hover:text-brick-error transition-colors duration-150 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>ဖျက်ရန်</span>
@@ -148,7 +148,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
 
         {isOwner && confirmingDelete && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-rose-700 font-medium">ဖျက်မည်လား?</span>
+            <span className="text-xs text-brick-error font-medium">ဖျက်မည်လား?</span>
             <Button
               type="button"
               size="sm"
@@ -163,7 +163,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
               size="sm"
               disabled={busy}
               onClick={() => void handleDelete()}
-              className="bg-rose-600 text-white hover:bg-rose-700"
+              className="bg-brick-error text-white hover:bg-brick-error/90"
             >
               အတည်ပြု ဖျက်ရန်
             </Button>

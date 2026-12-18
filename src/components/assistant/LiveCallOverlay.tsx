@@ -74,14 +74,14 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
     <div
       role="dialog"
       aria-label={t('တိုက်ရိုက်အသံ ဖုန်းခေါ်ဆိုမှု', 'Live voice call')}
-      className="absolute inset-0 z-20 flex flex-col items-center justify-between bg-[#141218] p-7 text-white rounded-t-[32px] md:rounded-[32px]"
+      className="absolute inset-0 z-20 flex flex-col items-center justify-between rounded-t-2xl bg-espresso-ink p-7 text-linen-canvas shadow-modal md:rounded-2xl"
     >
       <div className="text-center space-y-2 pt-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-purple-200">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-creamy-ivory/10 px-3 py-1 text-xs font-semibold text-honey-butter">
           <Radio className="h-3.5 w-3.5" />
           {t('LatTwel တိုက်ရိုက်အသံလက်ထောက်', 'LatTwel Live Voice')}
         </span>
-        <h3 className="text-xl font-black tracking-normal">
+        <h3 className="font-display text-xl font-bold tracking-tight">
           {t('တိုက်ရိုက်ဖုန်းခေါ် မေးမြန်းနေသည်', 'Live Voice Call Active')}
         </h3>
       </div>
@@ -90,15 +90,15 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
         <div
           className={`flex h-28 w-28 items-center justify-center rounded-full transition-all ${
             state === 'speaking'
-              ? 'bg-[#5b34b4] ring-8 ring-purple-400/30 scale-105'
+              ? 'bg-honey-butter ring-8 ring-honey-butter/30 scale-105'
               : state === 'listening'
-                ? 'bg-[#5b34b4]/80 ring-4 ring-purple-300/20 animate-pulse'
-                : 'bg-white/10'
+                ? 'bg-golden-ochre/80 ring-4 ring-honey-butter/20 animate-pulse'
+                : 'bg-creamy-ivory/10'
           }`}
         >
-          <Mic className="h-10 w-10 text-white" />
+          <Mic className="h-10 w-10 text-linen-canvas" />
         </div>
-        <p className="text-center text-sm leading-relaxed text-purple-100 max-w-xs">
+        <p className="text-center text-sm leading-relaxed text-petal-cream max-w-xs">
           {errorMsg || STATUS_LABELS[state][language]}
         </p>
       </div>
@@ -108,7 +108,7 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
           type="button"
           variant="outline"
           onClick={toggleMute}
-          className="border-white/20 bg-white/10 text-white hover:bg-white/20"
+          className="border-creamy-ivory/20 bg-creamy-ivory/10 text-linen-canvas hover:bg-creamy-ivory/20"
         >
           {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           {muted ? t('အသံပြန်ဖွင့်မည်', 'Unmute') : t('အသံခဏပိတ်မည်', 'Mute')}
@@ -120,7 +120,7 @@ export function LiveCallOverlay({ onClose }: { onClose: () => void }) {
             clientRef.current?.disconnect()
             onClose()
           }}
-          className="bg-rose-600 text-white hover:bg-rose-700"
+          className="bg-brick-error text-white hover:bg-brick-error/90"
         >
           <PhoneOff className="h-4 w-4" />
           {t('ဖုန်းချမည်', 'End Call')}

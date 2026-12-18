@@ -31,9 +31,9 @@ export function getAssessmentLabel(
 }
 
 export const assessmentColors = {
-  pending: 'bg-amber-50 text-amber-900',
-  approved: 'bg-emerald-50 text-emerald-900',
-  revision: 'bg-orange-50 text-orange-900',
+  pending: 'bg-petal-cream text-espresso-on-honey',
+  approved: 'bg-petal-cream text-golden-ochre',
+  revision: 'bg-almond-beige text-deep-cocoa',
 } as const
 
 export const evidenceTypes = ['image/jpeg','image/png','image/webp']

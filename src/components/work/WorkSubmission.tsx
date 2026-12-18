@@ -27,7 +27,7 @@ export function PhotoPreview({ file }: { file: File }) {
   }, [file])
   if (error)
     return (
-      <p className="text-sm text-rose-800" role="alert">
+      <p className="text-sm text-brick-error" role="alert">
         {error}
       </p>
     )
@@ -62,19 +62,19 @@ export function WorkSubmission({
   const demo = image?.startsWith('/demo/submissions/')
   if (app.status === 'assigned') return <p>{t('လုပ်သား တင်ပြချက်ကို စောင့်ဆိုင်းနေပါသည်။', 'Awaiting worker submission.')}</p>
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-white p-4 text-sm [overflow-wrap:anywhere]">
-      <h3 className="font-bold">{t('ပြီးစီးကြောင်း တင်ပြချက်', 'Work Submission')}</h3>
+    <section className="space-y-3 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 text-sm shadow-ambient [overflow-wrap:anywhere]">
+      <h3 className="font-sans text-lg font-semibold tracking-normal text-espresso-ink">{t('ပြီးစီးကြောင်း တင်ပြချက်', 'Work Submission')}</h3>
       <p>
         {title} · {app.opportunity?.quantity} {t('ခု', 'pieces')} · {name}
       </p>
       {date && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-warm-umber">
           {t('တင်ပြသည့်အချိန်', 'Submitted')}{' '}
           <time dateTime={date}>{new Date(date).toLocaleString()}</time>
         </p>
       )}
       {demo && (
-        <p className="text-xs font-semibold text-accent">
+        <p className="text-xs font-semibold text-golden-ochre">
           {t('အစမ်းတင်ပြချက် · နမူနာထုတ်ကုန်ပုံ', 'Demo submission · Sample product image')}
         </p>
       )}
@@ -82,7 +82,7 @@ export function WorkSubmission({
         <>
           <button
             type="button"
-            className="block cursor-zoom-in rounded-xl text-left font-semibold text-accent focus-visible:ring-2 focus-visible:ring-accent"
+            className="block cursor-zoom-in rounded-xl text-left font-semibold text-golden-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
             onClick={() => dialog.current?.showModal()}
           >
             <img
@@ -97,10 +97,10 @@ export function WorkSubmission({
           <dialog
             ref={dialog}
             aria-labelledby={heading}
-            className="fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl overflow-auto rounded-2xl bg-white p-4 text-foreground backdrop:bg-black/70"
+            className="fixed inset-0 m-auto max-h-[95dvh] w-[94vw] max-w-5xl overflow-auto rounded-2xl bg-creamy-ivory p-4 text-espresso-ink border border-nude-hairline shadow-modal backdrop:bg-espresso-ink/55 backdrop:backdrop-blur-[2px]"
           >
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 id={heading} className="font-bold">
+              <h3 id={heading} className="font-sans text-lg font-semibold tracking-normal text-espresso-ink">
                 {title} · {name}
                 {demo ? t(' · အစမ်း', ' · Demo') : ''}
               </h3>
@@ -121,14 +121,14 @@ export function WorkSubmission({
           </dialog>
         </>
       ) : (
-        <p className="text-muted-foreground">
+        <p className="text-warm-umber">
           {image
             ? t('ဓာတ်ပုံ ဖွင့်၍မရပါ။ ပြန်လည်ကြိုးစားရန် စာမျက်နှာကို Refresh လုပ်ပါ။', 'Photo unavailable. Refresh to try again.')
             : t('ပြီးစီးသွားသော ထုတ်ကုန်ဓာတ်ပုံ မရှိသေးပါ။', 'No finished product photo available.')}
         </p>
       )}
       {app.submission_notes && (
-        <p className="whitespace-pre-wrap">{app.submission_notes}</p>
+        <p className="whitespace-pre-wrap leading-relaxed text-deep-cocoa">{app.submission_notes}</p>
       )}
       {approve &&
         app.status === 'submitted' &&

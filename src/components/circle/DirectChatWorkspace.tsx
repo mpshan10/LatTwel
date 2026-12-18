@@ -22,8 +22,8 @@ function InitialAvatar({ name, active = false }: { name: string; active?: boolea
   const letter = (name.trim().charAt(0) || 'L').toUpperCase()
   return (
     <span
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-sm font-black ${
-        active ? 'bg-[#5b34b4] text-white' : 'bg-[#f2ecfc] text-[#4a2898]'
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+        active ? 'bg-honey-butter text-espresso-on-honey' : 'bg-petal-cream text-golden-ochre'
       }`}
     >
       {letter}
@@ -157,27 +157,27 @@ export function DirectChatWorkspace({
 
   return (
     <div
-      className={`grid grid-rows-[minmax(0,1fr)] min-h-0 overflow-hidden bg-white ${
+      className={`grid grid-rows-[minmax(0,1fr)] min-h-0 overflow-hidden bg-creamy-ivory ${
         inDrawer
-          ? 'h-full md:grid-cols-[260px_minmax(0,1fr)] sm:rounded-[24px] sm:border border-[#e7e2ee]'
-          : 'h-[72dvh] min-h-[480px] max-h-[720px] md:grid-cols-[290px_minmax(0,1fr)] rounded-[28px] border border-[#e7e2ee] shadow-[0_1px_2px_rgba(20,18,24,0.03)]'
+          ? 'h-full md:grid-cols-[260px_minmax(0,1fr)] sm:rounded-2xl sm:border border-nude-hairline'
+          : 'h-[72dvh] min-h-[480px] max-h-[720px] md:grid-cols-[290px_minmax(0,1fr)] rounded-2xl border border-nude-hairline shadow-ambient'
       }`}
     >
       {/* Left Sidebar: Messenger-style Inbox (existing conversations + active draft only) */}
       <div
-        className={`flex min-h-0 flex-col overflow-hidden border-r border-[#e7e2ee] bg-[#faf9fb]/70 ${
+        className={`flex min-h-0 flex-col overflow-hidden border-r border-nude-hairline bg-linen-canvas/70 ${
           selectedWorker ? 'hidden md:flex' : 'flex'
         }`}
       >
-        <div className="shrink-0 p-4 border-b border-[#e7e2ee] space-y-3">
+        <div className="shrink-0 p-4 border-b border-nude-hairline space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black text-[#141218]">မက်ဆေ့ချ်များ</h2>
-            <span className="text-[11px] font-semibold text-[#625b6e]">
+            <h2 className="font-sans text-sm font-bold text-espresso-ink">မက်ဆေ့ချ်များ</h2>
+            <span className="text-[11px] font-semibold text-warm-umber">
               စကားဝိုင်း {threads.length} ခု
             </span>
           </div>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#625b6e]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-warm-umber" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -192,19 +192,19 @@ export function DirectChatWorkspace({
             <button
               type="button"
               onClick={() => selectWorker(activeDraftWorker.id)}
-              className="flex w-full items-center gap-2.5 rounded-2xl bg-[#f2ecfc] px-2.5 py-2.5 text-left transition-colors cursor-pointer"
+              className="flex w-full items-center gap-2.5 rounded-2xl bg-petal-cream px-2.5 py-2.5 text-left transition-colors cursor-pointer"
             >
               <InitialAvatar name={activeDraftWorker.name} active />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
-                  <span className="truncate text-xs font-bold text-[#141218]">
+                  <span className="truncate text-xs font-bold text-espresso-ink">
                     {activeDraftWorker.name}
                   </span>
                   {activeDraftWorker.is_work_ready && (
-                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-700" />
+                    <CheckCircle2 className="h-3 w-3 shrink-0 text-golden-ochre" />
                   )}
                 </div>
-                <p className="truncate text-[11px] font-medium text-[#5b34b4]">
+                <p className="truncate text-[11px] font-medium text-golden-ochre">
                   မက်ဆေ့ချ်အသစ် ရေးသားရန်...
                 </p>
               </div>
@@ -212,9 +212,9 @@ export function DirectChatWorkspace({
           )}
 
           {filteredThreads.length === 0 && !activeDraftWorker ? (
-            <div className="rounded-2xl border border-dashed border-[#dfd8ea] bg-white p-4 text-center space-y-1.5 m-1">
-              <p className="text-xs font-bold text-[#141218]">စကားဝိုင်း မရှိသေးပါ</p>
-              <p className="text-[11px] leading-relaxed text-[#625b6e]">
+            <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-4 text-center space-y-1.5 m-1">
+              <p className="text-xs font-bold text-espresso-ink">စကားဝိုင်း မရှိသေးပါ</p>
+              <p className="text-[11px] leading-relaxed text-warm-umber">
                 ပို့စ်၊ မှတ်ချက် သို့မဟုတ် Learning Partner ဘေးရှိ “စကားပြောရန်” ခလုတ်ကို နှိပ်၍ စတင်နိုင်ပါသည်။
               </p>
             </div>
@@ -227,22 +227,22 @@ export function DirectChatWorkspace({
                   type="button"
                   onClick={() => selectWorker(thread.otherWorkerId)}
                   className={`flex w-full items-center gap-2.5 rounded-2xl px-2.5 py-2.5 text-left transition-colors cursor-pointer ${
-                    active ? 'bg-[#f2ecfc]' : 'hover:bg-white'
+                    active ? 'bg-petal-cream' : 'hover:bg-creamy-ivory'
                   }`}
                 >
                   <InitialAvatar name={thread.otherWorkerName} active={active} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate text-xs font-bold text-[#141218]">
+                      <span className="truncate text-xs font-bold text-espresso-ink">
                         {thread.otherWorkerName}
                       </span>
                       {thread.unreadCount > 0 && (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#5b34b4] px-1.5 text-[10px] font-bold text-white">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-[10px] font-bold text-espresso-on-honey">
                           {thread.unreadCount}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-[11px] text-[#625b6e]">
+                    <p className="truncate text-[11px] text-warm-umber">
                       {thread.lastMessage.sender_id === currentUser.id ? 'သင်: ' : ''}
                       {thread.lastMessage.body}
                     </p>
@@ -256,19 +256,19 @@ export function DirectChatWorkspace({
 
       {/* Right Pane: Conversation */}
       <div
-        className={`flex min-h-0 flex-col overflow-hidden bg-white ${
+        className={`flex min-h-0 flex-col overflow-hidden bg-creamy-ivory ${
           selectedWorker ? 'flex' : 'hidden md:flex'
         }`}
       >
         {!selectedWorker ? (
           <div className="flex flex-1 flex-col items-center justify-center p-8 text-center space-y-3">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-petal-cream text-golden-ochre">
               <MessageCircle className="h-6 w-6" />
             </span>
-            <h3 className="text-base font-black text-[#141218]">
+            <h3 className="text-base font-bold text-espresso-ink">
               ၁-ဦးချင်း စကားပြောခန်း
             </h3>
-            <p className="max-w-sm text-xs leading-relaxed text-[#625b6e]">
+            <p className="max-w-sm text-xs leading-relaxed text-warm-umber">
               စကားပြောထားသူတစ်ဦးကို ရွေးချယ်ပါ သို့မဟုတ် ပို့စ်၊ မှတ်ချက်နှင့် AI Peer Matching မှ
               “စကားပြောရန်” ကို နှိပ်၍ စကားစတင်ပြောနိုင်ပါသည်။
             </p>
@@ -276,27 +276,27 @@ export function DirectChatWorkspace({
         ) : (
           <>
             {/* Conversation Header */}
-            <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[#e7e2ee] px-4 py-3">
+            <div className="shrink-0 flex items-center justify-between gap-3 border-b border-nude-hairline px-4 py-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => selectWorker(null)}
                   aria-label="စာရင်းသို့ ပြန်သွားရန်"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#625b6e] hover:bg-[#f3f1f6] md:hidden cursor-pointer"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-warm-umber transition-colors duration-150 hover:bg-sandstone-band md:hidden"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <InitialAvatar name={selectedWorker.name} active />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-black text-[#141218]">
+                    <p className="truncate text-sm font-bold text-espresso-ink">
                       {selectedWorker.name}
                     </p>
                     {selectedWorker.is_work_ready && (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
                     )}
                   </div>
-                  <p className="truncate text-[11px] text-[#625b6e]">
+                  <p className="truncate text-[11px] text-warm-umber">
                     {selectedPeer
                       ? `${craftLabel(selectedPeer.skill_goal)} · ${selectedPeer.daily_minutes} မိနစ်/နေ့`
                       : 'LatTwel လုပ်သား'}
@@ -306,9 +306,9 @@ export function DirectChatWorkspace({
             </div>
 
             {/* Messages List */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#faf9fb]/50">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-linen-canvas/50">
               {activeMessages.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#dfd8ea] bg-white p-6 text-center text-xs text-[#625b6e]">
+                <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-6 text-center text-xs text-warm-umber">
                   {selectedWorker.name} ထံသို့ ပထမဆုံး နှုတ်ဆက်မက်ဆေ့ချ် ပေးပို့လိုက်ပါ။
                 </div>
               ) : (
@@ -320,21 +320,21 @@ export function DirectChatWorkspace({
                       className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}
                     >
                       <div
-                        className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-[1.75] shadow-2xs ${
+                        className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-[1.75] shadow-ambient ${
                           mine
-                            ? 'bg-[#5b34b4] text-white rounded-br-md'
-                            : 'border border-[#e7e2ee] bg-white text-[#141218] rounded-bl-md'
+                            ? 'bg-honey-butter text-espresso-on-honey rounded-br-md'
+                            : 'border border-nude-hairline bg-creamy-ivory text-espresso-ink rounded-bl-md'
                         }`}
                       >
                         <p className="whitespace-pre-line break-words">{msg.body}</p>
                       </div>
-                      <div className="mt-1 flex items-center gap-1 text-[10px] text-[#625b6e]">
+                      <div className="mt-1 flex items-center gap-1 text-[10px] text-warm-umber">
                         <span>{formatDate(msg.created_at)}</span>
                         {mine &&
                           (msg.read_at ? (
-                            <CheckCheck className="h-3 w-3 text-[#5b34b4]" />
+                            <CheckCheck className="h-3 w-3 text-golden-ochre" />
                           ) : (
-                            <Check className="h-3 w-3 text-[#8b8399]" />
+                            <Check className="h-3 w-3 text-warm-umber" />
                           ))}
                       </div>
                     </div>
@@ -347,7 +347,7 @@ export function DirectChatWorkspace({
             {/* Composer */}
             <form
               onSubmit={handleSend}
-              className="shrink-0 border-t border-[#e7e2ee] bg-white p-3 flex items-end gap-2"
+              className="shrink-0 border-t border-nude-hairline bg-creamy-ivory p-3 flex items-end gap-2"
             >
               <Textarea
                 rows={1}

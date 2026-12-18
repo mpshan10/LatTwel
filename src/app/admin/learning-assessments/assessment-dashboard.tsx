@@ -70,27 +70,27 @@ export default function AssessmentDashboard({ assessments, modules, workers }: {
   }
 
   return <div className="space-y-6">
-    <h1 className="text-3xl font-semibold tracking-normal leading-[1.45]">{t('သင်ယူမှု အကဲဖြတ်စစ်ဆေးခြင်း', 'Learning Assessment Review')}</h1>
+    <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink">{t('သင်ယူမှု အကဲဖြတ်စစ်ဆေးခြင်း', 'Learning Assessment Review')}</h1>
     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
       {[
         [t('စစ်ဆေးရန် ကျန်ရှိသည်', 'Pending review'),assessments.filter(item => item.status === 'pending').length],
         [t('အတည်ပြုပြီး တင်ပြချက်များ', 'Approved submissions'),assessments.filter(item => item.status === 'approved').length],
         [t('ပြန်လည်ပြင်ဆင်ရန် လိုအပ်သည်', 'Revision requested'),assessments.filter(item => item.status === 'revision').length],
         [t('စုစုပေါင်း စစ်ဆေးမှုများ', 'Total assessments'),assessments.length],
-      ].map(([label,value]) => <Card key={label} className="space-y-2"><p className="text-xl font-semibold">{value}</p><p className="text-sm leading-relaxed text-[#625b6e]">{label}</p></Card>)}
+      ].map(([label,value]) => <Card key={label} className="space-y-2 p-5 md:p-5"><p className="font-display text-2xl font-semibold tabular-nums text-espresso-ink">{value}</p><p className="text-[13px] leading-relaxed text-warm-umber">{label}</p></Card>)}
     </div>
     <Card className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-2 text-sm">{t('လုပ်သား သို့မဟုတ် သင်ခန်းစာ ရှာဖွေရန်', 'Search Worker or module')}<Input value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <label className="space-y-2 text-sm">{t('အခြေအနေ', 'Status')}<Select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">{t('အခြေအနေအားလုံး', 'All statuses')}</option>{(['pending', 'approved', 'revision'] as const).map(key => <option key={key} value={key}>{statusLabel(key)}</option>)}</Select></label>
+        <label className="block space-y-1.5 text-sm font-medium">{t('လုပ်သား သို့မဟုတ် သင်ခန်းစာ ရှာဖွေရန်', 'Search Worker or module')}<Input value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label className="block space-y-1.5 text-sm font-medium">{t('အခြေအနေ', 'Status')}<Select value={filter} onChange={event => setFilter(event.target.value)}><option value="all">{t('အခြေအနေအားလုံး', 'All statuses')}</option>{(['pending', 'approved', 'revision'] as const).map(key => <option key={key} value={key}>{statusLabel(key)}</option>)}</Select></label>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[650px] text-left text-sm">
-          <thead><tr>{[t('လုပ်သား', 'Worker'),t('သင်ယူမှုလမ်းကြောင်း', 'Learning Path'),t('သင်ခန်းစာ', 'Module'),t('ကျွမ်းကျင်မှု', 'Skill'),t('တင်ပြသည့်ရက်', 'Submitted'),t('အခြေအနေ', 'Status'),t('စစ်ဆေးရန်', 'Action')].map(label => <th key={label} className="border-b border-[#e7e2ee] p-3 font-medium" scope="col">{label}</th>)}</tr></thead>
+          <thead><tr>{[t('လုပ်သား', 'Worker'),t('သင်ယူမှုလမ်းကြောင်း', 'Learning Path'),t('သင်ခန်းစာ', 'Module'),t('ကျွမ်းကျင်မှု', 'Skill'),t('တင်ပြသည့်ရက်', 'Submitted'),t('အခြေအနေ', 'Status'),t('စစ်ဆေးရန်', 'Action')].map(label => <th key={label} className="border-b border-nude-hairline p-3 text-xs font-semibold uppercase tracking-[0.08em] text-warm-umber" scope="col">{label}</th>)}</tr></thead>
           <tbody>{visible.map(item => {
             const learner = workers.find(worker => worker.id === item.worker_id)
             const lesson = modules.find(module => module.id === item.module_id)
-            return <tr key={item.id} className="border-b border-[#e7e2ee]">
+            return <tr key={item.id} className="border-b border-nude-hairline transition-colors duration-150 last:border-b-0 hover:bg-linen-canvas/60">
               <td className="p-3">{learner?.name ?? t('လုပ်သား', 'Worker')}</td><td className="p-3 capitalize">{lesson?.skill}</td>
               <td className="p-3">{lesson?.title}</td><td className="p-3 capitalize">{lesson?.skill}</td>
               <td className="p-3">{new Date(item.submitted_at).toLocaleDateString()}</td>
@@ -99,25 +99,25 @@ export default function AssessmentDashboard({ assessments, modules, workers }: {
             </tr>
           })}</tbody>
         </table>
-        {!visible.length && <p className="py-4 text-sm text-[#625b6e]">{t('ကိုက်ညီသော စစ်ဆေးမှု မတွေ့ပါ။', 'No matching assessments found.')}</p>}
+        {!visible.length && <p className="py-4 text-sm text-warm-umber">{t('ကိုက်ညီသော စစ်ဆေးမှု မတွေ့ပါ။', 'No matching assessments found.')}</p>}
       </div>
     </Card>
     {attempt && <Card id="assessment-review" className="space-y-5">
-      <div className="flex flex-wrap justify-between gap-3"><h2 className="text-xl font-semibold leading-[1.45]">{module?.title}</h2><Button variant="ghost" size="sm" onClick={() => setSelected('')}>{t('ပိတ်ရန်', 'Close')}</Button></div>
+      <div className="flex flex-wrap justify-between gap-3"><h2 className="font-display text-2xl font-bold tracking-tight">{module?.title}</h2><Button variant="ghost" size="sm" onClick={() => setSelected('')}>{t('ပိတ်ရန်', 'Close')}</Button></div>
       <p className="leading-relaxed">{worker?.name} · {t(`တစ်နေ့ ${worker?.daily_minutes} မိနစ်`, `${worker?.daily_minutes} min/day`)} · {worker?.is_work_ready ? t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready') : t('အလုပ်အသင့်ဖြစ်ရန် ကျန်ရှိသည်', 'Not yet Work-Ready')}{worker?.skills.length ? ' · ' + worker.skills.join(', ') : ''}</p>
       {photoMessage && <p role="status">{photoMessage}</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{photos.map((url,i) => <a key={url} href={url} target="_blank" rel="noreferrer" aria-label={t('ဓာတ်ပုံအပြည့်ကြည့်ရန် ', 'View full photo ') + (i + 1)}><img src={url} alt={t('တင်ပြထားသော ဓာတ်ပုံ ', 'Submitted photo ') + (i + 1)} className="aspect-square w-full rounded-lg object-contain bg-[#faf9fb]" /></a>)}</div>
-      <div className="space-y-2"><h3 className="font-medium">{t('လေ့ကျင့်မှု စစ်ဆေးရန်စာရင်း', 'Practice checklist')}</h3><ul className="list-disc pl-5 space-y-1">{attempt.checked.map(i => <li key={i}>{tutorial?.checklist[i] ?? module?.steps[i] ?? t('လေ့ကျင့်ခန်း ', 'Step ') + (i + 1)}</li>)}</ul></div>
-      {tutorial?.sample && <div className="space-y-2"><h3 className="font-medium">{t('လက်တွေ့လေ့ကျင့်ခန်း', 'Practice Sample')}</h3><p>{tutorial.sample.description}</p></div>}
-      {tutorial && <details><summary>{t('ပစ္စည်းများနှင့် လမ်းညွှန်ချက်များ', 'Materials & instructions')}</summary><p>{tutorial.materials.join(', ')}</p><ol className="list-decimal pl-5 space-y-1">{tutorial.steps.map(([title, instruction]) => <li key={title}><strong>{title}</strong> · {instruction}</li>)}</ol></details>}
-      <div className="space-y-2"><h3 className="font-medium">{t('အကဲဖြတ် စံနှုန်းများ', 'Assessment criteria')}</h3><ul className="list-disc pl-5 space-y-1">{(tutorial?.sample?.quality ?? module?.steps ?? []).map(item => <li key={item}>{item}</li>)}</ul></div>
-      <div className="space-y-2"><h3 className="font-medium">{t('လုပ်သား၏ မှတ်ချက်', 'Worker notes')}</h3><p className="whitespace-pre-wrap">{attempt.notes || t('မှတ်ချက် မထည့်ထားပါ။', 'No notes provided.')}</p></div>
-      {history.length > 0 && <div className="space-y-2"><h3 className="font-medium">{t('ယခင် တင်ပြချက်များ', 'Previous submissions')}</h3><ul>{history.map(item => <li key={item.id} className="py-1"><button className="underline text-[#5b34b4]" onClick={() => setSelected(item.id)}>{new Date(item.submitted_at).toLocaleDateString()} · {statusLabel(item.status)}</button>{item.feedback && <p>{item.feedback}</p>}</li>)}</ul></div>}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{photos.map((url,i) => <a key={url} href={url} target="_blank" rel="noreferrer" aria-label={t('ဓာတ်ပုံအပြည့်ကြည့်ရန် ', 'View full photo ') + (i + 1)}><img src={url} alt={t('တင်ပြထားသော ဓာတ်ပုံ ', 'Submitted photo ') + (i + 1)} className="aspect-square w-full rounded-xl border border-nude-hairline bg-linen-canvas object-contain" /></a>)}</div>
+      <div className="space-y-2"><h3 className="font-sans text-sm font-semibold text-espresso-ink">{t('လေ့ကျင့်မှု စစ်ဆေးရန်စာရင်း', 'Practice checklist')}</h3><ul className="list-disc pl-5 space-y-1">{attempt.checked.map(i => <li key={i}>{tutorial?.checklist[i] ?? module?.steps[i] ?? t('လေ့ကျင့်ခန်း ', 'Step ') + (i + 1)}</li>)}</ul></div>
+      {tutorial?.sample && <div className="space-y-2"><h3 className="font-sans text-sm font-semibold text-espresso-ink">{t('လက်တွေ့လေ့ကျင့်ခန်း', 'Practice Sample')}</h3><p>{tutorial.sample.description}</p></div>}
+      {tutorial && <details className="rounded-xl border border-nude-hairline bg-linen-canvas p-4"><summary className="cursor-pointer text-sm font-semibold text-golden-ochre">{t('ပစ္စည်းများနှင့် လမ်းညွှန်ချက်များ', 'Materials & instructions')}</summary><p>{tutorial.materials.join(', ')}</p><ol className="list-decimal pl-5 space-y-1">{tutorial.steps.map(([title, instruction]) => <li key={title}><strong>{title}</strong> · {instruction}</li>)}</ol></details>}
+      <div className="space-y-2"><h3 className="font-sans text-sm font-semibold text-espresso-ink">{t('အကဲဖြတ် စံနှုန်းများ', 'Assessment criteria')}</h3><ul className="list-disc pl-5 space-y-1">{(tutorial?.sample?.quality ?? module?.steps ?? []).map(item => <li key={item}>{item}</li>)}</ul></div>
+      <div className="space-y-2"><h3 className="font-sans text-sm font-semibold text-espresso-ink">{t('လုပ်သား၏ မှတ်ချက်', 'Worker notes')}</h3><p className="whitespace-pre-wrap">{attempt.notes || t('မှတ်ချက် မထည့်ထားပါ။', 'No notes provided.')}</p></div>
+      {history.length > 0 && <div className="space-y-2"><h3 className="font-sans text-sm font-semibold text-espresso-ink">{t('ယခင် တင်ပြချက်များ', 'Previous submissions')}</h3><ul>{history.map(item => <li key={item.id} className="py-1"><button className="text-golden-ochre underline hover:text-golden-ochre/80" onClick={() => setSelected(item.id)}>{new Date(item.submitted_at).toLocaleDateString()} · {statusLabel(item.status)}</button>{item.feedback && <p>{item.feedback}</p>}</li>)}</ul></div>}
       {attempt.status === 'pending' ? <>
-        <label className="block space-y-2"><span className="text-sm font-medium">{t('စစ်ဆေးသူ၏ မှတ်ချက် · ပြန်လည်ပြင်ဆင်ခိုင်းပါက မဖြစ်မနေ ထည့်သွင်းရမည်', 'Reviewer feedback · required when requesting revision')}</span><textarea value={feedback} onChange={event => setFeedback(event.target.value)} rows={3} maxLength={2000} className="block w-full rounded-lg border border-[#e7e2ee] p-3" /></label>
+        <label className="block space-y-2"><span className="text-sm font-medium">{t('စစ်ဆေးသူ၏ မှတ်ချက် · ပြန်လည်ပြင်ဆင်ခိုင်းပါက မဖြစ်မနေ ထည့်သွင်းရမည်', 'Reviewer feedback · required when requesting revision')}</span><textarea value={feedback} onChange={event => setFeedback(event.target.value)} rows={3} maxLength={2000} className="block w-full rounded-xl border border-nude-hairline bg-linen-canvas p-3 text-espresso-ink transition-colors duration-150 focus:border-honey-butter focus:outline-none focus:ring-2 focus:ring-honey-butter" /></label>
         <div className="flex flex-wrap gap-2"><Button disabled={busy || photos.length !== attempt.photographs.length} variant="accent" onClick={() => review('approved')}>{t('အတည်ပြုရန်', 'Approve')}</Button><Button disabled={busy} variant="outline" onClick={() => review('revision')}>{t('ပြန်လည်ပြင်ဆင်ရန် တောင်းဆိုရန်', 'Request revision')}</Button></div>
       </> : <p>{statusLabel(attempt.status)}{attempt.feedback && ' · ' + attempt.feedback}</p>}
-      {error && <p role="alert" className="text-red-800">{error}</p>}
+      {error && <p role="alert" className="text-brick-error">{error}</p>}
     </Card>}
   </div>
 }

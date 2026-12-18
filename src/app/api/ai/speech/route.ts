@@ -14,6 +14,28 @@ const SpeechRequestSchema = z.object({
   voiceName: z.enum(['Kore', 'Aoede', 'Puck', 'Charon', 'Fenrir']).default('Kore'),
 })
 
+const MAX_TTS_CACHE_ENTRIES = 30
+const ttsCache = new Map<string, Uint8Array>()
+
+function getCachedTts(key: string): Uint8Array | null {
+  const hit = ttsCache.get(key)
+  if (!hit) return null
+  // Refresh LRU order
+  ttsCache.delete(key)
+  ttsCache.set(key, hit)
+  return hit
+}
+
+function setCachedTts(key: string, audio: Uint8Array) {
+  if (ttsCache.has(key)) {
+    ttsCache.delete(key)
+  } else if (ttsCache.size >= MAX_TTS_CACHE_ENTRIES) {
+    const oldestKey = ttsCache.keys().next().value
+    if (oldestKey) ttsCache.delete(oldestKey)
+  }
+  ttsCache.set(key, audio)
+}
+
 export async function POST(request: Request) {
   try {
     let rateKey = request.headers.get('x-forwarded-for') || 'preview-client'
@@ -60,6 +82,18 @@ export async function POST(request: Request) {
     }
 
     const spokenText = stripMarkdownForSpeech(parsed.data.text) || parsed.data.text
+    const cacheKey = `${parsed.data.voiceName}:${spokenText}`
+    const cachedAudio = getCachedTts(cacheKey)
+    if (cachedAudio) {
+      return new Response(new Uint8Array(cachedAudio), {
+        status: 200,
+        headers: {
+          'Content-Type': 'audio/wav',
+          'Cache-Control': 'no-store',
+        },
+      })
+    }
+
     const ttsRes = await callGeminiGenerateContentWithFallback(
       getGeminiTtsModelCandidates(),
       {
@@ -104,11 +138,13 @@ export async function POST(request: Request) {
     }
 
     const rawBytes = Buffer.from(base64Audio, 'base64')
-    const outBuffer = mimeType.includes('wav')
+    const outBuffer = mimeType.toLowerCase().includes('wav')
       ? rawBytes
       : pcm24kToWavBuffer(rawBytes, 24000, 1, 16)
+    const audioBytes = new Uint8Array(outBuffer)
+    setCachedTts(cacheKey, audioBytes)
 
-    return new Response(new Uint8Array(outBuffer), {
+    return new Response(audioBytes, {
       status: 200,
       headers: {
         'Content-Type': 'audio/wav',

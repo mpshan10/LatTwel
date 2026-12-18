@@ -35,14 +35,14 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
       {safetyAlerts.length > 0 && (
         <div
           role="alert"
-          className="rounded-[24px] border border-amber-300 bg-amber-50 p-5 text-amber-950 shadow-xs space-y-2"
+          className="rounded-2xl border border-honey-butter bg-petal-cream p-5 text-espresso-on-honey shadow-ambient space-y-2"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2 font-black text-sm">
+            <div className="flex items-center gap-2 font-sans text-sm font-semibold">
               {safetyAlerts[0].type === 'crisis' ? (
-                <HeartHandshake className="h-4 w-4 text-rose-700" />
+                <HeartHandshake className="h-4 w-4 text-brick-error" />
               ) : (
-                <ShieldAlert className="h-4 w-4 text-amber-800" />
+                <ShieldAlert className="h-4 w-4 text-espresso-on-honey" />
               )}
               <span>{safetyAlerts[0].titleMy}</span>
             </div>
@@ -50,7 +50,7 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
               type="button"
               onClick={dismissSafetyAlerts}
               aria-label="ပိတ်ရန်"
-              className="rounded-lg p-1 hover:bg-amber-100 cursor-pointer"
+              className="cursor-pointer rounded-full p-1 transition-colors duration-150 hover:bg-almond-beige focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
             >
               <X className="h-4 w-4" />
             </button>
@@ -69,13 +69,13 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-brick-error/30 bg-petal-cream px-4 py-3 text-sm text-brick-error"
         >
           <span className="inline-flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {error}
           </span>
-          <button type="button" onClick={clearError} className="text-xs font-semibold underline cursor-pointer">
+          <button type="button" onClick={clearError} className="cursor-pointer rounded-full text-xs font-semibold underline transition-colors duration-150">
             ပိတ်ရန်
           </button>
         </div>
@@ -90,37 +90,37 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
       >
         {/* Left Communities Sidebar (Desktop) */}
         <aside className="hidden lg:block sticky top-6 space-y-5">
-          <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-4 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-4">
+          <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 shadow-ambient space-y-4">
             <Link
               href="/circle"
-              className={`flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-bold transition-colors ${
+              className={`flex items-center gap-2.5 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
                 pathname === '/circle'
-                  ? 'bg-[#f2ecfc] text-[#4a2898]'
-                  : 'text-[#141218] hover:bg-[#faf9fb]'
+                  ? 'bg-petal-cream text-golden-ochre'
+                  : 'text-espresso-ink hover:bg-linen-canvas'
               }`}
             >
-              <Compass className="h-4 w-4 text-[#5b34b4]" />
+              <Compass className="h-4 w-4 text-golden-ochre" />
               <span>ပင်မ စကားဝိုင်း</span>
             </Link>
 
             <button
               type="button"
               onClick={openChatDrawer}
-              className="flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-sm font-bold text-[#141218] hover:bg-[#faf9fb] transition-colors cursor-pointer"
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-full px-3 py-2.5 text-sm font-semibold text-espresso-ink transition-colors duration-150 hover:bg-linen-canvas"
             >
               <span className="inline-flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 text-[#5b34b4]" />
+                <MessageCircle className="h-4 w-4 text-golden-ochre" />
                 <span>မက်ဆေ့ချ်များ</span>
               </span>
               {unreadMessagesCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#5b34b4] px-1.5 text-[11px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-honey-butter px-1.5 text-[11px] font-bold text-espresso-on-honey">
                   {unreadMessagesCount}
                 </span>
               )}
             </button>
 
             <div className="space-y-1.5">
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#625b6e]">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-warm-umber">
                 ပါဝင်ထားသော Communities ({joined.length})
               </p>
               {joined.map((c) => {
@@ -130,16 +130,16 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
                   <Link
                     key={c.id}
                     href={href}
-                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                    className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
                       active
-                        ? 'bg-[#5b34b4] text-white'
-                        : 'text-[#292432] hover:bg-[#f3f1f6]'
+                        ? 'bg-honey-butter text-espresso-on-honey'
+                        : 'text-espresso-ink hover:bg-sandstone-band'
                     }`}
                   >
                     <span className="truncate">{c.name_my}</span>
                     <span
                       className={`shrink-0 inline-flex items-center gap-0.5 text-[11px] ${
-                        active ? 'text-white/80' : 'text-[#625b6e]'
+                        active ? 'text-espresso-on-honey/80' : 'text-warm-umber'
                       }`}
                     >
                       <Users className="h-3 w-3" />
@@ -151,8 +151,8 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
             </div>
 
             {discover.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-[#f3f1f6]">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[#625b6e]">
+              <div className="space-y-1.5 pt-2 border-t border-sandstone-band">
+                <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-warm-umber">
                   အခြား Communities ({discover.length})
                 </p>
                 {discover.map((c) => {
@@ -162,10 +162,10 @@ export function CircleShell({ children, hideRightRail = false }: CircleShellProp
                     <Link
                       key={c.id}
                       href={href}
-                      className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
+                      className={`flex items-center justify-between gap-2 rounded-full px-3 py-2 text-xs font-medium transition-colors duration-150 ${
                         active
-                          ? 'bg-[#5b34b4] text-white'
-                          : 'text-[#625b6e] hover:bg-[#f3f1f6] hover:text-[#141218]'
+                          ? 'bg-honey-butter text-espresso-on-honey'
+                          : 'text-warm-umber hover:bg-sandstone-band hover:text-espresso-ink'
                       }`}
                     >
                       <span className="truncate">{c.name_my}</span>

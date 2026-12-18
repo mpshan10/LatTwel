@@ -110,24 +110,24 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <AssistantProvider>
-      <div className="flex min-h-screen bg-[#faf9fb] text-[#141218]">
+      <div className="flex min-h-screen bg-linen-canvas text-espresso-ink">
         {mobileOpen && <button aria-label="Close navigation" onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/35 lg:hidden" />}
+          className="fixed inset-0 z-40 bg-espresso-ink/55 backdrop-blur-[2px] lg:hidden" />}
         <aside className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#e7e2ee] bg-white transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-nude-hairline bg-creamy-ivory transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0',
           mobileOpen ? 'w-64 translate-x-0' : '-translate-x-full lg:translate-x-0',
           collapsed ? 'lg:w-[76px]' : 'lg:w-64'
         )}>
-          <div className={cn('flex h-20 shrink-0 items-center gap-3 border-b border-[#e7e2ee] px-4', collapsed && 'lg:justify-center')}>
+          <div className={cn('flex h-20 shrink-0 items-center gap-3 border-b border-nude-hairline px-4', collapsed && 'lg:justify-center')}>
             <Link href="/" onClick={() => setMobileOpen(false)} aria-label="LatTwel home"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5b34b4] text-white">
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-honey-butter text-espresso-on-honey shadow-ambient">
               <Scissors size={22} strokeWidth={2} />
             </Link>
             <div className={cn('min-w-0 leading-tight', collapsed && 'lg:hidden')}>
-              <Link href="/" className="text-xl font-bold tracking-tight">LatTwel<span className="text-[#5b34b4]">.</span></Link>
-              <p className="text-xs text-[#625b6e]">{t('လုပ်ငန်းခွင်', 'Workspace')}</p>
+              <Link href="/" className="font-display text-xl font-semibold tracking-tight">LatTwel<span className="text-golden-ochre">.</span></Link>
+              <p className="text-xs text-warm-umber">{t('လုပ်ငန်းခွင်', 'Workspace')}</p>
             </div>
-            <button className="ml-auto p-2 lg:hidden" aria-label={t('လမ်းညွှန်မီနူး ပိတ်ရန်', 'Close navigation')} onClick={() => setMobileOpen(false)}><X size={20} /></button>
+            <button className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill lg:hidden" aria-label={t('လမ်းညွှန်မီနူး ပိတ်ရန်', 'Close navigation')} onClick={() => setMobileOpen(false)}><X size={20} /></button>
           </div>
           <nav aria-label={t('အဓိက လမ်းညွှန်', 'Primary navigation')} className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
             {navItems.map(item => {
@@ -138,19 +138,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label={itemLabel} aria-current={active ? 'page' : undefined} onClick={() => setMobileOpen(false)}
                 className={cn('relative flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
                   collapsed && 'lg:justify-center lg:px-0',
-                  active ? 'bg-[#f2ecfc] text-[#4a2898]' : 'text-[#625b6e] hover:bg-[#f6f3fa] hover:text-[#4a2898]')}>
+                  active ? 'bg-petal-cream text-golden-ochre' : 'text-warm-umber hover:bg-sandstone-band hover:text-golden-ochre')}>
                 <Icon className="h-5 w-5 shrink-0" strokeWidth={1.8} />
                 <span className={cn(collapsed && 'lg:hidden')}>{itemLabel}</span>
-                {active && <span className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-[#5b34b4]" />}
+                {active && <span className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-honey-butter" />}
               </Link>
             })}
           </nav>
-          <div className="border-t border-[#e7e2ee] p-3">
+          <div className="border-t border-nude-hairline p-3">
             <button type="button" onClick={toggleSidebarCollapsed} aria-expanded={!collapsed}
               title={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
               aria-label={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
               className={cn(
-                'hidden min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#625b6e] hover:bg-[#f6f3fa] hover:text-[#4a2898] lg:flex cursor-pointer',
+                'hidden min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-warm-umber hover:bg-sandstone-band hover:text-golden-ochre lg:flex cursor-pointer',
                 collapsed && 'lg:justify-center lg:px-0'
               )}>
               {collapsed ? <PanelLeftOpen size={20} className="shrink-0" /> : <PanelLeftClose size={20} className="shrink-0" />}
@@ -159,39 +159,39 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-[#e7e2ee] bg-white px-4 py-3 md:px-8">
+          <header className="sticky top-0 z-30 flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-nude-hairline bg-linen-canvas/95 px-4 py-3 backdrop-blur-[4px] md:px-8">
             <div className="flex items-center gap-3">
               <button aria-label={t('လမ်းညွှန်မီနူး ဖွင့်ရန်', 'Open navigation')} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}
-                className="rounded-lg border border-[#e7e2ee] p-2 lg:hidden"><Menu size={20} /></button>
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill lg:hidden cursor-pointer"><Menu size={20} /></button>
               <button
                 type="button"
                 onClick={toggleSidebarCollapsed}
                 aria-expanded={!collapsed}
                 title={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
                 aria-label={collapsed ? t('ဘေးဘား ချဲ့ရန်', 'Expand sidebar') : t('ဘေးဘား ကျုံ့ရန်', 'Collapse sidebar')}
-                className="hidden lg:inline-flex items-center justify-center rounded-xl border border-[#e7e2ee] p-2 text-[#625b6e] hover:bg-[#f6f3fa] hover:text-[#4a2898] cursor-pointer"
+                className="hidden h-10 w-10 items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-warm-umber transition-colors duration-150 hover:bg-oatmeal-fill hover:text-golden-ochre lg:inline-flex cursor-pointer"
               >
                 {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
               </button>
-              <span className="inline-flex items-center gap-2 rounded-xl border border-[#e7e2ee] px-3 py-1.5 text-sm font-semibold text-[#4a2898]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-nude-hairline bg-creamy-ivory px-3 py-1.5 text-sm font-semibold text-golden-ochre">
                 <Briefcase size={16} /> LatTwel
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <LanguageToggle />
               <Badge variant={mode === 'supabase-live' ? 'success' : 'neutral'}>
-                <span className={cn('h-1.5 w-1.5 rounded-full', mode === 'supabase-live' ? 'bg-emerald-500' : 'bg-amber-500')} />
+                <span className={cn('h-1.5 w-1.5 rounded-full', mode === 'supabase-live' ? 'bg-golden-ochre' : 'bg-taupe-border')} />
                 {mode === 'supabase-live' ? t('တိုက်ရိုက်ဒေတာဘေ့စ်', 'Live Database') : t('အစမ်းကြည့်ရှုမှု', 'Local Preview')}
               </Badge>
-              {mode === 'local-preview' && <div className="flex items-center rounded-xl border border-[#e7e2ee] bg-[#faf9fb] p-1">
+              {mode === 'local-preview' && <div className="flex items-center rounded-xl border border-nude-hairline bg-linen-canvas p-1">
                 {(['worker', 'vendor'] as const).map(role => <button key={role} type="button" disabled={busy}
                   onClick={() => handleQuickSwitch(role)}
-                  className={cn('rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer', currentUser?.role === role ? 'bg-[#5b34b4] text-white' : 'text-[#625b6e]')}>
+                  className={cn('rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer', currentUser?.role === role ? 'bg-honey-butter text-espresso-on-honey' : 'text-warm-umber')}>
                   {role === 'worker' ? t('လုပ်သား', 'Worker') : t('လုပ်ငန်းရှင်', 'Vendor')}
                 </button>)}
               </div>}
               {mode === 'local-preview' && currentUser && <select aria-label={t('အစမ်းပရိုဖိုင်', 'Preview profile')}
-                className="max-w-36 rounded-lg border border-[#e7e2ee] bg-white px-2 py-2 text-xs" disabled={busy}
+                className="max-w-36 rounded-xl border border-nude-hairline bg-linen-canvas px-2.5 py-2 text-xs text-espresso-ink" disabled={busy}
                 value={currentUser.id} onChange={event => selectPreviewProfile(event.target.value)}>
                 {profiles.filter(p => p.role === currentUser.role).map(p => <option key={p.id} value={p.id}>{p.business_name || p.name}</option>)}
               </select>}
@@ -199,21 +199,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               {currentUser && <Button variant="ghost" size="sm" title={t('အကောင့်မှ ထွက်ရန်', 'Sign out')} onClick={async () => { await signOut(); router.push('/') }}>
                 <LogOut className="h-4 w-4" /><span className="hidden sm:inline">{currentUser.name}</span>
               </Button>}
-              {!currentUser && <Link href="/sign-in" className="text-sm font-semibold text-[#5b34b4]">{t('ဝင်ရောက်ရန်', 'Sign in')}</Link>}
+              {!currentUser && <Link href="/sign-in" className="text-sm font-semibold text-golden-ochre">{t('ဝင်ရောက်ရန်', 'Sign in')}</Link>}
             </div>
           </header>
           {error && <div className="mx-auto mt-4 w-full max-w-6xl px-5 md:px-8">
-            <div role="alert" className="flex justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div role="alert" className="flex justify-between gap-4 rounded-xl border border-brick-error/30 bg-petal-cream px-4 py-3 text-sm text-brick-error">
               {error}<button onClick={clearError} className="underline">{t('ပိတ်ရန်', 'Dismiss')}</button>
             </div>
           </div>}
           <main className={cn('mx-auto w-full max-w-6xl flex-1 px-5 md:px-8', pathname.startsWith('/learn') ? 'pt-0 pb-8 md:pb-12' : 'py-8 md:py-12')}>
             <div key={mode === 'local-preview' ? currentUser?.id : undefined}>{children}</div>
           </main>
-          <footer className="border-t border-[#e7e2ee] bg-white">
-            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-[#625b6e] md:px-8">
+          <footer className="border-t border-taupe-border bg-espresso-ink">
+            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-almond-beige md:px-8">
               <span>{t('LatTwel — အလားအလာမှ အခွင့်အလမ်းဆီသို့', 'LatTwel — From Potential to Opportunity')}</span>
-              {mode === 'local-preview' && <button onClick={() => { resetPreviewData(); router.push('/') }} className="text-[#5b34b4] hover:underline">
+              {mode === 'local-preview' && <button onClick={() => { resetPreviewData(); router.push('/') }} className="text-honey-butter hover:underline">
                 {t('အစမ်းဒေတာ ပြန်လည်သတ်မှတ်ရန်', 'Reset preview data')}
               </button>}
             </div>
@@ -247,8 +247,8 @@ function HeaderProfile({ workerId, live, active, label }: { workerId: string; li
     return () => { mounted = false; window.removeEventListener('her-avatar-updated', load) }
   }, [workerId, live])
   return <Link href="/profile" aria-label={label} aria-current={active ? 'page' : undefined}
-    className={cn('order-2 ml-auto flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#5b34b4] md:order-none md:ml-0',
-      active ? 'border-[#5b34b4] bg-[#e9dff8] text-[#4a2898]' : 'border-[#e7e2ee] bg-[#f2ecfc] text-[#5b34b4] hover:bg-[#e9dff8]')}>
+    className={cn('order-2 ml-auto flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter md:order-none md:ml-0',
+      active ? 'border-golden-ochre bg-petal-cream text-golden-ochre' : 'border-nude-hairline bg-petal-cream text-golden-ochre hover:bg-petal-cream')}>
     {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : <UserRound size={21} strokeWidth={1.8} />}
   </Link>
 }

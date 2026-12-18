@@ -40,8 +40,8 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="space-y-14 animate-fade-up">
-      <section className="rounded-[32px] border border-[#e7e2ee] bg-white p-8 md:p-14 shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+    <div className="space-y-16 animate-fade-up">
+      <section className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 shadow-ambient md:p-14">
         <div className="max-w-3xl space-y-7">
           <Badge>
             <Sparkles className="h-3.5 w-3.5" />
@@ -51,14 +51,14 @@ export default function LandingPage() {
             )}
           </Badge>
 
-          <h1 className="text-3xl md:text-5xl font-black tracking-normal leading-[1.45] text-[#141218]">
+          <h1 className="text-balance font-display text-[2rem] font-bold leading-[1.5] tracking-[-0.5px] text-espresso-ink md:text-[3.5rem] md:leading-[1.25] md:tracking-[-0.75px]">
             {t(
               'သင့်နေ့စဉ်အချိန်နှင့် ကိုက်ညီစွာ အလားအလာမှ ဝင်ငွေရ အခွင့်အလမ်းဆီသို့။',
               'From potential to paid Opportunity—built around your daily schedule.'
             )}
           </h1>
 
-          <p className="text-base md:text-lg leading-[1.9] text-[#625b6e] max-w-2xl">
+          <p className="max-w-prose text-[17px] leading-[1.85] text-warm-umber">
             {t(
               'LatTwel သည် လက်မှုထုတ်ကုန်များ လိုအပ်နေသော ပြည်တွင်းလုပ်ငန်းရှင်များနှင့် မိသားစုတာဝန်များကြားမှ အချိန်တိုအတွင်း ကျွမ်းကျင်မှုလေ့လာနေသူများကို ပွင့်လင်းမြင်သာသော မြန်မာကျပ်ငွေ (MMK) လုပ်ခလစာဖြင့် တိုက်ရိုက်ချိတ်ဆက်ပေးပါသည်။',
               'LatTwel directly connects local Vendors who need handmade production with Workers building marketable craft skills around caregiving schedules—with transparent MMK compensation.'
@@ -89,7 +89,7 @@ export default function LandingPage() {
 
             <Link
               href="/impact"
-              className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-[#5b34b4] hover:underline"
+              className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-golden-ochre hover:underline"
             >
               <BarChart3 className="h-4 w-4" />
               {t('တိုက်ရိုက် အကျိုးသက်ရောက်မှု ကြည့်ရန်', 'View live Impact Report')}
@@ -97,28 +97,28 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#e7e2ee] pt-9 sm:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 border-t border-nude-hairline pt-9 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
+            <p className="text-[13px] font-medium leading-5 text-warm-umber">
               {t('အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများ', 'Work-Ready Workers')}
             </p>
-            <p className="mt-2.5 text-3xl font-black tracking-normal text-[#141218]">
+            <p className="mt-2 font-display text-[1.75rem] font-semibold leading-9 tabular-nums text-espresso-ink">
               {impact.work_ready_workers}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
+            <p className="text-[13px] font-medium leading-5 text-warm-umber">
               {t('ဖွင့်လှစ်ထားသော အလုပ်အခွင့်အလမ်းများ', 'Open Opportunities')}
             </p>
-            <p className="mt-2.5 text-3xl font-black tracking-normal text-[#141218]">
+            <p className="mt-2 font-display text-[1.75rem] font-semibold leading-9 tabular-nums text-espresso-ink">
               {openOpportunitiesCount}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold leading-relaxed text-[#625b6e]">
+            <p className="text-[13px] font-medium leading-5 text-warm-umber">
               {t('ပေးချေပြီးသော စုစုပေါင်းလုပ်ခ', 'Total Compensation Paid')}
             </p>
-            <p className="mt-2.5 text-3xl font-black tracking-normal text-[#5b34b4]">
+            <p className="mt-2 font-display text-[1.75rem] font-semibold leading-9 tabular-nums text-golden-ochre">
               {formatMmk(impact.total_compensation_mmk, language)}
             </p>
           </div>
@@ -128,17 +128,17 @@ export default function LandingPage() {
       <section className="space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2.5">
-            <p className="text-xs font-bold leading-relaxed text-[#5b34b4]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-golden-ochre">
               {t('LatTwel လုပ်ဆောင်ပုံ', 'How LatTwel works')}
             </p>
-            <h2 className="text-2xl md:text-3xl font-black tracking-normal leading-[1.45] text-[#141218]">
+            <h2 className="text-balance font-display text-[1.75rem] font-bold leading-[1.5] tracking-[-0.25px] text-espresso-ink md:text-[2.375rem] md:leading-[1.3] md:tracking-[-0.5px]">
               {t(
                 'လေ့ကျင့်မှုမှ တရားမျှတသော ဝင်ငွေဆီသို့ အဆင့် (၃) ဆင့်',
                 'Three steps from training to fair income'
               )}
             </h2>
           </div>
-          <p className="text-sm leading-relaxed text-[#625b6e]">
+          <p className="max-w-md text-[13px] leading-5 text-warm-umber">
             {t(
               'အပေါ်ဘားရှိ လုပ်သား / လုပ်ငန်းရှင် ခလုတ်ဖြင့် အချိန်မရွေး ပြောင်းလဲကြည့်ရှုနိုင်ပါသည်။',
               'Switch between Worker and Vendor anytime using the header controls.'
@@ -147,8 +147,8 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <Card className="hover:border-[#cbb8ea]">
-            <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
+            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
               <BookOpen className="h-5 w-5" />
             </div>
             <CardTitle>{t('၀၁။ ကိုယ်ပိုင် နေ့စဉ်အစီအစဉ်', '01. Personalized Daily Plan')}</CardTitle>
@@ -160,8 +160,8 @@ export default function LandingPage() {
             </CardDescription>
           </Card>
 
-          <Card className="hover:border-[#cbb8ea]">
-            <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
+            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
               <Briefcase className="h-5 w-5" />
             </div>
             <CardTitle>{t('၀၂။ ကျွမ်းကျင်မှုနှင့် အချိန် ကိုက်ညီမှု', '02. Skill & Schedule Matching')}</CardTitle>
@@ -173,8 +173,8 @@ export default function LandingPage() {
             </CardDescription>
           </Card>
 
-          <Card className="hover:border-[#cbb8ea]">
-            <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+          <Card className="transition-[border-color,box-shadow] duration-150 hover:border-honey-butter-hover hover:shadow-elevated">
+            <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-petal-cream text-golden-ochre">
               <BarChart3 className="h-5 w-5" />
             </div>
             <CardTitle>{t('၀၃။ ပွင့်လင်းမြင်သာသော အကျိုးသက်ရောက်မှု', '03. Transparent Impact')}</CardTitle>

@@ -14,7 +14,7 @@ export default function CircleLayout({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl py-12 text-center text-sm text-[#625b6e]">
+      <div className="mx-auto max-w-3xl py-12 text-center text-sm text-warm-umber">
         LatTwel အသိုင်းအဝိုင်းကို ဖွင့်နေပါသည်...
       </div>
     )
@@ -23,7 +23,7 @@ export default function CircleLayout({ children }: { children: ReactNode }) {
   if (!currentUser || currentUser.role !== 'worker') {
     return (
       <Card className="mx-auto max-w-xl text-center space-y-5 animate-fade-up">
-        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f2ecfc] text-[#5b34b4]">
+        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-petal-cream text-golden-ochre">
           <Lock className="h-5 w-5" />
         </div>
         <Badge>လုပ်သားများအတွက်သာ လုံခြုံသောနေရာ</Badge>

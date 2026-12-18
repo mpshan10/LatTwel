@@ -61,9 +61,9 @@ export function PostComposer({
       <button
         type="button"
         onClick={() => setExpanded(true)}
-        className="flex w-full items-center gap-3 rounded-[28px] border border-[#e7e2ee] bg-white px-5 py-4 text-left text-sm text-[#625b6e] shadow-[0_1px_2px_rgba(20,18,24,0.03)] hover:border-[#5b34b4] transition-colors cursor-pointer"
+        className="flex w-full items-center gap-3 rounded-2xl border border-nude-hairline bg-creamy-ivory px-5 py-4 text-left text-sm text-warm-umber shadow-ambient transition-colors duration-150 hover:border-honey-butter-hover cursor-pointer"
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f2ecfc] text-[#5b34b4]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-petal-cream text-golden-ochre">
           <PenSquare className="h-4 w-4" />
         </span>
         <span className="font-medium">
@@ -74,15 +74,15 @@ export function PostComposer({
   }
 
   return (
-    <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+    <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h3 className="text-base font-black text-[#141218]">ပို့စ်အသစ် မျှဝေရန်</h3>
+        <h3 className="font-sans text-base font-semibold text-espresso-ink">ပို့စ်အသစ် မျှဝေရန်</h3>
         {!lockedCommunityId && (
           <button
             type="button"
             onClick={() => setExpanded(false)}
             aria-label="ပိတ်ရန်"
-            className="rounded-lg p-1.5 text-[#625b6e] hover:bg-[#f3f1f6] cursor-pointer"
+            className="cursor-pointer rounded-full p-1.5 text-warm-umber transition-colors duration-150 hover:bg-sandstone-band focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
           >
             <X className="h-4 w-4" />
           </button>
@@ -91,7 +91,7 @@ export function PostComposer({
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {!lockedCommunityId && (
-          <label className="block space-y-1.5 text-xs font-semibold text-[#493b60]">
+          <label className="block space-y-1.5 text-xs font-semibold text-deep-cocoa">
             <span>အသိုင်းအဝိုင်း (Community) ရွေးချယ်ပါ</span>
             <Select
               value={selectedCommunityId}
@@ -114,8 +114,8 @@ export function PostComposer({
               onClick={() => setTag(flair.tag)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 tag === flair.tag
-                  ? 'bg-[#141218] text-white'
-                  : 'bg-[#f3f1f6] text-[#625b6e] hover:text-[#141218]'
+                  ? 'bg-honey-butter text-espresso-on-honey'
+                  : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
               }`}
             >
               {flair.labelMy}
@@ -141,8 +141,8 @@ export function PostComposer({
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#625b6e] cursor-pointer">
-            <Upload className="h-3.5 w-3.5 text-[#5b34b4]" />
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-warm-umber cursor-pointer">
+            <Upload className="h-3.5 w-3.5 text-golden-ochre" />
             <span className="max-w-56 truncate">
               {imageFile ? imageFile.name : 'လက်ရာဓာတ်ပုံ ထည့်ရန် (မထည့်လည်းရသည်)'}
             </span>

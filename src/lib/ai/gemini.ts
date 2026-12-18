@@ -30,12 +30,14 @@ export function getGeminiModelCandidates(): string[] {
 }
 
 export function getGeminiTtsModel(): string {
-  return process.env.GEMINI_TTS_MODEL?.trim() || 'gemini-3.8-flash-lite-tts'
+  return process.env.GEMINI_TTS_MODEL?.trim() || 'gemini-3.1-flash-tts-preview'
 }
 
 export function getGeminiTtsModelCandidates(): string[] {
   const raw = [
     getGeminiTtsModel(),
+    'gemini-3.1-flash-tts-preview',
+    'gemini-2.5-flash-preview-tts',
     'gemini-3.8-flash-lite-tts',
     'gemini-3.8-flash-tts',
   ]

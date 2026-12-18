@@ -75,17 +75,17 @@ export function WorkerReviews({ workerId, live }: { workerId: string; live: bool
   const { t } = useLanguage()
   const { reviews, error } = useReviews(workerId, live)
   const average = reviews.length ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : null
-  if (error) return <p role="alert" className="text-sm text-[#625b6e]">{t('သုံးသပ်ချက်များ ဖွင့်၍မရပါ။', 'Reviews could not be loaded.')}</p>
-  if (!reviews.length) return <p className="text-sm text-[#625b6e]">{t('လုပ်ငန်းရှင် သုံးသပ်ချက် မရှိသေးပါ။', 'No Vendor reviews yet.')}</p>
+  if (error) return <p role="alert" className="text-sm text-warm-umber">{t('သုံးသပ်ချက်များ ဖွင့်၍မရပါ။', 'Reviews could not be loaded.')}</p>
+  if (!reviews.length) return <p className="text-sm text-warm-umber">{t('လုပ်ငန်းရှင် သုံးသပ်ချက် မရှိသေးပါ။', 'No Vendor reviews yet.')}</p>
   return <div>
-    <p className="mb-4 flex items-center gap-2 text-sm text-[#625b6e]"><Star size={16} className="fill-[#5b34b4] text-[#5b34b4]" /> <strong className="text-[#201b28]">{average} / 5</strong> · {reviews.length} {live ? t('လုပ်ငန်းရှင် သုံးသပ်ချက်များ', 'Vendor reviews') : t('အစမ်း သုံးသပ်ချက်များ', 'demo reviews')}</p>
-    <div role="region" aria-label={t('လုပ်ငန်းရှင် သုံးသပ်ချက် ကတ်များ', 'Vendor review cards')} tabIndex={0} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#5b34b4]">
-      {reviews.map(review => <article key={review.application_id} className="w-[min(85vw,19rem)] shrink-0 snap-start space-y-2 rounded-xl border border-[#e7e2ee] bg-[#faf9fc] p-4 text-sm">
+    <p className="mb-4 flex items-center gap-2 text-sm text-warm-umber"><Star size={16} className="fill-golden-ochre text-golden-ochre" /> <strong className="text-espresso-ink">{average} / 5</strong> · {reviews.length} {live ? t('လုပ်ငန်းရှင် သုံးသပ်ချက်များ', 'Vendor reviews') : t('အစမ်း သုံးသပ်ချက်များ', 'demo reviews')}</p>
+    <div role="region" aria-label={t('လုပ်ငန်းရှင် သုံးသပ်ချက် ကတ်များ', 'Vendor review cards')} tabIndex={0} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-golden-ochre">
+      {reviews.map(review => <article key={review.application_id} className="w-[min(85vw,19rem)] shrink-0 snap-start space-y-2 rounded-xl border border-nude-hairline bg-linen-canvas p-4 text-sm">
         <ReviewImage path={review.image_path} live={live} />
-        <p className="font-medium text-[#201b28]">{review.vendor_name}</p>
-        <p className="text-xs text-[#625b6e]">{review.job_title}</p>
-        <p className="text-[#5b34b4]">{review.rating}/5 · {review.recommended ? t('အကြံပြုထားသည်', 'Recommended') : t('အကြံမပြုပါ', 'Not recommended')}</p>
-        {review.comment && <p className="text-[#453f50]">{review.comment}</p>}
+        <p className="font-medium text-espresso-ink">{review.vendor_name}</p>
+        <p className="text-xs text-warm-umber">{review.job_title}</p>
+        <p className="text-golden-ochre">{review.rating}/5 · {review.recommended ? t('အကြံပြုထားသည်', 'Recommended') : t('အကြံမပြုပါ', 'Not recommended')}</p>
+        {review.comment && <p className="text-deep-cocoa">{review.comment}</p>}
       </article>)}
     </div>
   </div>
@@ -107,7 +107,7 @@ function ReviewImage({ path, live }: { path?: string | null; live: boolean }) {
   }, [path, live])
   if (!url) return null
   // Signed URLs and local previews are supplied by the review upload flow.
-  return <img src={url} alt="Image attached to Vendor review" className="h-32 w-full rounded-lg object-cover" />
+  return <img src={url} alt="Image attached to Vendor review" className="h-32 w-full rounded-xl object-cover" />
 }
 
 function imageDataUrl(file: File): Promise<string> {
@@ -178,14 +178,14 @@ export function VendorJobReview({ workerId, vendorId, vendorName, applicationId,
     } catch (err) { setMessage(err instanceof Error ? err.message : 'Could not save review.') }
     finally { setSaving(false) }
   }
-  return <div className="rounded-xl border border-[#e7e2ee] bg-white p-4 text-sm">
+  return <div className="rounded-xl border border-nude-hairline bg-creamy-ivory p-4 text-sm">
     <h3 className="font-medium">{t('လုပ်ငန်းရှင် သုံးသပ်ချက်', 'Vendor feedback')}</h3>
-    {error && <p role="alert" className="text-[#625b6e]">{t('ရှိပြီးသား သုံးသပ်ချက်များကို ဖွင့်၍မရပါ။', 'Could not load existing reviews.')}</p>}
+    {error && <p role="alert" className="text-warm-umber">{t('ရှိပြီးသား သုံးသပ်ချက်များကို ဖွင့်၍မရပါ။', 'Could not load existing reviews.')}</p>}
     {!editing ? <>
-      {existing && <p className="my-2 text-[#625b6e]">{existing.rating}/5 · {existing.recommended ? t('အကြံပြုထားသည်', 'Recommended') : t('အကြံမပြုပါ', 'Not recommended')}</p>}
+      {existing && <p className="my-2 text-warm-umber">{existing.rating}/5 · {existing.recommended ? t('အကြံပြုထားသည်', 'Recommended') : t('အကြံမပြုပါ', 'Not recommended')}</p>}
       <Button className="mt-3" size="sm" variant="outline" onClick={edit}>{existing ? t('သုံးသပ်ချက် ပြင်ဆင်ရန်', 'Edit review') : t('ပြီးမြောက်သော အလုပ်ကို အဆင့်သတ်မှတ်ရန်', 'Rate completed job')}</Button>
     </> : <form onSubmit={save} className="mt-3 space-y-3">
-      <label className="block">{t('အဆင့်သတ်မှတ်ချက်', 'Rating')}<select className="ml-2 rounded border border-[#e7e2ee] p-2" value={rating} onChange={e => setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n} / 5</option>)}</select></label>
+      <label className="block">{t('အဆင့်သတ်မှတ်ချက်', 'Rating')}<select className="ml-2 rounded border border-nude-hairline p-2" value={rating} onChange={e => setRating(Number(e.target.value))}>{[1,2,3,4,5].map(n => <option key={n} value={n}>{n} / 5</option>)}</select></label>
       <label className="block"><input type="checkbox" checked={recommended} onChange={e => setRecommended(e.target.checked)} /> {t('ဤလုပ်သားကို အကြံပြုသည်', 'Recommend this Worker')}</label>
       <label className="block">{t('သုံးသပ်ချက် စာသား', 'Written feedback')}<Textarea maxLength={1000} value={comment} onChange={e => setComment(e.target.value)} /></label>
       <label className="block space-y-1">{t('သုံးသပ်ချက် ဓာတ်ပုံ (မထည့်လည်းရသည်)', 'Review image (optional)')}
@@ -197,12 +197,12 @@ export function VendorJobReview({ workerId, vendorId, vendorName, applicationId,
           setMessage(''); setFile(selected); setRemoveImage(false)
         }} />
       </label>
-      {preview && <img src={preview} alt="Selected review image" className="h-24 w-32 rounded-lg object-cover" />}
+      {preview && <img src={preview} alt="Selected review image" className="h-24 w-32 rounded-xl object-cover" />}
       {existing?.image_path && !file && !removeImage && <ReviewImage path={existing.image_path} live={live} />}
       {(file || (existing?.image_path && !removeImage)) && <Button type="button" size="sm" variant="ghost" onClick={() => { setFile(null); setRemoveImage(true) }}>{t('ပုံဖယ်ရှားရန်', 'Remove image')}</Button>}
 
       <div className="flex gap-2"><Button size="sm" variant="accent" disabled={saving}>{t('သုံးသပ်ချက် သိမ်းဆည်းမည်', 'Save review')}</Button><Button size="sm" variant="ghost" type="button" onClick={() => setEditing(false)}>{t('မလုပ်တော့ပါ', 'Cancel')}</Button></div>
     </form>}
-    {message && <p role="status" className="mt-2 text-[#625b6e]">{message}</p>}
+    {message && <p role="status" className="mt-2 text-warm-umber">{message}</p>}
   </div>
 }

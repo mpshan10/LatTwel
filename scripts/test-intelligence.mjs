@@ -292,3 +292,41 @@ test('12. docs/knowledge/*.md files are auto-loaded and retrieved by RAG', () =>
   const rightsRes = retrieveVerifiedGuidance('maternity and women employment rights', 3)
   assert.ok(rightsRes.matches.some((m) => m.id === 'md-myanmar-women-employment-rights'))
 })
+
+test('13. Casual greetings & reminders fetch ZERO RAG docs while real queries rank accurately', () => {
+  for (const casual of ['hi', 'hello', 'thanks', 'မင်္ဂလာပါ', 'remind me to cook at 5pm']) {
+    const res = retrieveVerifiedGuidance(casual, 3)
+    assert.equal(res.matches.length, 0, `Expected 0 RAG matches for "${casual}"`)
+    assert.equal(res.confident, false)
+  }
+
+  const priceRes = retrieveVerifiedGuidance('how do I price my handmade crochet bag', 3)
+  assert.ok(priceRes.confident)
+  assert.ok(
+    priceRes.matches[0]?.id === 'md-financial-literacy-craft-pricing' ||
+      priceRes.matches[0]?.id === 'vg-financial-pricing-literacy',
+    `Expected financial pricing doc first, got ${priceRes.matches[0]?.id}`
+  )
+
+  const latePayRes = retrieveVerifiedGuidance(
+    'အလုပ်ရှင်က လုပ်ခပေးချေမှု နောက်ကျနေရင် ဘာလုပ်ရမလဲ',
+    3
+  )
+  assert.equal(latePayRes.confident, true)
+  assert.ok(
+    latePayRes.matches.some(
+      (m) => m.id === 'vg-employment-fair-pay' || m.id === 'md-myanmar-women-employment-rights'
+    )
+  )
+
+  const hiTurn = runDeterministicAssistant({
+    text: 'hi',
+    worker: baseWorker,
+    householdItems: [],
+    modules: sampleModules,
+    progress: [],
+    opportunities: [sampleOpp],
+    applications: [],
+  })
+  assert.equal(hiTurn.citations.length, 0)
+})

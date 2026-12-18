@@ -21,14 +21,14 @@ export default function OpportunityDetails() {
   const { openAssistant } = useAssistant()
   const opp = opportunities.find(item => item.id === id)
   const back = (
-    <Link href="/opportunities" className="inline-flex items-center gap-2 font-semibold text-[#5b34b4]">
+    <Link href="/opportunities" className="inline-flex items-center gap-2 rounded-full font-sans font-semibold text-golden-ochre transition-colors duration-150 hover:text-golden-ochre/80">
       <ArrowLeft size={18}/> {t('အလုပ်အခွင့်အလမ်းများသို့ ပြန်ရန်','Back to Opportunities')}
     </Link>
   )
 
   if (loading) return <p role="status">{t('အလုပ်အခွင့်အလမ်း ဖွင့်နေပါသည်…', 'Loading Opportunity…')}</p>
   if (!opp || opp.status !== 'open' || currentUser?.role !== 'worker') {
-    return <div className="space-y-6">{back}<h1 className="text-2xl font-bold">
+    return <div className="space-y-6">{back}<h1 className="font-display text-2xl font-bold tracking-tight text-espresso-ink">
       {currentUser?.role !== 'worker'
         ? t('ဤအလုပ်အခွင့်အလမ်းကို ကြည့်ရှုရန် လုပ်သားအကောင့်သို့ ပြောင်းပါ။', 'Switch to Worker to view this Opportunity.')
         : t('ဤအလုပ်အခွင့်အလမ်းကို မရရှိနိုင်တော့ပါ။', 'This Opportunity is no longer available.')}
@@ -47,23 +47,23 @@ export default function OpportunityDetails() {
       <div className="flex flex-wrap justify-between gap-2">{back}</div>
       <article className="grid gap-6 md:grid-cols-[minmax(240px,30%)_1fr] lg:gap-9">
         <aside className="flex flex-col gap-4">
-          <div className="flex flex-1 flex-col justify-evenly overflow-hidden rounded-2xl border border-[#e7e2ee] bg-white">
+          <div className="flex flex-1 flex-col justify-evenly overflow-hidden rounded-2xl border border-nude-hairline bg-creamy-ivory shadow-ambient">
             <div className="mx-auto max-w-72 overflow-hidden rounded-2xl"><CraftArt title={opp.title}/></div>
             <div className="space-y-3 p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#625b6e]">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
-              <p className="text-lg font-bold break-words">{vendor}</p>
-              <p className="flex items-center gap-2 text-sm"><MapPin size={16}/>{example?.city ?? t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
-              <div className="border-t border-[#e7e2ee] pt-3 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-warm-umber">{t('လုပ်ငန်းရှင်', 'Vendor')}</p>
+              <p className="break-words font-sans text-lg font-semibold text-espresso-ink">{vendor}</p>
+              <p className="flex items-center gap-2 text-sm text-warm-umber"><MapPin size={16}/>{example?.city ?? t('မြို့နယ် မသတ်မှတ်ထားပါ', 'City not specified')}</p>
+              <div className="border-t border-nude-hairline pt-3 text-sm">
                 {t('ခက်ခဲမှုအဆင့်', 'Difficulty')} · {example ? `${example.difficulty}/5` : t('မသတ်မှတ်ထားပါ', 'Not specified')}
                 {example && <div aria-hidden="true" className="mt-2 flex gap-1">
-                  {[1,2,3,4,5].map(n => <span key={n} className={`h-2 flex-1 rounded-full ${n <= example.difficulty ? 'bg-[#5b34b4]' : 'bg-[#e7e2ee]'}`}/>)}
+                  {[1,2,3,4,5].map(n => <span key={n} className={`h-2 flex-1 rounded-full ${n <= example.difficulty ? 'bg-honey-butter' : 'bg-nude-hairline'}`}/>)}
                 </div>}
               </div>
-              {example && <p className="text-xs text-[#625b6e]">{t('နမူနာ မြို့နယ်နှင့် ခက်ခဲမှုအဆင့်', 'Sample city and difficulty')}</p>}
+              {example && <p className="text-xs text-warm-umber">{t('နမူနာ မြို့နယ်နှင့် ခက်ခဲမှုအဆင့်', 'Sample city and difficulty')}</p>}
             </div>
           </div>
-          <section className="space-y-2 rounded-2xl bg-[#e5f4ec] p-5 text-sm text-[#215341]">
-            <h2 className="font-bold">{t('သင့်ကိုက်ညီမှု', 'Your match')}</h2>
+          <section className="space-y-2 rounded-2xl border border-honey-butter bg-petal-cream p-5 text-sm text-espresso-on-honey shadow-ambient">
+            <h2 className="font-sans text-base font-semibold">{t('သင့်ကိုက်ညီမှု', 'Your match')}</h2>
             <p>{t('ကျွမ်းကျင်မှု', 'Skill')} · {match.skillReady ? t('အလုပ်အသင့်ဖြစ်ပြီး', 'Work-Ready') : t('လေ့ကျင့်ရန် လိုအပ်သည်', 'Practice needed')}</p>
             <p>{t('အချိန်', 'Time')} · {t(`တစ်နေ့ ${currentUser.daily_minutes} မိနစ် အားလပ်`, `${currentUser.daily_minutes} min/day available`)}</p>
             <p>{match.timeFit ? t('သင့်နေ့စဉ်အချိန်ဇယားနှင့် ကိုက်ညီပါသည်', 'Fits your daily schedule') : t(`တစ်နေ့ နောက်ထပ် ${opp.daily_minutes_needed - currentUser.daily_minutes} မိနစ် လိုအပ်သည်`, `${opp.daily_minutes_needed - currentUser.daily_minutes} more min/day needed`)}</p>
@@ -71,12 +71,12 @@ export default function OpportunityDetails() {
         </aside>
         <div className="flex min-w-0 flex-col justify-between gap-4 break-words md:gap-3">
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-[#625b6e]">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at)}</p>
-            <h1 className="text-3xl font-black tracking-normal leading-relaxed md:text-4xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
-            <p className="text-2xl font-bold text-[#5b34b4]">{itemRate(opp)}</p>
+            <p className="text-sm font-semibold text-warm-umber">{t('တင်သည့်ရက်', 'Posted')} {formatDate(opp.created_at)}</p>
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-espresso-ink md:text-4xl">{productLabel(opp.skill_required,opp.title,language)}</h1>
+            <p className="font-mono text-2xl font-semibold tabular-nums text-golden-ochre">{itemRate(opp)}</p>
           </div>
-          <p className="whitespace-pre-line leading-7">{opp.description}</p>
-          <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-[#e7e2ee] bg-white p-5">
+          <p className="whitespace-pre-line leading-7 text-deep-cocoa">{opp.description}</p>
+          <dl className="grid grid-cols-2 gap-4 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient">
             {[
               [t('အရေအတွက်', 'Quantity'), opp.quantity + t(' ခု', ' pieces')],
               [t('လိုအပ်သော ကျွမ်းကျင်မှု','Required skill'), skill],
@@ -84,30 +84,30 @@ export default function OpportunityDetails() {
               [t('နောက်ဆုံးရက်', 'Deadline'), formatDate(opp.deadline_date)],
             ].map(([label, value]) => (
               <div key={label}>
-                <dt className="text-sm text-[#625b6e]">{label}</dt>
-                <dd className="font-bold">{value}</dd>
+                <dt className="text-sm text-warm-umber">{label}</dt>
+                <dd className="font-semibold text-espresso-ink">{value}</dd>
               </div>
             ))}
           </dl>
-          {example && <p className="flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+          {example && <p className="flex gap-3 rounded-2xl border border-honey-butter bg-petal-cream p-4 text-sm leading-6 text-espresso-on-honey">
             <Lightbulb className="mt-1 shrink-0" size={18}/>
             <span><strong>{t('လက်မှုအကြံပြုချက်။ ', 'Craft tip. ')}</strong>{example.tip}</span>
           </p>}
           <section className="space-y-1 text-sm leading-6">
-            <h2 className="text-base font-bold">{t('လုပ်ခပေးချေပုံ', 'How payout works')}</h2>
+            <h2 className="font-sans text-base font-semibold text-espresso-ink">{t('လုပ်ခပေးချေပုံ', 'How payout works')}</h2>
             <p>{t(
               `ရွေးချယ်ခံရပါက ${opp.quantity} ခုလုံး ပြီးစီးအောင် ပြုလုပ်ပြီး ကျွန်မ၏ အလုပ်များမှတစ်ဆင့် ဓာတ်ပုံနှင့် မှတ်ချက် တင်ပြပါ။ လုပ်ငန်းရှင်က အတည်ပြုပြီးပါက စုစုပေါင်း ${formatMmk(opp.pay_amount_mmk, language)} ကို တစ်ကြိမ်တည်း ပေးချေပါမည်။`,
               `If selected, finish all ${opp.quantity} pieces and send a photo and completion notes through My Work. The Vendor approves your Work Submission for a single ${formatMmk(opp.pay_amount_mmk, language)} payout.`
             )}</p>
           </section>
-          <div className="rounded-[32px] border border-[#e7e2ee] bg-white p-5 space-y-3">
+          <div className="space-y-3 rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient">
             {!match.eligible ? (
               <>
-                <h2 className="text-sm font-black text-[#141218] flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4 text-[#5b34b4]" />
+                <h2 className="flex items-center gap-1.5 font-sans text-sm font-semibold text-espresso-ink">
+                  <Sparkles className="h-4 w-4 text-golden-ochre" />
                   {t('အလုပ်အသင့်ဖြစ်မှု လမ်းကြောင်း (Readiness Bridge)', 'Readiness Bridge')}
                 </h2>
-                <p className="text-xs leading-relaxed text-[#625b6e]">
+                <p className="text-xs leading-relaxed text-warm-umber">
                   {bridge.summaryMy}
                 </p>
                 <Button
@@ -130,11 +130,11 @@ export default function OpportunityDetails() {
               </>
             ) : (
               <>
-                <h2 className="text-sm font-black text-[#141218] flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                <h2 className="flex items-center gap-1.5 font-sans text-sm font-semibold text-espresso-ink">
+                  <ShieldCheck className="h-4 w-4 text-golden-ochre" />
                   {t('မလျှောက်မီ ဘေးကင်းရေးနှင့် အချိန်ဇယား စစ်ဆေးချက်', 'Pre-Application Safety & Schedule Check')}
                 </h2>
-                <p className="text-xs leading-relaxed text-[#625b6e]">
+                <p className="text-xs leading-relaxed text-warm-umber">
                   {t(
                     'LatTwel ပလက်ဖောင်းအတွင်း၌သာ လက်ရာတင်ပြပြီး ငွေပေးချေမှု ရယူပါ။ ကြိုတင်စပေါ်ငွေနှင့် OTP များ မပေးပါနှင့်။',
                     'Submit finished work and receive payouts only inside LatTwel. Never share OTPs or pay upfront deposits.'
@@ -161,11 +161,11 @@ export default function OpportunityDetails() {
             )}
           </div>
 
-          <div className="space-y-3 rounded-2xl bg-[#f2ecfc] p-4">
-            <h2 className="font-bold">{t('လျှောက်ထားခြင်း · လုပ်သား (၁) ဦး', 'Application · One Worker')}</h2>
+          <div className="space-y-3 rounded-2xl border border-nude-hairline bg-petal-cream p-5">
+            <h2 className="font-sans text-base font-semibold text-espresso-ink">{t('လျှောက်ထားခြင်း · လုပ်သား (၁) ဦး', 'Application · One Worker')}</h2>
             {!applied && !match.skillReady && <p>{t(`${skill} တွင် အလုပ်အသင့်ဖြစ်မှု အဆင့်ရရှိမှ လျှောက်ထားနိုင်ပါမည်။`, `Work-Ready status in ${skill} is required to apply.`)}</p>}
             {!applied && !match.timeFit && (
-              <Link className="inline-block font-bold text-[#5b34b4] underline" href="/onboarding">
+              <Link className="inline-block font-sans font-semibold text-golden-ochre underline transition-colors duration-150 hover:text-golden-ochre/80" href="/onboarding">
                 {t('နေ့စဉ်အားလပ်ချိန် ပြင်ဆင်ရန်', 'Update daily availability')}
               </Link>
             )}

@@ -42,22 +42,22 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
         key={comment.id}
         className={
           isReply
-            ? 'ml-5 sm:ml-8 border-l-2 border-[#e7e2ee] pl-4 pt-3'
-            : 'rounded-2xl border border-[#eeeaf2] bg-[#faf9fb]/60 p-4'
+            ? 'ml-5 sm:ml-8 border-l-2 border-nude-hairline pl-4 pt-3'
+            : 'rounded-2xl border border-oatmeal-fill bg-linen-canvas/60 p-4'
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#625b6e]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-warm-umber">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#141218]">
+            <span className="font-sans font-semibold text-espresso-ink">
               {comment.is_deleted ? 'ဖျက်လိုက်သော အသုံးပြုသူ' : comment.author_name || 'လုပ်သား'}
             </span>
             {!comment.is_deleted && comment.author_is_work_ready && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre">
                 <CheckCircle2 className="h-3 w-3" />
                 Work-Ready
               </span>
             )}
-            <span className="text-[#c5bdd4]">•</span>
+            <span className="text-taupe-border">•</span>
             <span>{formatDate(comment.created_at)}</span>
           </div>
 
@@ -66,7 +66,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               type="button"
               disabled={busy}
               onClick={() => void deleteComment(comment.id)}
-              className="inline-flex items-center gap-1 text-xs text-[#625b6e] hover:text-rose-700 cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs text-warm-umber transition-colors duration-150 hover:text-brick-error"
             >
               <Trash2 className="h-3 w-3" />
               <span>ဖျက်ရန်</span>
@@ -76,7 +76,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
 
         <p
           className={`mt-2 whitespace-pre-line text-sm leading-[1.85] ${
-            comment.is_deleted ? 'italic text-[#8b8399]' : 'text-[#292432]'
+            comment.is_deleted ? 'italic text-warm-umber' : 'text-espresso-ink'
           }`}
         >
           {comment.content}
@@ -90,8 +90,8 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               aria-pressed={Boolean(comment.upvoted_by_me)}
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                 comment.upvoted_by_me
-                  ? 'bg-[#5b34b4] text-white'
-                  : 'border border-[#e7e2ee] bg-white text-[#493b60] hover:border-[#5b34b4]'
+                  ? 'bg-honey-butter text-espresso-on-honey'
+                  : 'border border-nude-hairline bg-creamy-ivory text-deep-cocoa hover:border-honey-butter-hover'
               }`}
             >
               <ArrowBigUp className={`h-3.5 w-3.5 ${comment.upvoted_by_me ? 'fill-current' : ''}`} />
@@ -105,7 +105,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
                   setReplyingTo(replyingTo === comment.id ? null : comment.id)
                   setReplyText('')
                 }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#5b34b4] hover:underline cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:underline"
               >
                 <MessageSquareReply className="h-3.5 w-3.5" />
                 <span>ပြန်ကြားရန်</span>
@@ -116,7 +116,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
               <button
                 type="button"
                 onClick={() => openChatWith(comment.author_id)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#493b60] hover:text-[#5b34b4] cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full text-xs font-semibold text-deep-cocoa transition-colors duration-150 hover:text-golden-ochre"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span>စကားပြောရန်</span>
@@ -128,9 +128,9 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
         {!isReply && replyingTo === comment.id && (
           <form
             onSubmit={(e) => void handleReplySubmit(e, comment.id)}
-            className="mt-3 space-y-2.5 rounded-2xl border border-[#e7e2ee] bg-white p-3.5"
+            className="mt-3 space-y-2.5 rounded-2xl border border-nude-hairline bg-creamy-ivory p-3.5"
           >
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5b34b4]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-golden-ochre">
               <CornerDownRight className="h-3.5 w-3.5" />
               <span>{comment.author_name || 'လုပ်သား'} ထံ ပြန်ကြားရန်</span>
             </div>
@@ -163,7 +163,7 @@ export function CommentThread({ postId, comments }: CommentThreadProps) {
 
   if (tree.length === 0) {
     return (
-      <div className="rounded-[24px] border border-dashed border-[#dfd8ea] bg-white p-8 text-center text-sm text-[#625b6e]">
+      <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-8 text-center text-sm text-warm-umber">
         မှတ်ချက်များ မရှိသေးပါ။ ပထမဆုံး အားပေးစကား သို့မဟုတ် အကြံပြုချက် ရေးသားပေးပါ။
       </div>
     )

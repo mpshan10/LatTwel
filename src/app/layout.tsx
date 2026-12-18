@@ -23,11 +23,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+Myanmar:wght@100..900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,5..1200,600..700;1,5..1200,600..700&family=Poppins:wght@400;500;600&family=Source+Code+Pro:wght@500&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased bg-linen-canvas text-espresso-ink">
         <LanguageProvider>
           <HerProvider>
             <AppShell>{children}</AppShell>
