@@ -10,12 +10,11 @@ import {
 } from '@/lib/domain/products'
 import type { Route } from 'next'
 import Link from 'next/link'
-import { CraftArt } from './CraftArt'
+import { OpportunityPhoto } from './OpportunityPhoto'
 import { ArrowRight, Briefcase, Clock, Sparkles } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { useAssistant } from '@/components/assistant/assistant-store'
 import { evaluateOpportunityMatch } from '@/lib/domain/matching'
-import { OpportunityTerms } from '@/components/work/OpportunityTerms'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
@@ -177,19 +176,17 @@ export default function OpportunitiesPage() {
           </CardDescription>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:auto-rows-fr md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
           {openOpportunities.map(({ opp, recommended }) => {
             const applied = myAppsByOpp.has(opp.id)
-            const categoryLabel =
-              categoryFor(opp.skill_required)?.[language] ?? opp.skill_required
             return (
               <Link
                 key={opp.id}
                 href={`/opportunities/${encodeURIComponent(opp.id)}` as Route}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-nude-hairline bg-creamy-ivory shadow-ambient transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-honey-butter-hover hover:shadow-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-nude-hairline bg-creamy-ivory transition-colors hover:border-honey-butter-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
               >
-                <div className="relative h-36 overflow-hidden bg-petal-cream">
-                  <CraftArt title={opp.title} />
+                <div className="relative h-40 overflow-hidden bg-petal-cream">
+                  <OpportunityPhoto skill={opp.skill_required} title={opp.title} />
                   {(applied || recommended) && (
                     <span
                       className={`absolute top-3 left-3 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium leading-snug ${
@@ -204,7 +201,7 @@ export default function OpportunitiesPage() {
                     </span>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-2.5 px-6 py-5">
+                <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
                   <p className="flex items-center gap-1.5 truncate text-[13px] leading-5 text-warm-umber">
                     <span className="truncate font-medium text-espresso-ink">
                       {opp.vendor_name || t('လုပ်ငန်းရှင်', 'Vendor')}
@@ -217,38 +214,18 @@ export default function OpportunitiesPage() {
                       </span>
                     </span>
                   </p>
-                  <h2 className="break-words font-sans text-xl font-semibold leading-[1.4] tracking-normal text-espresso-ink transition-colors duration-150 group-hover:text-golden-ochre">
+                  <h2 className="break-words font-sans text-lg font-semibold leading-snug text-espresso-ink transition-colors group-hover:text-golden-ochre">
                     {productLabel(opp.skill_required, opp.title, language)}
                   </h2>
                   <p className="line-clamp-2 text-[13px] leading-5 text-warm-umber">
                     {opp.description}
                   </p>
-                  <OpportunityTerms
-                    language={language}
-                    opportunity={opp}
-                    preview={mode === 'local-preview'}
-                    inline
-                    categoryLabel={categoryLabel}
-                  />
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-nude-hairline pt-4">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-nude-hairline pt-3">
                     <strong className="font-mono text-sm font-medium leading-5 tabular-nums text-golden-ochre">
-                      {itemRate(opp).replace('/ item', t('/ ခု', '/ item'))}
+                      {itemRate(opp, language).replace('/ item', t('/ ခု', '/ item'))}
                     </strong>
-                    <span className="flex items-center gap-3">
-                      <span className="text-[13px] font-medium text-warm-umber transition-colors duration-150 group-hover:text-golden-ochre">
-                        {t('အသေးစိတ်', 'Details')}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold leading-none ${
-                          applied
-                            ? 'bg-almond-beige text-deep-cocoa'
-                            : 'bg-honey-butter text-espresso-on-honey transition-colors duration-150 group-hover:bg-honey-butter-hover'
-                        }`}
-                      >
-                        {applied
-                          ? t('လျှောက်ထားပြီး', 'Applied')
-                          : t('လျှောက်ထားရန်', 'Apply Now')}
-                      </span>
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-golden-ochre">
+                      {t('အသေးစိတ်ကြည့်ရန်', 'View details')} <ArrowRight size={15} />
                     </span>
                   </div>
                 </div>

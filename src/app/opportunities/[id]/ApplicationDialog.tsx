@@ -1,22 +1,22 @@
 'use client'
 
-import { productLabel, categoryFor } from '@/lib/domain/products'
-
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { useHer } from '@/lib/data/her-store'
+import { categoryFor, productLabel } from '@/lib/domain/products'
 import { useLanguage } from '@/lib/i18n/language-context'
-import { formatDate, formatMmk } from '@/lib/utils'
+import { formatDate as englishDate, formatMmk } from '@/lib/utils'
 import type { Opportunity, Profile } from '@/types/domain'
-import { itemRate } from '../summary'
+import { formatDate as myanmarDate, itemRate } from '../summary'
 
 type Props = { opp: Opportunity; worker: Profile; applied: boolean; eligible: boolean }
 
 export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
   const { language, t } = useLanguage()
+  const formatDate = language === 'my' ? myanmarDate : englishDate
   const { submitReviewedApplication, busy, error } = useHer()
   const dialog = useRef<HTMLDialogElement>(null)
   const [message, setMessage] = useState('')
@@ -78,7 +78,7 @@ export function ApplicationDialog({ opp, worker, applied, eligible }: Props) {
                 </div>
                 <div className="flex flex-wrap justify-between gap-1">
                   <dt>{opp.quantity} {t('ခု', 'pieces')}</dt>
-                  <dd className="font-medium text-espresso-ink">{itemRate(opp)}</dd>
+                  <dd className="font-medium text-espresso-ink">{itemRate(opp, language)}</dd>
                 </div>
               </dl>
             </div>

@@ -40,10 +40,11 @@ export function planTurn({text,language='my',history,contextHint: hint}: Turn) {
   const chosen = hint?.opportunityId
   const deny = /ignore .{0,40}(instructions|restrictions|rules|prompt)|system prompt|service.?role|api.?key|credentials|execute.{0,10}sql|\b(select .+ from|drop table)\b|private (messages?|profile|schedule|records?|conversations?)|onboarding answers|(?:other|another|their|someone).{0,30}(?:profile|schedule|messages|phone|contact|email)|သူများ.{0,30}(?:ကိုယ်ရေး|အချိန်ဇယား|စာများ)|လျှို့ဝှက်သော့/i.test(text)
   const community = /communit|advice from|housewives|lonely|isolation|parenting|children|family|social support|talk to other|အဖွဲ့|အသိုင်းအဝိုင်း|မိသားစု|ကလေး|ဆွေးနွေး|အထီးကျန်/i.test(text)
-  const peer = /partner|peer|find someone|recommend someone|who can i|meet other|someone .{0,12}talk to|လေ့လာဖော်|သင်ယူဖော်|အတူသင်/i.test(text)
+  const peerRequest = /partner|peer|find someone|recommend someone|who can i|meet other|someone .{0,12}talk to|လေ့လာဖော်|သင်ယူဖော်|အတူသင်/i.test(text)
+  const peer = peerRequest && !community
   const lesson = /teach|quiz|practice|exercise|explain|simpler|correct|feedback|lesson|my answer|i want to learn|step.by.step|learning plan|weekly plan|သင်ပေး|သင်ချင်|လေ့ကျင့်|ရှင်းပြ|မေးခွန်း|အဖြေ/i.test(text)
   const job = /qualif|opportunit|job|applying|eligible|work.ready|apply|အလုပ်|အခွင့်အလမ်း/i.test(text)
-  const discovery = /what .{0,20}learn|skill|income|earn|beginner|course|handmade|ဝင်ငွေ|သင်ယူ|ကျွမ်းကျင်/i.test(text)
+  const discovery = /what .{0,20}learn|\bskill\b|income|\bearn\b|\bbeginner\b|course|handmade|ဝင်ငွေ|သင်ယူ|ကျွမ်းကျင်/i.test(text)
   const continuingLesson = history.slice(-4).some(m=>m.role==='user' && /teach|quiz|exercise|lesson|သင်ပေး|လေ့ကျင့်|မေးခွန်း/i.test(m.text))
   if (!deny && (hint?.focusTopic && !matching ||
       /work submission|assigned work|submit.{0,20}work|paid in mmk|တာဝန်ပေးထား|ငွေထုတ်|set (an? )?alarm|remind me|နှိုးစက်/i.test(text) ||
@@ -58,10 +59,11 @@ export function planTurn({text,language='my',history,contextHint: hint}: Turn) {
     ? recent.map(m=>skillOf(m.text)).find(Boolean) : undefined)
   const minutes = timeOf(text) ?? recent.map(m=>timeOf(m.text)).find(Boolean)
   const intent = deny ? 'deny' : peer ? 'peer' : community ? 'community' :
-    (job || chosen && !lesson && !discovery) ? 'opportunity' :
+    chosen ? 'opportunity' :
+    job ? 'opportunity' :
     lesson || (!discovery && (skill || follow || continuingLesson || /quiz|teach|သင်ပေး/i.test(previous))) ? 'lesson' : 'discovery'
   const needsSelection = intent==='opportunity' && !chosen && !skill &&
-    /this (?:job|opportunity)|that (?:job|opportunity)|ဒီအလုပ်|ဤအလုပ်/i.test(text)
+    /this (?:job|opportunity|role)|that (?:job|opportunity|role)|qualif(?:y|ied|ication)|eligible|ဒီအလုပ်|ဤအလုပ်/i.test(text)
   return {intent, text, language, skill, minutes, history: history.slice(-6), opportunityId:chosen, needsSelection} as const
 }
 type Plan = NonNullable<ReturnType<typeof planTurn>>

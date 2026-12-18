@@ -1,6 +1,6 @@
 export function CraftArt({ title }: { title: string }) {
-  const sleeve = /sleeve/i.test(title)
-  const coaster = /coaster|mats?\b/i.test(title)
+  const sleeve = /sleeve|ခွက်စွပ်/i.test(title)
+  const coaster = /coaster|mats?\b|ခွက်အောက်ခံ|စားပွဲခင်း|အောက်ခံဖျာ/i.test(title)
   return (
     <svg aria-hidden="true" viewBox="0 0 320 220" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
       <rect width="320" height="220" fill={sleeve ? '#F3E9DA' : '#F9EED7'} />

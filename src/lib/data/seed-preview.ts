@@ -1,3 +1,5 @@
+import { addMissingCraftDemoJobs } from './demo-craft-jobs'
+import { addDemoMaterialDetails } from './demo-materials'
 import { legacyCrochetProducts, productCategories, deadlineIn } from '@/lib/domain/products'
 import { craftModules } from './craft-catalog'
 import type {
@@ -20,6 +22,8 @@ export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
   demoProfileVersion?: number
+  craftJobsVersion?: number
+  demoMaterialsVersion?: number
   connectedVersion?: number
   selectedWorker?: string
   selectedVendor?: string
@@ -243,8 +247,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
     {
       id: '44444444-4444-4444-8444-444444444409',
       vendor_id: PREVIEW_VENDOR_ID,
-      title: '8 Cotton Crochet Coasters',
-      description: 'Make eight matching cream coasters, 10 cm across. Weave in the ends and photograph the full set.',
+      title: 'ချည်သား ဇာထိုးခွက်အောက်ခံ ၈ ခု',
+      description: 'အချင်း ၁၀ စင်တီမီတာရှိ နို့နှစ်ရောင် ခွက်အောက်ခံ ၈ ခုကို ပုံစံတူထိုးပါ။ ချည်စများကို သိမ်းပြီး အားလုံးကို ဓာတ်ပုံတစ်ပုံတည်းတွင် ရိုက်ပါ။',
       skill_required: 'crochet',
       quantity: 8,
       pay_amount_mmk: 16000,
@@ -285,8 +289,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
     {
       id: '44444444-4444-4444-8444-444444444405',
       vendor_id: PREVIEW_VENDOR_ID,
-      title: '8 Crochet Market Bags',
-      description: 'Use sage cotton yarn and reinforce both handles for everyday use.',
+      title: 'ဇာထိုးဈေးဝယ်အိတ် ၈ လုံး',
+      description: 'အစိမ်းနုရောင် ချည်ကိုသုံးပြီး နေ့စဉ်သုံးနိုင်ရန် လက်ကိုင်နှစ်ဖက်ကို ခိုင်အောင် ချုပ်ပါ။',
       skill_required: 'crochet',
       quantity: 8,
       pay_amount_mmk: 64000,
@@ -298,8 +302,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
     {
       id: '44444444-4444-4444-8444-444444444406',
       vendor_id: PREVIEW_VENDOR_2_ID,
-      title: '16 Daisy Bookmarks',
-      description: 'Crochet a white daisy with a yellow centre and a slim green stem for each bookmark.',
+      title: 'ဒေစီပန်းပုံ စာညှပ် ၁၆ ခု',
+      description: 'စာညှပ်တစ်ခုစီတွင် အလယ်ဝတ်ဆံအဝါ၊ ပွင့်ဖတ်အဖြူနှင့် ပန်းရိုးအစိမ်းသေးသေးပါသော ဒေစီပန်းကို ဇာထိုးပါ။',
       skill_required: 'crochet',
       quantity: 16,
       pay_amount_mmk: 32000,
@@ -311,8 +315,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
     {
       id: '44444444-4444-4444-8444-444444444407',
       vendor_id: PREVIEW_VENDOR_ID,
-      title: '6 Round Table Mats',
-      description: 'Make three matching pairs in terracotta and cream with scalloped edges.',
+      title: 'စားပွဲတင် အောက်ခံဖျာအဝိုင်း ၆ ခု',
+      description: 'အုတ်နီရောင်နှင့် နို့နှစ်ရောင်ကို သုံးပြီး အနားလှိုင်းပုံစံ အောက်ခံဖျာ ၃ စုံ ထိုးပါ။',
       skill_required: 'crochet',
       quantity: 6,
       pay_amount_mmk: 42000,
@@ -324,8 +328,8 @@ export function createInitialPreviewDataset(): PreviewDataset {
     {
       id: '44444444-4444-4444-8444-444444444408',
       vendor_id: PREVIEW_VENDOR_2_ID,
-      title: '10 Striped Cup Sleeves',
-      description: 'Alternate lilac and peach stripes to fit standard 12 oz takeaway cups.',
+      title: 'အစင်းကြား ခွက်စွပ် ၁၀ ခု',
+      description: '၁၂ အောင်စခွက်နှင့် အံဝင်စေရန် ခရမ်းနုရောင်နှင့် မက်မွန်ရောင် အစင်းများကို တစ်လှည့်စီ ထိုးပါ။',
       skill_required: 'crochet',
       quantity: 10,
       pay_amount_mmk: 25000,
@@ -526,7 +530,7 @@ export function connectPreview(data: PreviewDataset): PreviewDataset {
   if (!data.householdItems) {
     data.householdItems = []
   }
-  if (data.connectedVersion) return seedSubmissionPhotos(data)
+  if (data.connectedVersion) return upgradeCraftJobs(seedSubmissionPhotos(data))
   const ago = (days: number) =>
     new Date(Date.now() - days * 86400000).toISOString()
   const people = workers.map(
@@ -782,7 +786,19 @@ function seedSubmissionPhotos(data: PreviewDataset) {
       app.submission_notes = null
     }
   }
-  return addHandmadeOrders(data)
+  return upgradeCraftJobs(addHandmadeOrders(data))
+}
+
+function upgradeCraftJobs(data: PreviewDataset) {
+  if (data.craftJobsVersion !== 2) {
+    data.opportunities = addMissingCraftDemoJobs(data.opportunities, PREVIEW_VENDOR_ID)
+    data.craftJobsVersion = 2
+  }
+  if (data.demoMaterialsVersion !== 2) {
+    data.opportunities = addDemoMaterialDetails(data.opportunities, new Set(data.applications.map(a => a.opportunity_id)))
+    data.demoMaterialsVersion = 2
+  }
+  return data
 }
 
 function addHandmadeOrders(data: PreviewDataset) {

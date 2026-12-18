@@ -44,7 +44,7 @@ function social(input:AdvisorInput,t:Translate,cards:AssistantRecommendation[]) 
       t('ကိုက်ညီတဲ့ လေ့လာဖော် မတွေ့သေးပါ။ Circle မှာ ဆက်ရှာနိုင်ပါတယ်။','No matching opt-in learner was found in these results. Try Circle or a different skill.')
   }
 
-  const ranked=(input.communities??[]).map(c=>{
+  let ranked=(input.communities??[]).map(c=>{
     const topic=[c.name_en,c.name_my,c.description_my,c.slug].join(' ')
     const fit=family ? /parent|family|child|caregiv|အိမ်မှု|မိသားစု|ကလေး/i.test(topic)
       : skill ? c.skill_slug===skill || topic.toLowerCase().includes(skill)
@@ -53,6 +53,10 @@ function social(input:AdvisorInput,t:Translate,cards:AssistantRecommendation[]) 
       : text.toLowerCase().split(/\s+/).some(word=>word.length>=4 && !/^(community|group|circle|about|where|discuss|find|have|with|want|there|that|other|women|communities)$/.test(word) && topic.toLowerCase().includes(word))
     return {c,score:fit?2+Number(c.joined):0}
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)
+  if (family && !ranked.some(({c})=>c.slug==='caregiving-balance')) {
+    const caregiving=(input.communities??[]).find(c=>c.slug==='caregiving-balance')
+    if (caregiving) ranked=[{c:caregiving,score:3},...ranked]
+  }
   for(const {c} of ranked.slice(0,3)) {
     const group={...c,accent_color:'',icon_name:'',sort_order:0}
     const reason=family?t('မိသားစုတာဝန်နဲ့ အချိန်ခွဲဝေပုံတွေ မျှဝေနိုင်ပါတယ်။','Discuss caregiving and balancing responsibilities here.')

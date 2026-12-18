@@ -6,3 +6,28 @@
 4. Orchestrator owns Gemini function declarations, server guards, deterministic dependencies, history limits and failure isolation. The matching branch must not execute household mutations. Keep existing rights, safety, alarms, photo and submission flows.
 5. UI engineer owns the existing assistant surfaces, selected opportunity context and consent recheck before user-initiated chat. Integrate only after the contracts agree.
 6. Retest route, UI and security boundaries independently. Record pass, fail and blocked evidence for each scenario in ai-testing-report.md. Release criteria include no fabricated cards or unsupported eligibility claims, opt-in peers only, bounded failure behavior, TypeScript and production build.
+
+## Phase 0 recovery status
+- [x] Inspected status, branch, staged/unstaged diffs, recent commits, and merge state.
+- [x] No merge operation remains in progress.
+- [x] Checked repository and source paths for conflict markers; resolved the opportunity-detail marker while preserving localized and feature-branch versions.
+
+## Validation status
+- [x] Intelligence suite: 13/13 passing.
+- [x] Advisor data suite: 8/8 passing.
+- [x] Advisor model suite: 3/3 passing.
+- [x] Advisor routing suite: 16/16 passing.
+- [x] Advisor response suite: 5/5 passing.
+- [x] Advisor UI suite: 5/5 passing.
+- [x] Circle suite: 8/8 passing.
+- [x] Craft assessment suite: 19/19 passing.
+- [x] TypeScript: passing.
+- [x] Production build: passing; build reports only Turbopack dynamic-filesystem tracing warnings in the knowledge retriever.
+
+## Completed in this takeover
+- [x] Resolved the remaining opportunity-detail merge marker.
+- [x] Removed duplicate `categoryFor` and `productLabel` imports.
+- [x] Fixed selected-opportunity roadmap routing.
+- [x] Fixed social/community routing for balancing family and household responsibilities.
+- [x] Fixed qualification intent so it requires explicit opportunity context instead of borrowing arbitrary job data.
+- [x] Added the caregiving-balance community fallback for family-support questions.

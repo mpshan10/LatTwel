@@ -263,5 +263,56 @@
         "id": "needle-felting/felt-brooches"
       }
     ]
+  },
+  {
+    "key": "tatting",
+    "en": "Tatting",
+    "my": "တက်တင်းဇာထိုး",
+    "products": [
+      {
+        "en": "Lace Bookmarks",
+        "my": "ဇာထိုးစာညှပ်",
+        "id": "tatting/first"
+      },
+      {
+        "en": "Tatted Earrings",
+        "my": "တက်တင်းဇာနားကပ်",
+        "id": "tatting/second"
+      }
+    ]
+  },
+  {
+    "key": "pipe cleaner crafts",
+    "en": "Pipe Cleaner Crafts",
+    "my": "ပိုက်သန့်စင်တံလက်မှု",
+    "products": [
+      {
+        "en": "Pipe Cleaner Flowers",
+        "my": "ပိုက်သန့်စင်တံပန်းများ",
+        "id": "pipe-cleaner-crafts/first"
+      },
+      {
+        "en": "Pipe Cleaner Bouquets",
+        "my": "ပိုက်သန့်စင်တံပန်းစည်းများ",
+        "id": "pipe-cleaner-crafts/second"
+      }
+    ]
+  },
+  {
+    "key": "flower boutique",
+    "en": "Flower Boutique",
+    "my": "ပန်းစည်းအလှဆင်",
+    "products": [
+      {
+        "en": "Hand-Tied Bouquets",
+        "my": "လက်ချည်ပန်းစည်းများ",
+        "id": "flower-boutique/first"
+      },
+      {
+        "en": "Small Flower Arrangements",
+        "my": "ပန်းအလှဆင်အသေးများ",
+        "id": "flower-boutique/second"
+      }
+    ]
   }
 ]

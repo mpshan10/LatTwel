@@ -104,6 +104,7 @@ export interface Opportunity {
   deadline_date: string
   material_provider?: 'vendor' | 'worker' | null
   material_notes?: string | null
+  worker_material_notes?: string | null
   delivery_method?: 'vendor_pickup' | 'worker_delivery' | null
   delivery_notes?: string | null
   status: OpportunityStatus
