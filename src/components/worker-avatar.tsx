@@ -74,13 +74,13 @@ export function WorkerAvatar({ workerId, name, live }: { workerId: string; name:
   const initials = name.trim().split(/\s+/).slice(0,2).map(part => part[0]?.toUpperCase()).join('')
   return <div className="flex flex-col items-center gap-2">
     <div className="relative">
-      <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#eee7fa] text-2xl font-medium text-[#5b34b4]">
+      <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-petal-cream text-2xl font-medium text-golden-ochre">
         {url ? <img src={url} alt={t('သင့်ပရိုဖိုင်ပုံ', 'Your profile picture')} className="h-full w-full object-cover" /> : <span aria-hidden="true">{initials || 'W'}</span>}
       </div>
-      <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={t('ပရိုဖိုင်ပုံ တင်ရန်', 'Upload profile picture')} className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e2ee] bg-white text-[#5b34b4] hover:bg-[#f2ecfc]"><Camera size={16} /></button>
+      <button type="button" disabled={busy} onClick={() => input.current?.click()} aria-label={t('ပရိုဖိုင်ပုံ တင်ရန်', 'Upload profile picture')} className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-nude-hairline bg-creamy-ivory text-golden-ochre transition-colors duration-150 hover:bg-petal-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"><Camera size={16} /></button>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file) }} />
     </div>
-    {url && <button type="button" disabled={busy} onClick={() => void remove()} className="text-xs text-[#625b6e] underline">{t('ပုံဖယ်ရှားရန်', 'Remove picture')}</button>}
-    {message && <p role="status" className="text-xs text-[#625b6e]">{message}</p>}
+    {url && <button type="button" disabled={busy} onClick={() => void remove()} className="text-xs text-warm-umber underline">{t('ပုံဖယ်ရှားရန်', 'Remove picture')}</button>}
+    {message && <p role="status" className="text-xs text-warm-umber">{message}</p>}
   </div>
 }

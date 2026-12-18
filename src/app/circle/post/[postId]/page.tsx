@@ -33,7 +33,7 @@ export default function CirclePostDetailPage() {
   if (loading) {
     return (
       <CircleShell>
-        <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-10 text-center text-sm text-[#625b6e]">
+        <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
           ပို့စ်ကို ဖွင့်နေပါသည်...
         </div>
       </CircleShell>
@@ -43,12 +43,12 @@ export default function CirclePostDetailPage() {
   if (!post) {
     return (
       <CircleShell>
-        <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-8 text-center space-y-4">
-          <h1 className="text-xl font-black text-[#141218]">ပို့စ်ကို ရှာမတွေ့ပါ</h1>
-          <p className="text-sm text-[#625b6e]">
+        <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 text-center space-y-4">
+          <h1 className="font-display text-xl font-bold tracking-tight text-espresso-ink">ပို့စ်ကို ရှာမတွေ့ပါ</h1>
+          <p className="text-sm text-warm-umber">
             ဤပို့စ်ကို ဖျက်လိုက်ပြီး ဖြစ်နိုင်ပါသည် သို့မဟုတ် လိပ်စာမှားယွင်းနေပါသည်။
           </p>
-          <Link href="/circle" className="inline-block text-sm font-bold text-[#5b34b4] hover:underline">
+          <Link href="/circle" className="inline-block text-sm font-bold text-golden-ochre hover:underline">
             ← ပင်မ စကားဝိုင်းသို့ ပြန်သွားရန်
           </Link>
         </div>
@@ -63,7 +63,7 @@ export default function CirclePostDetailPage() {
       <div>
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5b34b4] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-golden-ochre hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>c/{post.community_slug ?? 'general-lounge'} သို့ ပြန်သွားရန်</span>
@@ -77,10 +77,10 @@ export default function CirclePostDetailPage() {
       />
 
       {/* Top-level Comment Composer */}
-      <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-4">
+      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient space-y-4">
         <div className="flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-[#5b34b4]" />
-          <h2 className="text-base font-black text-[#141218]">
+          <MessageSquare className="h-4 w-4 text-golden-ochre" />
+          <h2 className="font-sans text-base font-bold text-espresso-ink">
             မှတ်ချက်များ ({post.comments_count})
           </h2>
         </div>

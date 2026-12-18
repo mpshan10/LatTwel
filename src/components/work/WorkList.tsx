@@ -170,10 +170,10 @@ export function WorkList({
           <Icon className="h-3.5 w-3.5" />
           {worker ? t('လုပ်သား', 'Worker') : t('လုပ်ငန်းရှင်', 'Vendor')}
         </Badge>
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight text-[#141218]">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.75rem] md:leading-tight">
           {hiring ? t('လျှောက်ထားသူများ', 'Applicants') : t('အလုပ်နှင့် ငွေစာရင်း', 'Transactions')}
         </h1>
-        <p className="text-sm md:text-base text-[#625b6e]">
+        <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber md:text-[17px] md:leading-[1.65]">
           {hiring
             ? t('လျှောက်လွှာများကို စစ်ဆေးပြီး အလုပ်အသင့်ဖြစ်နေသော လုပ်သားများနှင့် ချိတ်ဆက်ပါ။', 'Review applications and connect with Work-Ready workers.')
             : worker
@@ -186,7 +186,7 @@ export function WorkList({
           {summary.map(([label, value]) => (
             <Card key={label} className="p-5 md:p-5">
               <CardDescription>{label}</CardDescription>
-              <div className="mt-1 text-xl font-black tracking-tight break-words">
+              <div className="mt-1.5 break-words font-display text-2xl font-semibold leading-8 tracking-tight tabular-nums">
                 {value}
               </div>
             </Card>
@@ -219,7 +219,7 @@ export function WorkList({
           />
           <select
             aria-label={t('အလုပ်အခွင့်အလမ်း', 'Opportunity')}
-            className="min-w-0 rounded-2xl border border-border bg-white px-4 py-3 text-sm focus:ring-2 focus:ring-accent"
+            className="min-w-0 rounded-xl border border-nude-hairline bg-linen-canvas px-4 py-3 text-[15px] text-espresso-ink transition-colors duration-150 focus:border-honey-butter focus:outline-none focus:ring-2 focus:ring-honey-butter"
             value={opportunity}
             onChange={(e) => setOpportunity(e.target.value)}
           >
@@ -245,7 +245,7 @@ export function WorkList({
           ))}
         </div>
         {message && (
-          <p role="status" className="text-sm font-semibold text-accent">
+          <p role="status" className="rounded-xl border border-honey-butter bg-petal-cream px-4 py-3 text-sm font-medium text-espresso-on-honey">
             {message}
           </p>
         )}
@@ -281,7 +281,7 @@ export function WorkList({
                     {hiring && a.worker?.name && (
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-petal-cream text-sm font-bold text-golden-ochre"
                       >
                         {a.worker.name
                           .trim()
@@ -326,7 +326,7 @@ export function WorkList({
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] leading-5 text-warm-umber">
                 <span className="capitalize">{craftLabel(o.skill_required, language)}</span>
                 {hiring ? (
                   <>
@@ -337,14 +337,14 @@ export function WorkList({
                   <>
                     <span>{o.quantity} {t('ခု', 'pieces')}</span>
                     <span>{t('နောက်ဆုံးရက်', 'Due')} {formatDate(o.deadline_date)}</span>
-                    <strong className="text-foreground">
+                    <strong className="font-mono font-medium tabular-nums text-golden-ochre">
                       {formatMmk(o.pay_amount_mmk, language)}
                     </strong>
                   </>
                 )}
               </div>
-              <details className="rounded-2xl bg-muted p-4 text-sm">
-                <summary className="cursor-pointer font-semibold text-accent">
+              <details className="rounded-2xl border border-nude-hairline bg-sandstone-band p-4 text-sm">
+                <summary className="cursor-pointer font-semibold text-golden-ochre">
                   {review ? t('တင်ပြချက် စစ်ဆေးရန်', 'Review Submission') : t('အသေးစိတ် ကြည့်ရန်', 'View Details')}
                 </summary>
                 <div className="mt-4 space-y-3">
@@ -382,7 +382,7 @@ export function WorkList({
                         {t('လေ့ကျင့်နမူနာ', 'Practice Sample')}
                       </figcaption>
                       <img
-                        className="max-h-96 rounded-2xl object-contain"
+                        className="max-h-96 rounded-xl object-contain"
                         src={photo}
                         alt="Applicant practice sample"
                       />
@@ -418,7 +418,7 @@ export function WorkList({
               {worker && a.status === 'assigned' && (
                 <Link
                   href="/assignments"
-                  className="inline-block text-sm font-semibold text-accent hover:underline"
+                  className="inline-block text-sm font-semibold text-golden-ochre hover:underline"
                 >
                   {t('ကျွန်မ၏ အလုပ်များတွင် တင်ပြရန် →', 'Submit in My Work →')}
                 </Link>

@@ -91,18 +91,18 @@ export default function LearnPage() {
       </header>
 
       {worker && (
-        <Card className="rounded-[32px] border border-[#e7e2ee] bg-white p-6 space-y-3">
+        <Card className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setBriefingOpen((prev) => !prev)}
               className="text-left space-y-1 cursor-pointer"
             >
-              <p className="text-xs font-bold text-[#5b34b4] flex items-center gap-1.5">
+              <p className="flex items-center gap-1.5 font-sans text-xs font-semibold text-golden-ochre">
                 <Sparkles className="h-3.5 w-3.5" />
                 {t('ယနေ့ LatTwel နေ့စဉ်အကျဉ်းချုပ်', "Today's LatTwel Daily Briefing")}
               </p>
-              <h2 className="text-lg font-black tracking-normal text-[#141218]">
+              <h2 className="font-display text-xl font-bold tracking-tight text-espresso-ink">
                 {plan?.sessions[0]
                   ? t(`နောက်တစ်ပိုင်း — ${plan.sessions[0].title}`, `Next session — ${plan.sessions[0].title}`)
                   : t('သင့်အိမ်မှုအချိန်ဇယားနှင့် ကိုက်ညီသော သင်ယူမှုအပိုင်း စီစဉ်ပါ', 'Schedule a learning session around your Household Routine')}
@@ -126,7 +126,7 @@ export default function LearnPage() {
             </Button>
           </div>
           {briefingOpen && (
-            <p className="text-xs leading-relaxed text-[#625b6e]">
+            <p className="text-xs leading-relaxed text-warm-umber">
               {t(`အိမ်မှုလုပ်ငန်းစဉ် ${householdItems.filter((i) => !i.done).length} ခု ကျန်ရှိ`, `${householdItems.filter((i) => !i.done).length} pending Household Routine items`)} ·{' '}
               {plan?.sessions[0]
                 ? `${plan.sessions[0].timeWindow} (${plan.sessions[0].durationMinutes} ${t('မိနစ်', 'min')})`
@@ -176,8 +176,8 @@ export default function LearnPage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap gap-2"><Badge variant="neutral">{t(`သင်ခန်းစာ ${module.order_index}`, `Module ${module.order_index}`)}</Badge><Badge>{craftLabel(module.skill, language)}</Badge></div>
                     <h3 className={styles.courseTitle}>{module.title}</h3>
-                    <p className="line-clamp-2 text-sm leading-[1.8] text-[#625b6e]">{module.summary}</p>
-                    <p className="flex items-center gap-2 text-xs leading-relaxed text-[#625b6e]"><Clock size={14} aria-hidden="true" />{module.duration_minutes} {t('မိနစ်', 'min')} · {tutorial?.difficulty ? getDifficultyLabel(tutorial.difficulty, language) : t('အဆင့် မသတ်မှတ်ထားပါ', 'Level not specified')}</p>
+                    <p className="line-clamp-2 text-sm leading-relaxed text-warm-umber">{module.summary}</p>
+                    <p className="flex items-center gap-2 text-xs leading-relaxed text-warm-umber"><Clock size={14} aria-hidden="true" />{module.duration_minutes} {t('မိနစ်', 'min')} · {tutorial?.difficulty ? getDifficultyLabel(tutorial.difficulty, language) : t('အဆင့် မသတ်မှတ်ထားပါ', 'Level not specified')}</p>
                     <div className="flex flex-wrap gap-1.5">{tutorial?.skills.slice(0,3).map(skill => <Badge key={skill} variant="neutral" className="font-medium">{skill}</Badge>)}</div>
                   </div>
                   <div className={styles.courseFooter}>
@@ -192,7 +192,7 @@ export default function LearnPage() {
       </section>
 
       {worker && <section id="daily-plan" className={styles.anchor} aria-labelledby="plan-heading">
-        <Card className="space-y-5 !rounded-2xl !p-6">
+        <Card className="space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-2.5">
               <CardTitle id="plan-heading" className={styles.overviewTitle}>{t('နေ့စဉ်အစီအစဉ်', 'Daily Plan')} · {craftLabel(worker.skill_goal, language)}</CardTitle>
@@ -203,11 +203,11 @@ export default function LearnPage() {
           </div>
           {plan?.sessions.length ? <div className="grid gap-3.5 md:grid-cols-2">
             {plan.sessions.map((session,index) => <div key={index} className={styles.notice}>
-              <p className="text-xs leading-relaxed text-[#625b6e]">{t(`နေ့ ${session.day}`, `Day ${session.day}`)} · {session.timeWindow} · {session.durationMinutes} {t('မိနစ်', 'min')}</p>
+              <p className="text-xs leading-relaxed text-warm-umber">{t(`နေ့ ${session.day}`, `Day ${session.day}`)} · {session.timeWindow} · {session.durationMinutes} {t('မိနစ်', 'min')}</p>
               <p className="mt-1 text-sm font-semibold leading-relaxed">{session.title}</p>
-              <p className="text-sm leading-[1.8] text-[#625b6e]">{session.focus}</p>
+              <p className="text-sm leading-relaxed text-warm-umber">{session.focus}</p>
             </div>)}
-          </div> : plan ? <p className="text-sm leading-relaxed text-[#625b6e]">{t('ဤနေ့စဉ်အစီအစဉ်တွင် သင်ခန်းစာအပိုင်းများ မရှိသေးပါ။', 'No sessions in this Daily Plan yet.')}</p> : null}
+          </div> : plan ? <p className="text-sm leading-relaxed text-warm-umber">{t('ဤနေ့စဉ်အစီအစဉ်တွင် သင်ခန်းစာအပိုင်းများ မရှိသေးပါ။', 'No sessions in this Daily Plan yet.')}</p> : null}
         </Card>
       </section>}
     </div>

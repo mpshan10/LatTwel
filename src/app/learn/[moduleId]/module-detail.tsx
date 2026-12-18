@@ -33,14 +33,14 @@ export default function ModuleDetail({ moduleId }: { moduleId: string }) {
   if (currentUser?.role !== 'worker') {
     return <Card className="max-w-xl space-y-5">
       <Link href="/learn" className={styles.textLink}>{t('သင်ယူမှုလမ်းကြောင်းသို့ ပြန်သွားရန်', 'Back to Learning Path')}</Link>
-      <h1 className="text-2xl font-bold leading-[1.45]">{t('လုပ်သားအဖြစ် ဆက်လက်ဝင်ရောက်ပါ', 'Continue as a Worker')}</h1>
+      <h1 className="font-display text-2xl font-bold leading-snug tracking-tight">{t('လုပ်သားအဖြစ် ဆက်လက်ဝင်ရောက်ပါ', 'Continue as a Worker')}</h1>
       <Button variant="accent" disabled={busy} onClick={() => switchDemoRole('worker')}>{t('လုပ်သားအဖြစ် ဝင်ရောက်ရန်', 'Enter as Worker')}</Button>
     </Card>
   }
 
   const module = modules.find(item => item.id === moduleId)
   if (!module) return <Card className="space-y-4">
-    <h1 className="text-2xl font-bold leading-[1.45]">{t('ဤသင်ခန်းစာကို မတွေ့ရှိပါ', 'Learning Module not found')}</h1>
+    <h1 className="font-display text-2xl font-bold leading-snug tracking-tight">{t('ဤသင်ခန်းစာကို မတွေ့ရှိပါ', 'Learning Module not found')}</h1>
     <Link href="/learn" className={styles.textLink}>{t('သင်ယူမှုလမ်းကြောင်းသို့ ပြန်သွားရန်', 'Back to Learning Path')}</Link>
   </Card>
 
@@ -78,7 +78,7 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
       : checked.length
         ? t('လေ့လာနေဆဲ', 'In Progress')
         : t('မစတင်ရသေးပါ', 'Not Started')
-  const statusColor = done ? assessmentColors.approved : latest ? assessmentColors[latest.status] : checked.length ? 'bg-[#f2ecfc] text-[#4a2898]' : 'bg-[#f3f1f6] text-[#625b6e]'
+  const statusColor = done ? assessmentColors.approved : latest ? assessmentColors[latest.status] : checked.length ? 'bg-petal-cream text-golden-ochre' : 'bg-sandstone-band text-warm-umber'
 
   const nav = <>
     <div className="flex items-center justify-between gap-2 text-sm font-semibold">
@@ -93,7 +93,7 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
         </Link>
       </li>)}
     </ul>
-    <p className="text-sm text-[#625b6e]">{t(`ကျန်ရှိချိန် ${remainingMinutes} မိနစ်`, `${remainingMinutes} min remaining`)}</p>
+    <p className="text-sm text-warm-umber">{t(`ကျန်ရှိချိန် ${remainingMinutes} မိနစ်`, `${remainingMinutes} min remaining`)}</p>
     <span className={styles.status + " " + statusColor}>{status}</span>
     <Badge variant={worker.is_work_ready && worker.skills.includes(module.skill) ? "success" : "neutral"}>{worker.is_work_ready && worker.skills.includes(module.skill) ? craftLabel(module.skill, language) + t(' အလုပ်အသင့်ဖြစ်ပြီး', ' Work-Ready') : t('အလုပ်အသင့်ဖြစ်ရန် ကျန်ရှိသည်', 'Not yet Work-Ready')}</Badge>
     {live && !!verifiedTechniques.length && <div className="flex flex-wrap gap-2">{verifiedTechniques.map(skill => <Badge key={skill} variant="success"><CheckCircle2 size={13} /> {skill}</Badge>)}</div>}
@@ -154,7 +154,7 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
           {related.length ? related.map(item => { const match = evaluateOpportunityMatch(worker,item,language); return <div className={styles.related} key={item.id}>
             <div className={styles.jobImage} style={{ backgroundImage: craftImage(module.skill) ? "url(" + craftImage(module.skill) + ")" : undefined }} aria-hidden="true" />
             <div className="space-y-2.5">
-            <h3>{item.title}</h3><p>{item.vendor_name ?? t('လုပ်ငန်းရှင်', 'Vendor')} · {t(`တစ်နေ့ ${item.daily_minutes_needed} မိနစ်`, `${item.daily_minutes_needed} min/day`)} · <strong>{formatMmk(item.pay_amount_mmk, language)}</strong></p>
+            <h3>{item.title}</h3><p>{item.vendor_name ?? t('လုပ်ငန်းရှင်', 'Vendor')} · {t(`တစ်နေ့ ${item.daily_minutes_needed} မိနစ်`, `${item.daily_minutes_needed} min/day`)} · <strong className="font-mono tabular-nums text-golden-ochre">{formatMmk(item.pay_amount_mmk, language)}</strong></p>
             <Badge className="capitalize" variant="neutral">{craftLabel(item.skill_required, language)}</Badge>
             <p>{item.material_availability === "provided" ? t('ကုန်ကြမ်း ထောက်ပံ့ပေးသည်', 'Materials provided') : item.material_availability === "available" ? t('ကုန်ကြမ်း ရရှိနိုင်သည်', 'Materials available') : item.material_availability === "awaiting" ? t('ကုန်ကြမ်း စောင့်ဆိုင်းဆဲ', 'Awaiting materials') : t('ကုန်ကြမ်းအခြေအနေ အတည်မပြုရသေးပါ', 'Material status not specified')}</p>
             <p>{match.eligible ? t('လျှောက်ထားနိုင်သည်', 'Ready to apply') : match.reason} {!match.skillReady && path.some(item => item.requires_practice_sample) && <Link className={styles.textLink} href={moduleHref((path.find(item => !completed.has(item.id)) ?? module).id)}> {t('သင်ခန်းစာ လိုအပ်ချက်များ ကြည့်ရန်', 'View Learning Module requirements')}</Link>}</p>
@@ -162,7 +162,7 @@ function Lesson({ worker, module, syncApproval }: { worker: Profile; module: Lea
           </div></div> }) : <p>{t('ဤကျွမ်းကျင်မှုနှင့် ကိုက်ညီသော ဖွင့်လှစ်ထားသည့် အလုပ်အခွင့်အလမ်း လောလောဆယ် မရှိသေးပါ။', 'No open Opportunities match this skill right now.')}</p>}
         </section>
 
-        {(error) && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
+        {(error) && <p role="alert" className="text-sm font-medium text-brick-error">{error}</p>}
         <nav className={styles.lessonFooter} aria-label={t('သင်ခန်းစာ လမ်းညွှန်', 'Lesson navigation')}>
           {previous && <Link className={styles.outlineLink} href={moduleHref(previous.id)}><ArrowLeft size={16} /> {t('ယခင်သင်ခန်းစာ', 'Previous module')}</Link>}
           {done ? <Badge variant="success">{t('ပြီးမြောက်ပြီး', 'Completed')}</Badge> : <a className={styles.primary} href="#practice-sample">{latest?.status === 'pending' ? t('စစ်ဆေးမှု အခြေအနေ ကြည့်ရန်', 'View review status') : t('သင်ယူမှု အထောက်အထား တင်ပြရန်', 'Submit Practice Sample')}</a>}

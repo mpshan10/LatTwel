@@ -90,13 +90,13 @@ export default function OnboardingPage() {
           <CalendarClock className="h-3.5 w-3.5" />
           {t('အဆင့် ၁ · လုပ်သား စတင်သတ်မှတ်ခြင်း', 'Step 1 · Worker Onboarding')}
         </Badge>
-        <h1 className="text-3xl md:text-4xl font-black tracking-normal leading-[1.45] text-[#141218]">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-espresso-ink md:text-[2.375rem] md:leading-tight">
           {t(
             'သင့်အိမ်မှုကိစ္စ အချိန်ဇယားနှင့်အညီ LatTwel ကို ချိန်ညှိပါ။',
             'Tune LatTwel around your household schedule.'
           )}
         </h1>
-        <p className="text-base leading-[1.9] text-[#625b6e]">
+        <p className="max-w-prose text-[17px] leading-[1.85] text-warm-umber">
           {t(
             'LatTwel စနစ်သည် သင့်အလုပ်များသောအချိန်နှင့် နေ့စဉ်အားလပ်ချိန်များအပေါ် အခြေခံ၍ လက်တွေ့ကျသော နေ့စဉ်သင်ယူမှုအစီအစဉ်နှင့် ကိုက်ညီသော အလုပ်အခွင့်အလမ်းများကို စီစစ်ပေးပါသည်။',
             'LatTwel builds a practical Daily Plan and filters matching Opportunities based on your busy hours and daily available minutes.'
@@ -107,8 +107,8 @@ export default function OnboardingPage() {
       <Card>
         <form onSubmit={handleSubmit} className="space-y-7">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('အမည်', 'Name')}
               </span>
               <Input
@@ -120,8 +120,8 @@ export default function OnboardingPage() {
               />
             </label>
 
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('တစ်နေ့လျှင် အားလပ်ချိန်', 'Daily available minutes')}
               </span>
               <Select
@@ -137,8 +137,8 @@ export default function OnboardingPage() {
             </label>
           </div>
 
-          <label className="space-y-2.5 block">
-            <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
               {t('ရှောင်ရှားလိုသော အိမ်မှုကိစ္စနှင့် မိသားစုအလုပ်များချိန်', 'Busy household & caregiving hours to avoid')}
             </span>
             <Input
@@ -154,8 +154,8 @@ export default function OnboardingPage() {
           </label>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('လေ့လာလိုသော ကျွမ်းကျင်မှု', 'Target skill')}
               </span>
               <Select
@@ -171,8 +171,8 @@ export default function OnboardingPage() {
               </Select>
             </label>
 
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('လက်ရှိ အတွေ့အကြုံအဆင့်', 'Current experience level')}
               </span>
               <Select
@@ -191,8 +191,8 @@ export default function OnboardingPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('မြို့နယ် / တည်နေရာ', 'City / Location')}
               </span>
               <Select
@@ -207,8 +207,8 @@ export default function OnboardingPage() {
               </Select>
             </label>
 
-            <label className="space-y-2.5 block">
-              <span className="text-sm font-semibold leading-relaxed text-[#141218]">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium tracking-[0.25px] text-warm-umber">
                 {t('အလုပ်လုပ်ကိုင်လိုသည့် ပုံစံ', 'Preferred work mode')}
               </span>
               <Select
@@ -223,15 +223,15 @@ export default function OnboardingPage() {
           </div>
 
           {experienced && (
-            <div className="rounded-2xl border border-[#e7e2ee] bg-[#faf9fb] p-5 space-y-3.5">
-              <div className="flex items-center gap-2 text-sm font-semibold leading-relaxed text-[#141218]">
-                <Upload className="h-4 w-4 text-[#5b34b4]" />
+            <div className="rounded-2xl border border-nude-hairline bg-linen-canvas p-5 space-y-3.5">
+              <div className="flex items-center gap-2 text-sm font-semibold leading-relaxed text-espresso-ink">
+                <Upload className="h-4 w-4 text-golden-ochre" />
                 {t(
                   'အလုပ်အသင့်ဖြစ်ရန် အမြန်လမ်းကြောင်း - လေ့ကျင့်နမူနာ ဓာတ်ပုံ ၁ ပုံ တင်ပါ',
                   'Fast-track to Work-Ready — Upload 1 Practice Sample photo'
                 )}
               </div>
-              <p className="text-xs leading-[1.8] text-[#625b6e]">
+              <p className="text-xs leading-relaxed text-warm-umber">
                 {t(
                   'အတွေ့အကြုံရှိသော လုပ်သားများအနေဖြင့် လေ့ကျင့်နမူနာ ဓာတ်ပုံတင်ပြီးပါက အလုပ်အသင့်ဖြစ်ကြောင်း ချက်ချင်းအတည်ပြုနိုင်ပြီး လုပ်ငန်းရှင်များထံ ပြသနိုင်ပါသည်။',
                   'Experienced Workers can upload a Practice Sample photo to verify Work-Ready status and showcase proof to Vendors.'
@@ -246,14 +246,14 @@ export default function OnboardingPage() {
           )}
 
           {statusMessage && (
-            <p role="status" className="text-sm font-medium leading-relaxed text-emerald-700">
+            <p role="status" className="rounded-xl border border-honey-butter bg-petal-cream px-4 py-3 text-sm font-medium leading-relaxed text-golden-ochre">
               {statusMessage}
             </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <p className="text-xs leading-relaxed text-[#625b6e] flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#5b34b4]" />
+            <p className="text-xs leading-relaxed text-warm-umber flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-golden-ochre" />
               {t(
                 'Gemini AI ဖြင့် သိမ်းဆည်းထားသော နေ့စဉ်အစီအစဉ်ကို ဖန်တီးပေးပါမည်။',
                 'Creates and saves your personalized Daily Plan with Gemini AI.'

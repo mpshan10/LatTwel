@@ -186,6 +186,94 @@ function getCorpus(): IndexedDoc[] {
   return merged
 }
 
+const EN_STOPWORDS = new Set([
+  'hi', 'hello', 'hey', 'the', 'and', 'for', 'are', 'you', 'your', 'can',
+  'how', 'what', 'when', 'where', 'who', 'why', 'with', 'this', 'that',
+  'from', 'have', 'has', 'had', 'will', 'would', 'could', 'should', 'about',
+  'into', 'our', 'out', 'all', 'not', 'but', 'just', 'like', 'get', 'got',
+  'please', 'pls', 'thanks', 'thank', 'yes', 'no', 'ok', 'okay', 'me', 'my',
+  'to', 'at', 'in', 'on', 'of', 'is', 'it', 'be', 'do', 'does', 'did', 'am',
+  'pm', 'so', 'if', 'or', 'an', 'as', 'by', 'up', 'we', 'us', 'she', 'her',
+  'he', 'him', 'they', 'them', 'some', 'any', 'remind', 'reminder', 'alarm',
+  'timer', 'after', 'later', 'sec', 'secs', 'second', 'seconds', 'min',
+  'mins', 'minute', 'minutes', 'hour', 'hours', 'today', 'tomorrow',
+  'morning', 'evening', 'night', 'cook', 'dinner', 'lunch', 'breakfast',
+  'water', 'drink', 'clean', 'laundry', 'wash', 'buy', 'market', 'grocery',
+  'chore', 'chores', 'sleep', 'wake',
+])
+
+const NON_RAG_GREETING_RE =
+  /^(hi+|hello+|hey+|good\s*(morning|afternoon|evening|night)|mingalaba|thanks?|thank\s*you|ok(?:ay)?|yes|no|bye|goodbye|how\s+are\s+you|မင်္ဂလာပါ|ဟယ်လို|နေကောင်းလား|ကျေးဇူး(?:တင်ပါတယ်|ပါ(?:ရှင်|နော်)?)|ဟုတ်ကဲ့|အိုကေ|ကောင်းပါပြီ|တာ့တာ)[!.,?\s]*(?:ရှင်|နော်|ခင်ဗျာ)?[!.,?\s]*$/i
+
+const MY_FILLER_WORDS = [
+  'မင်္ဂလာပါ',
+  'ဟယ်လို',
+  'ကျေးဇူးတင်ပါတယ်',
+  'ကျေးဇူးပါ',
+  'ဟုတ်ကဲ့',
+  'ရှင်',
+  'နော်',
+  'ပါ',
+  'တယ်',
+  'လား',
+  'မယ်',
+  'နေ',
+  'က',
+  'ကို',
+  'မှာ',
+  'နဲ့',
+  'တွေ',
+  'လဲ',
+  'ဘာ',
+  'ကျွန်မ',
+  'သတိပေး',
+  'နှိုးပေး',
+]
+
+function isNonRagUtterance(query: string): boolean {
+  const trimmed = query.trim()
+  if (trimmed.length < 2) return true
+  return NON_RAG_GREETING_RE.test(trimmed)
+}
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function stemAscii(word: string): string {
+  if (word.length < 4) return word
+  if (word.endsWith('ies') && word.length > 4) return `${word.slice(0, -3)}y`
+  if (word.endsWith('ing') && word.length > 5) return word.slice(0, -3)
+  if (word.endsWith('ed') && word.length > 4) return word.slice(0, -2)
+  if (word.endsWith('es') && word.length > 4) return word.slice(0, -2)
+  if (word.endsWith('s') && !word.endsWith('ss') && word.length > 3) return word.slice(0, -1)
+  if (word.endsWith('e') && word.length > 4) return word.slice(0, -1)
+  return word
+}
+
+function extractAsciiWords(text: string): Set<string> {
+  const matches = text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? []
+  const out = new Set<string>()
+  for (const w of matches) {
+    out.add(w)
+    const stemmed = stemAscii(w)
+    if (stemmed.length >= 3) out.add(stemmed)
+  }
+  return out
+}
+
+function extractMyanmar(text: string): string {
+  return (text.match(/[\u1000-\u109F]+/g) ?? []).join('')
+}
+
+function cleanMyanmarForRag(text: string): string {
+  let cleaned = text
+  for (const filler of MY_FILLER_WORDS) {
+    cleaned = cleaned.split(filler).join('')
+  }
+  return extractMyanmar(cleaned)
+}
+
 function charNgrams(text: string, n: number): Set<string> {
   const compact = text.toLowerCase().replace(/\s+/g, '')
   const grams = new Set<string>()
@@ -199,55 +287,66 @@ function charNgrams(text: string, n: number): Set<string> {
   return grams
 }
 
-function asciiTokens(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 2)
-}
-
 function scoreDoc(query: string, doc: IndexedDoc): number {
   const qLower = query.toLowerCase().trim()
   if (!qLower) return 0
 
   let score = 0
 
-  // 1. Exact keyword/phrase hits (works for both Burmese and English)
+  // 1. Exact keyword/phrase hits (word-boundary for ASCII, substring for Myanmar)
   for (const kw of doc.keywords) {
-    const kLower = kw.toLowerCase()
-    if (qLower.includes(kLower)) {
-      score += kLower.length >= 4 ? 5 : 3
+    const kLower = kw.toLowerCase().trim()
+    if (!kLower) continue
+    const isAscii = /^[a-z0-9\s-]+$/.test(kLower)
+    if (isAscii) {
+      if (EN_STOPWORDS.has(kLower)) continue
+      const kwRegex = new RegExp(`\\b${escapeRegex(kLower)}\\b`, 'i')
+      if (kwRegex.test(qLower)) {
+        score += kLower.includes(' ') || kLower.length >= 5 ? 6 : 4
+      }
+    } else if (qLower.includes(kLower)) {
+      score += kLower.length >= 4 ? 6 : 4
     }
   }
 
-  // 2. English token overlap against title + summary + keywords + full .md body
-  const docText = `${doc.sourceTitleEn} ${doc.summaryEn} ${doc.keyPointsEn.join(' ')} ${doc.keywords.join(' ')} ${doc.bodyText ?? ''}`.toLowerCase()
-  for (const token of asciiTokens(qLower)) {
-    if (docText.includes(token)) {
-      score += 2.5
+  // 2. Whole-word English token overlap (non-stopwords only, with light stemming)
+  const rawQueryAscii = Array.from(
+    new Set(qLower.match(/[a-z0-9]{2,}/g) ?? [])
+  ).filter((token) => !EN_STOPWORDS.has(token))
+  if (rawQueryAscii.length > 0) {
+    const highValueWords = extractAsciiWords(
+      `${doc.sourceTitleEn} ${doc.keywords.join(' ')} ${doc.summaryEn}`
+    )
+    const bodyWords = extractAsciiWords(
+      `${doc.keyPointsEn.join(' ')} ${doc.bodyText ?? ''}`
+    )
+    for (const token of rawQueryAscii) {
+      const stemmed = stemAscii(token)
+      if (highValueWords.has(token) || highValueWords.has(stemmed)) {
+        score += 4.5
+      } else if (bodyWords.has(token) || bodyWords.has(stemmed)) {
+        score += 1.5
+      }
     }
   }
 
-  // 3. Burmese-aware character 2-gram & 3-gram overlap (Burmese has no word spaces)
-  const myCorpus = `${doc.sourceTitleMy} ${doc.summaryMy} ${doc.keyPointsMy.join(' ')} ${doc.keywords.join(' ')} ${doc.bodyText ?? ''}`
-  const q2 = charNgrams(qLower, 2)
-  const d2 = charNgrams(myCorpus, 2)
-  let overlap2 = 0
-  for (const g of q2) {
-    if (d2.has(g)) overlap2 += 1
-  }
-  if (q2.size > 0) {
-    score += (overlap2 / Math.max(4, q2.size)) * 6
-  }
-
-  const q3 = charNgrams(qLower, 3)
-  const d3 = charNgrams(myCorpus, 3)
-  let overlap3 = 0
-  for (const g of q3) {
-    if (d3.has(g)) overlap3 += 1
-  }
-  if (q3.size > 0) {
-    score += (overlap3 / Math.max(3, q3.size)) * 8
+  // 3. Myanmar-only character 3-gram overlap against Myanmar doc text
+  const myQuery = cleanMyanmarForRag(query)
+  if (myQuery.length >= 4) {
+    const myDoc = extractMyanmar(
+      `${doc.sourceTitleMy} ${doc.summaryMy} ${doc.keyPointsMy.join(' ')} ${doc.keywords.join(' ')}`
+    )
+    if (myDoc.length >= 4) {
+      const q3 = charNgrams(myQuery, 3)
+      const d3 = charNgrams(myDoc, 3)
+      let overlap3 = 0
+      for (const g of q3) {
+        if (d3.has(g)) overlap3 += 1
+      }
+      if (overlap3 >= 2 && q3.size > 0) {
+        score += Math.min(10, (overlap3 / Math.max(3, q3.size)) * 10)
+      }
+    }
   }
 
   return score
@@ -272,6 +371,10 @@ export function getGuidanceById(id: string): GuidanceCitation | null {
   return doc ? toCitation(doc) : null
 }
 
+export function getAllGuidanceDocs(): GuidanceCitation[] {
+  return getCorpus().map(toCitation)
+}
+
 export function getAllGuidanceIds(): Set<string> {
   return new Set(getCorpus().map((doc) => doc.id))
 }
@@ -285,9 +388,18 @@ export function retrieveVerifiedGuidance(
   confident: boolean
   outOfCorpusLegal: boolean
 } {
+  if (isNonRagUtterance(query)) {
+    return {
+      matches: [],
+      topScore: 0,
+      confident: false,
+      outOfCorpusLegal: false,
+    }
+  }
+
   const ranked = getCorpus()
     .map((doc) => ({ doc, score: scoreDoc(query, doc) }))
-    .filter((item) => item.score > 1.5)
+    .filter((item) => item.score >= 4.5)
     .sort((a, b) => b.score - a.score)
 
   const topScore = ranked[0]?.score ?? 0

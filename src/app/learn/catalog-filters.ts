@@ -30,11 +30,11 @@ export function getDifficultyLabel(difficulty: string, lang: 'my' | 'en' = 'my')
 }
 
 export const statusColors: Record<LearningStatus,string> = {
-  'Not Started': 'bg-[#f3f1f6] text-[#625b6e]',
-  'In Progress': 'bg-[#f2ecfc] text-[#4a2898]',
-  'Pending Review': 'bg-amber-50 text-amber-900',
-  'Revision Required': 'bg-orange-50 text-orange-900',
-  Completed: 'bg-emerald-50 text-emerald-900',
+  'Not Started': 'bg-sandstone-band text-warm-umber',
+  'In Progress': 'bg-petal-cream text-golden-ochre',
+  'Pending Review': 'bg-petal-cream text-espresso-on-honey',
+  'Revision Required': 'bg-almond-beige text-deep-cocoa',
+  Completed: 'bg-petal-cream text-golden-ochre',
 }
 
 export function learningStatus(completed: boolean, progress?: Assessment['status'] | 'practice'): LearningStatus {

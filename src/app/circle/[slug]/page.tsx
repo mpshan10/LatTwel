@@ -39,7 +39,7 @@ export default function CommunityDetailPage() {
   if (loading) {
     return (
       <CircleShell>
-        <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-10 text-center text-sm text-[#625b6e]">
+        <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
           အသိုင်းအဝိုင်းကို ဖွင့်နေပါသည်...
         </div>
       </CircleShell>
@@ -49,12 +49,12 @@ export default function CommunityDetailPage() {
   if (!community) {
     return (
       <CircleShell>
-        <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-8 text-center space-y-4">
-          <h1 className="text-xl font-black text-[#141218]">အသိုင်းအဝိုင်း ရှာမတွေ့ပါ</h1>
-          <p className="text-sm text-[#625b6e]">
+        <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-8 text-center space-y-4">
+          <h1 className="font-display text-xl font-bold tracking-tight text-espresso-ink">အသိုင်းအဝိုင်း ရှာမတွေ့ပါ</h1>
+          <p className="text-sm text-warm-umber">
             သင်ရှာဖွေနေသော Community မရှိတော့ပါ သို့မဟုတ် လိပ်စာမှားယွင်းနေပါသည်။
           </p>
-          <Link href="/circle" className="inline-block text-sm font-bold text-[#5b34b4] hover:underline">
+          <Link href="/circle" className="inline-block text-sm font-bold text-golden-ochre hover:underline">
             ← ပင်မ စကားဝိုင်းသို့ ပြန်သွားရန်
           </Link>
         </div>
@@ -74,12 +74,12 @@ export default function CommunityDetailPage() {
   return (
     <CircleShell>
       {/* Community Header */}
-      <div className="overflow-hidden rounded-[32px] border border-[#e7e2ee] bg-white shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+      <div className="overflow-hidden rounded-2xl border border-nude-hairline bg-creamy-ivory shadow-ambient">
         <div className="h-3 w-full" style={{ backgroundColor: community.accent_color }} />
         <div className="p-6 sm:p-8 space-y-4">
           <Link
             href="/circle"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5b34b4] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-golden-ochre hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>LatTwel အသိုင်းအဝိုင်း အားလုံးသို့</span>
@@ -91,12 +91,12 @@ export default function CommunityDetailPage() {
                 <Badge variant={community.category === 'craft' ? 'default' : 'neutral'}>
                   c/{community.slug}
                 </Badge>
-                <span className="text-xs font-semibold text-[#625b6e]">{community.name_en}</span>
+                <span className="text-xs font-semibold text-warm-umber">{community.name_en}</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[#141218]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-espresso-ink sm:text-[2rem]">
                 {community.name_my}
               </h1>
-              <p className="text-sm leading-[1.85] text-[#493b60]">{community.description_my}</p>
+              <p className="max-w-prose text-[15px] leading-relaxed text-deep-cocoa">{community.description_my}</p>
             </div>
 
             <Button
@@ -118,9 +118,9 @@ export default function CommunityDetailPage() {
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#f3f1f6] text-xs font-semibold text-[#625b6e]">
+          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-sandstone-band text-xs font-semibold text-warm-umber">
             <span className="inline-flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-[#5b34b4]" />
+              <Users className="h-3.5 w-3.5 text-golden-ochre" />
               အဖွဲ့ဝင် {community.member_count ?? 0} ဦး
             </span>
             <span>•</span>
@@ -133,7 +133,7 @@ export default function CommunityDetailPage() {
       <PostComposer lockedCommunityId={community.id} />
 
       {/* Sort & Filter Controls */}
-      <div className="rounded-[24px] border border-[#e7e2ee] bg-white p-4 space-y-3 shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 space-y-3 shadow-ambient">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {(
@@ -151,8 +151,8 @@ export default function CommunityDetailPage() {
                   onClick={() => setSort(item.key)}
                   className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     sort === item.key
-                      ? 'bg-[#5b34b4] text-white'
-                      : 'border border-[#e7e2ee] bg-white text-[#625b6e] hover:text-[#141218]'
+                      ? 'bg-honey-butter text-espresso-on-honey'
+                      : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-espresso-ink'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -166,8 +166,8 @@ export default function CommunityDetailPage() {
             <button
               type="button"
               onClick={() => setFlairFilter('All')}
-              className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
-                flairFilter === 'All' ? 'bg-[#141218] text-white' : 'bg-[#f3f1f6] text-[#625b6e]'
+              className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                flairFilter === 'All' ? 'border border-honey-butter bg-honey-butter text-espresso-on-honey' : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-golden-ochre'
               }`}
             >
               အားလုံး
@@ -177,8 +177,8 @@ export default function CommunityDetailPage() {
                 key={f.tag}
                 type="button"
                 onClick={() => setFlairFilter(f.tag)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
-                  flairFilter === f.tag ? 'bg-[#141218] text-white' : 'bg-[#f3f1f6] text-[#625b6e]'
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                  flairFilter === f.tag ? 'border border-honey-butter bg-honey-butter text-espresso-on-honey' : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-golden-ochre'
                 }`}
               >
                 {f.labelMy}
@@ -188,7 +188,7 @@ export default function CommunityDetailPage() {
         </div>
 
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#625b6e]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-warm-umber" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -200,7 +200,7 @@ export default function CommunityDetailPage() {
 
       {/* Posts */}
       {visiblePosts.length === 0 ? (
-        <div className="rounded-[28px] border border-dashed border-[#dfd8ea] bg-white p-10 text-center text-sm text-[#625b6e]">
+        <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
           ဤအသိုင်းအဝိုင်းတွင် ပို့စ်မရှိသေးပါ။ ပထမဆုံး ဆွေးနွေးမှုကို စတင်လိုက်ပါ။
         </div>
       ) : (

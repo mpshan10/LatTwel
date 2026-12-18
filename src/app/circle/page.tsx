@@ -62,19 +62,19 @@ export default function CirclePage() {
   return (
     <CircleShell hideRightRail={tab === 'peers' || tab === 'messages'}>
       {/* Hero Header */}
-      <div className="rounded-[32px] border border-[#e7e2ee] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-5">
+      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-6 sm:p-8 shadow-ambient space-y-5">
         <div className="space-y-2.5">
           <Badge>
             <HeartHandshake className="h-3.5 w-3.5" />
             {t('LatTwel အသိုင်းအဝိုင်း · လုပ်သားများအတွက်သာ', 'LatTwel Circle · Workers Only')}
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-black leading-[1.42] text-[#141218]">
+          <h1 className="text-balance font-display text-2xl font-bold leading-[1.35] tracking-tight text-espresso-ink sm:text-[2rem]">
             {t(
               'စိတ်ဝင်စားရာ Communities များတွင် ဆွေးနွေးပါ၊ Learning Partner များ ရှာဖွေပါ။',
               'Discuss in Communities and find compatible Learning Partners.'
             )}
           </h1>
-          <p className="text-sm leading-[1.85] text-[#625b6e]">
+          <p className="max-w-prose text-[15px] leading-relaxed text-warm-umber">
             {t(
               'လက်မှုပညာ မေးခွန်းများ၊ သင်ယူမှုတိုးတက်မှုနှင့် အတွေ့အကြုံများ မျှဝေရင်း သင်နှင့်ကိုက်ညီသော Learning Partner များနှင့် ချိတ်ဆက်နိုင်ပါသည်။',
               'Share craft tips, learning progress, and wins while connecting with compatible Learning Partners.'
@@ -89,8 +89,8 @@ export default function CirclePage() {
             onClick={() => setTab('feed')}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'feed'
-                ? 'bg-[#141218] text-white'
-                : 'bg-[#f3f1f6] text-[#493b60] hover:text-[#141218]'
+                ? 'bg-honey-butter text-espresso-on-honey'
+                : 'bg-sandstone-band text-deep-cocoa hover:text-espresso-ink'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
@@ -101,8 +101,8 @@ export default function CirclePage() {
             onClick={() => setTab('communities')}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'communities'
-                ? 'bg-[#141218] text-white'
-                : 'bg-[#f3f1f6] text-[#493b60] hover:text-[#141218]'
+                ? 'bg-honey-butter text-espresso-on-honey'
+                : 'bg-sandstone-band text-deep-cocoa hover:text-espresso-ink'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -113,8 +113,8 @@ export default function CirclePage() {
             onClick={() => setTab('peers')}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'peers'
-                ? 'bg-[#5b34b4] text-white'
-                : 'bg-[#f2ecfc] text-[#4a2898] hover:bg-[#e5d9fa]'
+                ? 'bg-honey-butter text-espresso-on-honey'
+                : 'bg-petal-cream text-golden-ochre hover:bg-almond-beige'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -125,14 +125,14 @@ export default function CirclePage() {
             onClick={() => setTab('messages')}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer ${
               tab === 'messages'
-                ? 'bg-[#5b34b4] text-white'
-                : 'bg-[#f2ecfc] text-[#4a2898] hover:bg-[#e5d9fa]'
+                ? 'bg-honey-butter text-espresso-on-honey'
+                : 'bg-petal-cream text-golden-ochre hover:bg-almond-beige'
             }`}
           >
             <MessageCircle className="h-3.5 w-3.5" />
             <span>{t('မက်ဆေ့ချ်များ', 'Messages')}</span>
             {unreadMessagesCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-black text-[#5b34b4]">
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-creamy-ivory px-1 text-[10px] font-bold text-golden-ochre">
                 {unreadMessagesCount}
               </span>
             )}
@@ -145,15 +145,15 @@ export default function CirclePage() {
           <PostComposer />
 
           {/* Feed Controls */}
-          <div className="rounded-[24px] border border-[#e7e2ee] bg-white p-4 space-y-3 shadow-[0_1px_2px_rgba(20,18,24,0.03)]">
+          <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 space-y-3 shadow-ambient">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Scope */}
-              <div className="flex items-center gap-1.5 rounded-full bg-[#f3f1f6] p-1">
+              <div className="flex items-center gap-1.5 rounded-full bg-sandstone-band p-1">
                 <button
                   type="button"
                   onClick={() => setFeedScope('all')}
                   className={`rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
-                    feedScope === 'all' ? 'bg-white text-[#141218] shadow-xs' : 'text-[#625b6e]'
+                    feedScope === 'all' ? 'bg-creamy-ivory text-espresso-ink shadow-ambient' : 'text-warm-umber'
                   }`}
                 >
                   {t('အားလုံး', 'All')}
@@ -162,7 +162,7 @@ export default function CirclePage() {
                   type="button"
                   onClick={() => setFeedScope('my')}
                   className={`rounded-full px-3.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
-                    feedScope === 'my' ? 'bg-white text-[#141218] shadow-xs' : 'text-[#625b6e]'
+                    feedScope === 'my' ? 'bg-creamy-ivory text-espresso-ink shadow-ambient' : 'text-warm-umber'
                   }`}
                 >
                   {t(`ကျွန်မပါဝင်ထားသော (${joinedCommunityIds.size})`, `Joined (${joinedCommunityIds.size})`)}
@@ -186,8 +186,8 @@ export default function CirclePage() {
                       onClick={() => setSort(item.key)}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         sort === item.key
-                          ? 'bg-[#5b34b4] text-white'
-                          : 'border border-[#e7e2ee] bg-white text-[#625b6e] hover:text-[#141218]'
+                          ? 'bg-honey-butter text-espresso-on-honey'
+                          : 'border border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-espresso-ink'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export default function CirclePage() {
 
             {/* Search + Flair Pills */}
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#625b6e]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-warm-umber" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -215,8 +215,8 @@ export default function CirclePage() {
                 onClick={() => setFlairFilter('All')}
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   flairFilter === 'All'
-                    ? 'bg-[#141218] text-white'
-                    : 'bg-[#f3f1f6] text-[#625b6e] hover:text-[#141218]'
+                    ? 'bg-honey-butter text-espresso-on-honey'
+                    : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
                 }`}
               >
                 {t('Flair အားလုံး', 'All flairs')}
@@ -228,8 +228,8 @@ export default function CirclePage() {
                   onClick={() => setFlairFilter(flair.tag)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     flairFilter === flair.tag
-                      ? 'bg-[#141218] text-white'
-                      : 'bg-[#f3f1f6] text-[#625b6e] hover:text-[#141218]'
+                      ? 'bg-honey-butter text-espresso-on-honey'
+                      : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
                   }`}
                 >
                   {language === 'my' ? flair.labelMy : flair.tag}
@@ -239,15 +239,15 @@ export default function CirclePage() {
           </div>
 
           {loading ? (
-            <div className="rounded-[28px] border border-[#e7e2ee] bg-white p-10 text-center text-sm text-[#625b6e]">
+            <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-10 text-center text-sm text-warm-umber">
               {t('စကားဝိုင်းပို့စ်များ ဖွင့်နေပါသည်...', 'Loading Circle Posts...')}
             </div>
           ) : visiblePosts.length === 0 ? (
-            <div className="rounded-[28px] border border-dashed border-[#dfd8ea] bg-white p-10 text-center space-y-3">
-              <p className="text-sm font-semibold text-[#141218]">
+            <div className="rounded-2xl border border-dashed border-nude-hairline bg-creamy-ivory p-10 text-center space-y-3">
+              <p className="text-sm font-semibold text-espresso-ink">
                 {t('ရွေးချယ်ထားသော စစ်ထုတ်မှုနှင့် ကိုက်ညီသော ပို့စ်မရှိသေးပါ။', 'No Circle Posts match this filter yet.')}
               </p>
-              <p className="text-xs text-[#625b6e]">
+              <p className="text-xs text-warm-umber">
                 {t('အသိုင်းအဝိုင်းအားလုံး ကြည့်ရှုရန် ပြောင်းလဲပါ သို့မဟုတ် ပထမဆုံး ပို့စ်တစ်ခု မျှဝေပါ။', 'Switch to All Communities or share the first post.')}
               </p>
             </div>
@@ -268,18 +268,18 @@ export default function CirclePage() {
             return (
               <div
                 key={comm.id}
-                className="flex flex-col justify-between rounded-[28px] border border-[#e7e2ee] bg-white p-5 shadow-[0_1px_2px_rgba(20,18,24,0.03)] space-y-4"
+                className="flex flex-col justify-between rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 shadow-ambient space-y-4"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <Link
                         href={`/circle/${comm.slug}` as Route}
-                        className="text-base font-black text-[#141218] hover:text-[#5b34b4] transition-colors"
+                        className="text-base font-bold text-espresso-ink hover:text-golden-ochre transition-colors"
                       >
                         {comm.name_my}
                       </Link>
-                      <p className="text-xs font-medium text-[#625b6e]">
+                      <p className="text-xs font-medium text-warm-umber">
                         c/{comm.slug} · {comm.name_en}
                       </p>
                     </div>
@@ -287,11 +287,11 @@ export default function CirclePage() {
                       {comm.category === 'craft' ? t('လက်မှုပညာ', 'Craft') : t('အတွေ့အကြုံ', 'Life & Support')}
                     </Badge>
                   </div>
-                  <p className="text-xs leading-[1.8] text-[#493b60]">{comm.description_my}</p>
+                  <p className="text-xs leading-relaxed text-deep-cocoa">{comm.description_my}</p>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#f3f1f6]">
-                  <div className="flex items-center gap-3 text-xs text-[#625b6e]">
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-sandstone-band">
+                  <div className="flex items-center gap-3 text-xs text-warm-umber">
                     <span>{t(`အဖွဲ့ဝင် ${comm.member_count ?? 0}`, `${comm.member_count ?? 0} members`)}</span>
                     <span>•</span>
                     <span>{t(`ပို့စ် ${comm.post_count ?? 0}`, `${comm.post_count ?? 0} posts`)}</span>
@@ -299,7 +299,7 @@ export default function CirclePage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/circle/${comm.slug}` as Route}
-                      className="text-xs font-bold text-[#5b34b4] hover:underline"
+                      className="text-xs font-bold text-golden-ochre hover:underline"
                     >
                       {t('ဖွင့်ကြည့်ရန်', 'Open')}
                     </Link>
