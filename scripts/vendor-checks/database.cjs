@@ -4,7 +4,7 @@ const db = new PGlite()
 const sql = (s) => db.exec(s)
 const read = (f) =>
   require('fs').readFileSync('supabase/migrations/' + f + '.sql', 'utf8')
-const [v, w, v2, w2, o, a, b, o2, c] = Array.from({ length: 9 }, () =>
+let [v, w, v2, w2, o, a, b, o2, c] = Array.from({ length: 9 }, () =>
   crypto.randomUUID()
 )
 const as = (id) => sql("set role authenticated;set test.uid='" + id + "'")
@@ -12,8 +12,10 @@ const as = (id) => sql("set role authenticated;set test.uid='" + id + "'")
   await sql(`create role anon;create role authenticated;create schema auth;create schema storage;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid',true)::uuid $$;
+create function auth.jwt() returns jsonb language sql as $$ select '{}'::jsonb $$;
+create function storage.foldername(text) returns text[] language sql immutable as $$ select (string_to_array($1, '/'))[1:array_length(string_to_array($1, '/'), 1)-1] $$;
 create function auth.role() returns text language sql as $$select current_user::text$$;
-create table storage.buckets(id text primary key,name text,public boolean);
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(name text,bucket_id text,owner_id text,metadata jsonb);
 alter table storage.objects enable row level security;
 grant usage on schema auth,storage to authenticated,anon;
@@ -35,9 +37,8 @@ insert into opportunities(id,vendor_id,title,quantity,pay_amount_mmk,daily_minut
 values ('${o}','${v}','Handmade Crochet Coasters',1,3000,30,current_date),('${o2}','${v}','Crochet Flowers',1,3000,30,current_date);
 `)
   await as(w)
-  await sql(
-    `insert into applications(id,worker_id,opportunity_id) values ('${a}','${w}','${o}'),('${c}','${w}','${o2}')`
-  )
+  const inserted = await db.query(`insert into applications(worker_id,opportunity_id) values ('${w}','${o}'),('${w}','${o2}') returning id`)
+  ;[a, c] = inserted.rows.map(row => row.id)
   const publish = (id, provider) =>
     sql(`insert into opportunities(vendor_id,title,quantity,pay_amount_mmk,daily_minutes_needed,deadline_date,material_provider,delivery_method)
     values ('${id}','Crochet Flowers',15,60000,30,current_date+5,'${provider}','vendor_pickup')`)
@@ -46,9 +47,7 @@ values ('${o}','${v}','Handmade Crochet Coasters',1,3000,30,current_date),('${o2
   await assert.rejects(publish(v, 'other'), /check constraint/)
   await publish(v, 'worker')
   await as(w2)
-  await sql(
-    `insert into applications(id,worker_id,opportunity_id) values ('${b}','${w2}','${o}')`
-  )
+  b = (await db.query(`insert into applications(worker_id,opportunity_id) values ('${w2}','${o}') returning id`)).rows[0].id
   await as(v2)
   const rows = async (s) => (await db.query(s)).rows
   assert.equal((await rows('select * from applications')).length, 0)
@@ -106,7 +105,7 @@ values ('${o}','${v}','Handmade Crochet Coasters',1,3000,30,current_date),('${o2
     0
   )
   await sql('set role anon')
-  assert.equal((await rows('select * from applications')).length, 0)
+  await assert.rejects(rows('select * from applications'), /permission denied/)
   const report = (await rows('select her_impact() report'))[0].report
   assert.equal(report.total_compensation_mmk, 3000)
   console.log('SQL checks passed', report)

@@ -105,51 +105,51 @@
       },
       {
         "id": "72a00000-0000-4000-8000-000000000003",
-        "title": "Handmade Crochet Bag – Final Project",
-        "summary": "Join two crochet panels and attach a secure handle to make a handmade bag.",
+        "title": "Square Crochet Coaster – Final Project",
+        "summary": "Make a flat square crochet coaster and finish its edges.",
         "durationMinutes": 110,
         "difficulty": "Advanced",
         "skills": [
-          "Panel construction",
-          "Seaming",
-          "Handle attachment"
+          "Square shaping",
+          "Even tension",
+          "Finishing"
         ],
         "materials": [
           "Cotton yarn",
           "Crochet hook",
           "Tapestry needle",
-          "Scissors"
+          "Scissors",
+          "Measuring tape"
         ],
         "steps": [
           [
-            "Make matching panels",
-            "Crochet two panels to the same dimensions and weave in loose ends."
+            "Start the square",
+            "Follow the video to start a square coaster. Keep the stitches consistent."
           ],
           [
-            "Join and attach",
-            "Join the sides and base, then attach both ends of the handle securely."
+            "Build the sides",
+            "Continue the square pattern, checking that the corners and sides stay even."
           ],
           [
-            "Inspect the bag",
-            "Check the seams and handle with a light load. Photograph the full bag."
+            "Finish and measure",
+            "Fasten off, weave in the ends and measure the finished coaster. Photograph the front and back."
           ]
         ],
         "checklist": [
-          "Measure both panels",
-          "Check the side and base seams",
-          "Test the handle with a light load"
+          "Check all four corners",
+          "Measure both sides",
+          "Weave in loose ends"
         ],
         "outcomes": [
-          "Join matching crochet panels",
-          "Finish a secure, usable bag"
+          "Make a flat square crochet coaster",
+          "Finish and inspect the edges"
         ],
         "about": [
-          "The video demonstrates square crochet technique. Use the written steps below to make and join the bag panels.",
-          "Make two matching crochet panels and join their sides and base. Add a secure handle and inspect the finished bag."
+          "Danyprinn demonstrates a square crochet coaster. Make your own square using the tutorial, then photograph the finished piece for review."
         ],
         "video": {
-          "url": "https://www.youtube.com/embed/CzfDFltvkCU",
-          "title": "Square crochet technique · Danyprinn digitalcrochet",
+          "url": "https://www.youtube.com/watch?v=CzfDFltvkCU",
+          "title": "Como hacer un POSAVASOS cuadrado a CROCHET",
           "creator": "Danyprinn digitalcrochet"
         }
       }

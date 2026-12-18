@@ -1,3 +1,5 @@
+import { addMissingCraftDemoJobs } from './demo-craft-jobs'
+import { addDemoMaterialDetails } from './demo-materials'
 import { legacyCrochetProducts, productCategories, deadlineIn } from '@/lib/domain/products'
 import { craftModules } from './craft-catalog'
 import type {
@@ -20,6 +22,8 @@ export const SEED_LEARNING_MODULES = craftModules
 
 export interface PreviewDataset {
   demoProfileVersion?: number
+  craftJobsVersion?: number
+  demoMaterialsVersion?: number
   connectedVersion?: number
   selectedWorker?: string
   selectedVendor?: string
@@ -526,7 +530,7 @@ export function connectPreview(data: PreviewDataset): PreviewDataset {
   if (!data.householdItems) {
     data.householdItems = []
   }
-  if (data.connectedVersion) return seedSubmissionPhotos(data)
+  if (data.connectedVersion) return upgradeCraftJobs(seedSubmissionPhotos(data))
   const ago = (days: number) =>
     new Date(Date.now() - days * 86400000).toISOString()
   const people = workers.map(
@@ -782,7 +786,19 @@ function seedSubmissionPhotos(data: PreviewDataset) {
       app.submission_notes = null
     }
   }
-  return addHandmadeOrders(data)
+  return upgradeCraftJobs(addHandmadeOrders(data))
+}
+
+function upgradeCraftJobs(data: PreviewDataset) {
+  if (data.craftJobsVersion !== 2) {
+    data.opportunities = addMissingCraftDemoJobs(data.opportunities, PREVIEW_VENDOR_ID)
+    data.craftJobsVersion = 2
+  }
+  if (data.demoMaterialsVersion !== 2) {
+    data.opportunities = addDemoMaterialDetails(data.opportunities, new Set(data.applications.map(a => a.opportunity_id)))
+    data.demoMaterialsVersion = 2
+  }
+  return data
 }
 
 function addHandmadeOrders(data: PreviewDataset) {

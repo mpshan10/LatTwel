@@ -49,6 +49,7 @@ export default function VendorPortalPage() {
   const [deliveryMethod, setMethod] =
     useState<OpportunityDraft['deliveryMethod']>('')
   const [materialNotes, setMaterials] = useState('')
+  const [workerMaterialNotes, setWorkerMaterials] = useState('')
   const [deliveryNotes, setDelivery] = useState('')
   const [published, setPublished] = useState('')
 
@@ -116,6 +117,7 @@ export default function VendorPortalPage() {
       materialProvider,
       deliveryMethod,
       materialNotes,
+      workerMaterialNotes,
       deliveryNotes,
       quantity,
       payAmountMmk,
@@ -128,6 +130,7 @@ export default function VendorPortalPage() {
       setProvider('')
       setMethod('')
       setMaterials('')
+      setWorkerMaterials('')
       setDelivery('')
       setQuantity(20)
       setPayAmountMmk(36000)
@@ -192,6 +195,7 @@ export default function VendorPortalPage() {
       </div>
 
       {/* Create Opportunity Form */}
+      <section id="post-opportunity" className="scroll-mt-24">
       <Card className="space-y-6">
         <div className="space-y-2">
           <CardTitle>
@@ -383,20 +387,29 @@ export default function VendorPortalPage() {
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold">
                   {t(
-                    'ကုန်ကြမ်းဆိုင်ရာ ညွှန်ကြားချက် (မဖြစ်မနေ မလိုအပ်ပါ)',
-                    'Material instructions (optional)'
+                    materialProvider === 'vendor' ? 'ပံ့ပိုးမည့် ပစ္စည်းနှင့် ကိရိယာများ (လိုအပ်သည်)' : 'လုပ်သား စီစဉ်ရမည့် ပစ္စည်းများ (မထည့်လည်းရသည်)',
+                    materialProvider === 'vendor' ? 'Materials and tools you provide (required)' : 'Materials the Worker needs (optional)'
                   )}
                 </span>
                 <Textarea
+                  required={materialProvider === 'vendor'}
                   maxLength={400}
                   value={materialNotes}
                   onChange={(e) => setMaterials(e.target.value)}
                   placeholder={t(
                     'လိုအပ်သောပစ္စည်းများနှင့် ပံ့ပိုးမည့်နည်းလမ်းကို ရေးပါ။',
-                    'List materials and how they will be supplied.'
+                    'List items separated by commas, e.g. cotton yarn, 4 mm hook, stitch markers.'
                   )}
                 />
               </label>
+              {materialProvider === 'vendor' && (
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold">{t('လုပ်သား စီစဉ်ရမည့် အခြားပစ္စည်းများ (မထည့်လည်းရသည်)', 'Anything the Worker must bring (optional)')}</span>
+                  <Textarea maxLength={400} value={workerMaterialNotes}
+                    onChange={e => setWorkerMaterials(e.target.value)}
+                    placeholder={t('ဥပမာ ကတ်ကြေး၊ ချုပ်အပ်', 'e.g. scissors, sewing needle')} />
+                </label>
+              )}
             </fieldset>
 
             <fieldset className="min-w-0 space-y-3">
@@ -477,6 +490,7 @@ export default function VendorPortalPage() {
         </form>
       </Card>
 
+      </section>
       {/* Opportunities & Applicants Management */}
       <section className="space-y-6">
         <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-espresso-ink">
