@@ -120,9 +120,6 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
   }
 
   return <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linen-canvas px-4 py-20 text-espresso-ink">
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-[-10%] bottom-[-16rem] h-[32rem] rounded-full bg-sandstone-band/70 blur-3xl" />
-    <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 left-[-15%] h-[42rem] w-[52rem] rounded-full border border-nude-hairline/70" />
-    <div aria-hidden="true" className="pointer-events-none absolute -bottom-72 right-[-18%] h-[48rem] w-[60rem] rounded-full border border-nude-hairline/60" />
     <Link href="/" className="absolute left-5 top-5 z-10 inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-espresso-ink sm:left-10 sm:top-7">
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-honey-butter text-espresso-on-honey shadow-ambient"><Scissors size={19} /></span>LatTwel<span className="-ml-2 text-golden-ochre">.</span>
     </Link>
@@ -135,7 +132,7 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
         <h1 className="font-display text-center text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 text-center text-sm leading-relaxed text-warm-umber">{forgot ? t('စကားဝှက်ပြန်လည်သတ်မှတ်ရန် လင့်ခ်လက်ခံမည့် အီးမေးလ်ကို ထည့်ပါ။', 'Enter your account email to receive a reset link.') : registering ? t('အဆင့် (၂) ဆင့်ဖြင့် LatTwel အကောင့်အသစ် ဖွင့်ပါ။', 'Create your LatTwel account in two short steps.') : resetting ? t('သင့်အကောင့်အတွက် ခိုင်မာသော စကားဝှက်အသစ် ရွေးချယ်ပါ။', 'Choose a strong password for your account.') : t('LatTwel ဖြင့် ဆက်လက်သင်ယူပြီး အလုပ်လုပ်ကိုင်ရန် ဝင်ရောက်ပါ။', 'Sign in to continue learning and working with LatTwel.')}</p>
           <form onSubmit={submit} className="mt-7 space-y-6">
-            {registering && <p className="text-xs font-semibold uppercase tracking-[0.25px] text-golden-ochre">{t(`အဆင့် ${step} / ၂`, `Step ${step} of 2`)} · {step === 1 ? t('အကောင့်အချက်အလက်', 'Account details') : role === 'worker' ? t('ကျွမ်းကျင်မှုနှင့် အတွေ့အကြုံ', 'Skills and experience') : t('လုပ်ငန်းအချက်အလက်', 'Business details')}</p>}
+            {registering && <p className="text-xs font-semibold text-golden-ochre">{t(`အဆင့် ${step} / ၂`, `Step ${step} of 2`)} · {step === 1 ? t('အကောင့်အချက်အလက်', 'Account details') : role === 'worker' ? t('ကျွမ်းကျင်မှုနှင့် အတွေ့အကြုံ', 'Skills and experience') : t('လုပ်ငန်းအချက်အလက်', 'Business details')}</p>}
             {registering && step === 1 && <>
               <fieldset><legend className="block text-xs font-medium leading-normal tracking-[0.25px] text-warm-umber">{t('အကောင့်အမျိုးအစား', 'Account type')}</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">{(['worker','vendor'] as Role[]).map(r => <button key={r} type="button" aria-pressed={role === r} onClick={() => setRole(r)} className={'rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ' + (role === r ? 'border-honey-butter bg-honey-butter text-espresso-on-honey' : 'border-nude-hairline bg-creamy-ivory text-warm-umber hover:text-golden-ochre')}>{r === 'worker' ? t('လုပ်သား', 'Worker') : t('လုပ်ငန်းရှင်', 'Vendor')}</button>)}</div>
@@ -187,7 +184,7 @@ export function AuthScreen({ screen, showLiveDemo = false }: { screen: Screen; s
               : !resetting && <>{t('LatTwel တွင် အသစ်လား?', 'New to LatTwel?')} <Link href="/register" className="font-medium text-golden-ochre">{t('အကောင့်အသစ် ဖွင့်ရန်', 'Create account')}</Link></>}
           </p>
           {(mode === 'local-preview' || showLiveDemo) && screen === 'sign-in' && !forgot && <div className="mt-6 border-t border-nude-hairline pt-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.25px] text-warm-umber">{t('အစမ်းအကောင့်များ', 'Demo accounts')}</p>
+            <p className="text-xs font-semibold text-warm-umber">{t('အစမ်းအကောင့်များ', 'Demo accounts')}</p>
             <div className="mt-2 grid grid-cols-2 gap-2">{(['worker','vendor'] as Role[]).map(r => <button key={r} type="button" disabled={busy} onClick={() => void demoLogin(r)} className="rounded-full border border-nude-hairline bg-creamy-ivory px-4 py-2 text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:bg-oatmeal-fill cursor-pointer">{r === 'worker' ? t('လုပ်သား အစမ်းအကောင့်', 'Worker demo') : t('လုပ်ငန်းရှင် အစမ်းအကောင့်', 'Vendor demo')}</button>)}</div>
             <div className="mt-3 space-y-1 rounded-xl border border-nude-hairline bg-linen-canvas p-3 text-xs leading-5 text-deep-cocoa">
               <p className="font-semibold text-golden-ochre">{t('မူလ အစမ်းအကောင့် အချက်အလက်', 'Default demo credentials')}</p>

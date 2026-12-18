@@ -37,7 +37,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
   }
 
   return (
-    <article className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient transition-all duration-200 hover:border-nude-hairline">
+    <article className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-5 sm:p-6 shadow-ambient transition-all duration-150 hover:border-taupe-border/60 hover:shadow-elevated">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-warm-umber">
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -51,7 +51,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
           {post.author_is_work_ready && (
             <span
               title="Work-Ready လုပ်သား"
-              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-golden-ochre"
+              className="inline-flex items-center gap-0.5 text-xs font-semibold text-golden-ochre"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Work-Ready
@@ -112,7 +112,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             }`}
           >
             <ArrowBigUp className={`h-4 w-4 ${post.upvoted_by_me ? 'fill-current' : ''}`} />
-            <span>{post.likes_count}</span>
+            <span className="tabular-nums">{post.likes_count}</span>
           </button>
 
           <Link
@@ -120,7 +120,7 @@ export function PostCard({ post, fullContent = false, onDeleted }: PostCardProps
             className="inline-flex items-center gap-1.5 rounded-full border border-nude-hairline bg-linen-canvas px-3.5 py-1.5 text-xs font-semibold text-deep-cocoa hover:border-honey-butter-hover hover:text-golden-ochre transition-colors"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>{post.comments_count} မှတ်ချက်</span>
+            <span className="tabular-nums">{post.comments_count} မှတ်ချက်</span>
           </Link>
 
           {!isOwner && (

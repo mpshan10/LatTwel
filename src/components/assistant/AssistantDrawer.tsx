@@ -16,7 +16,7 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  MessageSquareText,
   Square,
   Trash2,
   Volume2,
@@ -66,12 +66,12 @@ function CitationCard({ citation }: { citation: GuidanceCitation }) {
           <p className="font-bold text-golden-ochre">
             {lang === 'my' ? citation.sourceTitleMy : citation.sourceTitleEn}
           </p>
-          <p className="text-[11px] text-warm-umber">{citation.publisher}</p>
+          <p className="text-xs text-warm-umber">{citation.publisher}</p>
         </div>
         <button
           type="button"
           onClick={() => setOverrideLang(lang === 'my' ? 'en' : 'my')}
-          className="shrink-0 cursor-pointer rounded-full border border-nude-hairline bg-creamy-ivory px-2.5 py-0.5 text-[11px] font-semibold text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
+          className="shrink-0 cursor-pointer rounded-full border border-nude-hairline bg-creamy-ivory px-2.5 py-0.5 text-xs font-semibold text-espresso-ink transition-colors duration-150 hover:bg-oatmeal-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
         >
           {lang === 'my' ? 'EN' : 'မြန်မာ'}
         </button>
@@ -139,7 +139,7 @@ export function AssistantDrawer() {
   const [recording, setRecording] = useState(false)
   const [recordSeconds, setRecordSeconds] = useState(0)
   const [voiceNote, setVoiceNote] = useState<string | null>(null)
-  const [hasOpenedOnce, setHasOpenedOnce] = useState(false)
+  const [, setHasOpenedOnce] = useState(false)
   const [liveCallOpen, setLiveCallOpen] = useState(false)
   const [expandedReceipts, setExpandedReceipts] = useState<Record<string, boolean>>({})
   const [showUndoToast, setShowUndoToast] = useState(false)
@@ -268,9 +268,7 @@ export function AssistantDrawer() {
       <button
         type="button"
         onClick={() => router.push('/assistant')}
-        className={`fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-honey-butter px-5 py-3.5 text-sm font-semibold text-espresso-on-honey shadow-elevated transition-colors hover:bg-honey-butter-hover cursor-pointer ${
-          !hasOpenedOnce ? 'ring-4 ring-honey-butter/50 animate-pulse' : ''
-        }`}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-honey-butter px-5 py-3.5 text-sm font-semibold text-espresso-on-honey shadow-elevated transition-colors hover:bg-honey-butter-hover cursor-pointer"
         aria-label={t('LatTwel လက်ထောက် စာမျက်နှာ ဖွင့်ရန်', 'Open LatTwel Intelligence')}
       >
         <Mic className="h-4 w-4 text-espresso-on-honey" />
@@ -293,13 +291,13 @@ export function AssistantDrawer() {
       <header className="flex items-center justify-between gap-2 border-b border-nude-hairline px-5 py-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-petal-cream text-golden-ochre">
-            <Sparkles className="h-4 w-4" />
+            <MessageSquareText className="h-4 w-4" />
           </div>
           <div>
             <h2 className="font-sans text-sm font-bold tracking-normal text-espresso-ink">
               {t('LatTwel လက်ထောက်', 'LatTwel Intelligence')}
             </h2>
-            <p className="text-[11px] text-warm-umber">
+            <p className="text-xs text-warm-umber">
               {t('အိမ်မှု · သင်ယူမှု · အလုပ် · ဘေးကင်းရေး', 'Household · Learning · Work · Safety')}
             </p>
           </div>
@@ -311,7 +309,7 @@ export function AssistantDrawer() {
             onClick={togglePrivateMode}
             title={t('ကိုယ်ရေးလုံခြုံမှုမုဒ်', 'Private mode')}
             aria-pressed={privateMode}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors duration-150 ${
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 ${
               privateMode
                 ? 'bg-honey-butter text-espresso-on-honey'
                 : 'bg-sandstone-band text-warm-umber hover:text-espresso-ink'
@@ -343,7 +341,7 @@ export function AssistantDrawer() {
       </header>
 
       {privateMode && (
-        <div className="bg-petal-cream px-5 py-2 text-[11px] font-semibold text-golden-ochre">
+        <div className="bg-petal-cream px-5 py-2 text-xs font-semibold text-golden-ochre">
           {t('ကိုယ်ရေးလုံခြုံမှု ဖွင့်ထားသည် — စကားဝိုင်းကို မသိမ်းဆည်းပါ။ ပိတ်လိုက်သည်နှင့် ဖျက်ပါမည်။', 'Private mode active — messages are not saved and clear when closed.')}
         </div>
       )}
@@ -358,7 +356,7 @@ export function AssistantDrawer() {
           >
             <span className="flex items-center gap-1.5 font-semibold">
               <Bell className="h-3.5 w-3.5 text-golden-ochre shrink-0" />
-              ⏰ {rem.timeLabel} — {rem.title}
+              {rem.timeLabel} — {rem.title}
             </span>
             <button
               type="button"
@@ -375,7 +373,7 @@ export function AssistantDrawer() {
             <button
               type="button"
               onClick={() => undoLast(undoStack[0].id)}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-creamy-ivory px-2.5 py-1 text-[11px] font-bold text-golden-ochre"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-creamy-ivory px-2.5 py-1 text-xs font-bold text-golden-ochre"
             >
               <RotateCcw className="h-3 w-3" />
               {t('ပြန်ဖျက်မည်', 'Undo')}
@@ -424,7 +422,7 @@ export function AssistantDrawer() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-[11px] font-bold text-warm-umber">
+              <p className="text-xs font-bold text-warm-umber">
                 {t('အမြန်မေးမြန်းရန်', 'Quick starters')}
               </p>
               <div className="flex flex-col gap-2">
@@ -492,13 +490,13 @@ export function AssistantDrawer() {
                     <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory px-4 py-3 text-xs leading-[1.8] text-espresso-ink space-y-2">
                       <p className="whitespace-pre-line">{msg.text}</p>
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-sandstone-band">
-                        <span className="text-[10px] font-semibold text-warm-umber">
+                        <span className="text-xs font-semibold text-warm-umber">
                           {resp?.source === 'gemini' ? 'Gemini AI' : t('အခြေခံစနစ်', 'System')}
                         </span>
                         <button
                           type="button"
                           onClick={() => void replaySpeech(msg.text)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-golden-ochre transition-colors duration-150 hover:bg-petal-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold text-golden-ochre transition-colors duration-150 hover:bg-petal-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter"
                         >
                           <Volume2 className="h-3 w-3" />
                           {t('နားထောင်ရန်', 'Listen')}
@@ -532,7 +530,7 @@ export function AssistantDrawer() {
                             <button
                               type="button"
                               onClick={() => undoLast(msg.undoEntryId)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-creamy-ivory px-2.5 py-1 text-[11px] font-bold text-golden-ochre"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-creamy-ivory px-2.5 py-1 text-xs font-bold text-golden-ochre"
                             >
                               <RotateCcw className="h-3 w-3" />
                               {t('ပြန်ဖျက်မည်', 'Undo')}
@@ -647,7 +645,7 @@ export function AssistantDrawer() {
             type="button"
             onClick={toggleAutoSpeak}
             aria-pressed={autoSpeak}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
               autoSpeak
                 ? 'bg-petal-cream text-golden-ochre'
                 : 'bg-creamy-ivory text-warm-umber border border-nude-hairline'
@@ -670,7 +668,7 @@ export function AssistantDrawer() {
                 ? t('တိုက်ရိုက်ဖုန်းခေါ် မေးမြန်းရန်', 'Start live voice call')
                 : t('အစမ်းကြည့်ရှုမှုတွင် စာနှင့် အခြေခံအသံစနစ်ဖြင့် အသုံးပြုနေပါသည်။', 'Local preview uses text and basic voice.')
             }
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
               liveVoiceAvailable
                 ? 'bg-honey-butter text-espresso-on-honey hover:bg-honey-butter-hover cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey-butter'
                 : 'bg-creamy-ivory/70 text-warm-umber border border-nude-hairline cursor-not-allowed'
@@ -682,7 +680,7 @@ export function AssistantDrawer() {
         </div>
 
         {lastError && (
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-1.5 text-[11px] leading-relaxed text-brick-error">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-1.5 text-xs leading-relaxed text-brick-error">
             <span>{lastError}</span>
             <button
               type="button"
@@ -695,16 +693,16 @@ export function AssistantDrawer() {
         )}
 
         {recording && (
-          <p className="rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-1.5 text-[11px] font-semibold text-brick-error">
+          <p className="rounded-xl border border-brick-error/30 bg-petal-cream px-3 py-1.5 text-xs font-semibold text-brick-error">
             {t(
-              `● အသံဖမ်းနေသည် · 0:${String(recordSeconds).padStart(2, '0')} — ပြီးလျှင် အနီရောင်ခလုတ်ကို ထပ်နှိပ်ပါ`,
-              `● Recording · 0:${String(recordSeconds).padStart(2, '0')} — tap the red button to stop`
+              `အသံဖမ်းနေသည် · 0:${String(recordSeconds).padStart(2, '0')} — ပြီးလျှင် အနီရောင်ခလုတ်ကို ထပ်နှိပ်ပါ`,
+              `Recording · 0:${String(recordSeconds).padStart(2, '0')} — tap the red button to stop`
             )}
           </p>
         )}
 
         {voiceNote && (
-          <p className="text-[11px] leading-relaxed text-espresso-on-honey bg-petal-cream rounded-xl px-3 py-1.5">
+          <p className="text-xs leading-relaxed text-espresso-on-honey bg-petal-cream rounded-xl px-3 py-1.5">
             {voiceNote}
           </p>
         )}
@@ -734,7 +732,7 @@ export function AssistantDrawer() {
             aria-label={recording ? t('အသံဖမ်းရပ်ရန်', 'Stop recording') : t('အသံဖြင့် မေးမြန်းရန်', 'Speak')}
             className={`inline-flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-ambient transition-colors duration-150 ${
               recording
-                ? 'bg-brick-error text-white ring-4 ring-brick-error/30 animate-pulse'
+                ? 'bg-brick-error text-white ring-2 ring-brick-error/25'
                 : 'bg-honey-butter text-espresso-on-honey hover:bg-honey-butter-hover'
             }`}
           >

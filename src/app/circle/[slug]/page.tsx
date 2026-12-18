@@ -132,8 +132,8 @@ export default function CommunityDetailPage() {
       {/* Community-Scoped Composer */}
       <PostComposer lockedCommunityId={community.id} />
 
-      {/* Sort & Filter Controls */}
-      <div className="rounded-2xl border border-nude-hairline bg-creamy-ivory p-4 space-y-3 shadow-ambient">
+      {/* Sort & Filter Controls — low-profile utility bar */}
+      <div className="rounded-2xl border border-nude-hairline/80 bg-sandstone-band/55 p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {(
@@ -193,7 +193,7 @@ export default function CommunityDetailPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`${community.name_my} အတွင်း ရှာဖွေရန်...`}
-            className="pl-10"
+            className="bg-creamy-ivory pl-10"
           />
         </div>
       </div>

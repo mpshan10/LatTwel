@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { Award, Briefcase, CheckCircle2, Eye, EyeOff, Pencil, Sparkles } from 'lucide-react'
+import { Award, Briefcase, CheckCircle2, Eye, EyeOff, Pencil, Scissors } from 'lucide-react'
 import { createBrowserSupabaseClient } from '@/lib/supabase/client'
 import { useHer } from '@/lib/data/her-store'
 import { useLanguage } from '@/lib/i18n/language-context'
@@ -88,7 +88,7 @@ function WorkerProfile({ worker }: { worker: Profile }) {
           <div className="flex flex-wrap gap-2">{worker.skills.length ? worker.skills.map(s => <span key={s} className="rounded-full border border-honey-butter bg-petal-cream px-3 py-1 text-xs font-semibold text-golden-ochre">{craftLabel(s, language)}</span>) : <p className="text-sm text-warm-umber">{t('အတည်ပြုပြီး ကျွမ်းကျင်မှု မရှိသေးပါ။', 'No approved skills yet.')}</p>}</div>
         </section>
         <section className={panel}>
-          <h2 className="mb-1 flex items-center gap-2 font-sans text-lg font-semibold tracking-tight"><Sparkles size={19} className="text-golden-ochre" />{t('သင့်လက်မှုအကြောင်း', 'About your craft')}</h2>
+          <h2 className="mb-1 flex items-center gap-2 font-sans text-lg font-semibold tracking-tight"><Scissors size={19} className="text-golden-ochre" />{t('သင့်လက်မှုအကြောင်း', 'About your craft')}</h2>
           <p className="mb-4 text-sm text-warm-umber">{t('ကိုယ်တိုင်ဖြည့်သွင်းထားသော အချက်အလက်များ', 'Self-reported details')}</p>
           <dl className="space-y-3 text-sm">
             <div><dt className="text-xs text-warm-umber">{t('စိတ်ဝင်စားမှုများ', 'Interests')}</dt><dd className="mt-1">{(worker.craft_interests?.length ? worker.craft_interests : [worker.skill_goal]).map((s) => craftLabel(s, language)).join(', ')}</dd></div>

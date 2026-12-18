@@ -11,7 +11,7 @@ import {
 import type { Route } from 'next'
 import Link from 'next/link'
 import { OpportunityPhoto } from './OpportunityPhoto'
-import { ArrowRight, Briefcase, Clock, Sparkles } from 'lucide-react'
+import { ArrowRight, Briefcase, Clock, Lock } from 'lucide-react'
 import { useHer } from '@/lib/data/her-store'
 import { useAssistant } from '@/components/assistant/assistant-store'
 import { evaluateOpportunityMatch } from '@/lib/domain/matching'
@@ -119,7 +119,7 @@ export default function OpportunitiesPage() {
       {lockedCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nude-hairline bg-creamy-ivory px-6 py-4 shadow-ambient">
           <p className="text-sm font-semibold text-espresso-ink flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-golden-ochre" />
+            <Lock className="h-4 w-4 text-golden-ochre" />
             {t(
               `လော့ခ်ကျနေသော အလုပ် ${lockedCount} ခုကို ဖွင့်နိုင်ရန် လိုအပ်သည့် သင်ခန်းစာများကို နေ့စဉ်အစီအစဉ်ထဲ ထည့်နိုင်ပါသည်။`,
               `Add required Learning Modules to your Daily Plan to unlock ${lockedCount} locked Opportunities.`

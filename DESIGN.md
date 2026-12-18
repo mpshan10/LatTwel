@@ -60,6 +60,12 @@ typography:
     fontWeight: 500
     lineHeight: 1.43
     letterSpacing: "0em"
+  myanmar:
+    fontFamily: "Noto Sans Myanmar, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.85
+    letterSpacing: "0em"
 rounded:
   sm: "6px"
   md: "8px"

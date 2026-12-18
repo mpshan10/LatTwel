@@ -12,13 +12,13 @@ import {
   Compass,
   HeartHandshake,
   LogOut,
+  MessageSquareText,
   Scissors,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
   X,
   SlidersHorizontal,
-  Sparkles,
   ArrowLeftRight,
   Users,
   UserRound,
@@ -41,7 +41,7 @@ interface NavItem {
 }
 
 const WORKER_NAV: NavItem[] = [
-  { href: '/assistant', labelMy: 'LatTwel လက်ထောက်', labelEn: 'LatTwel Intelligence', icon: Sparkles },
+  { href: '/assistant', labelMy: 'LatTwel လက်ထောက်', labelEn: 'LatTwel Intelligence', icon: MessageSquareText },
   { href: '/onboarding', labelMy: 'စတင်သတ်မှတ်ရန်', labelEn: 'Onboarding', icon: SlidersHorizontal },
   { href: '/learn', labelMy: 'သင်ယူမှုနှင့် အစီအစဉ်', labelEn: 'Learn & Plan', icon: BookOpen },
   { href: '/opportunities', labelMy: 'အလုပ်အခွင့်အလမ်းများ', labelEn: 'Opportunities', icon: Briefcase },
